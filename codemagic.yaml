@@ -1,0 +1,43 @@
+workflows:
+  ios-appstore-release:
+    name: MESA App Store Yayini
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: codemagic_key
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.mesa.asistan
+      node: 20
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Paketleri Kur
+        script: |
+          npm install
+      - name: Web Derle ve iOS Esitle
+        script: |
+          npm run build
+          npx cap sync ios
+      - name: Imzalama Profillerini Uygula
+        script: |
+          xcode-project use-profiles
+      - name: App Store IPA Olustur
+        script: |
+          if [ -d "ios/App/App.xcworkspace" ]; then
+            xcode-project build-ipa \
+              --workspace "ios/App/App.xcworkspace" \
+              --scheme "App"
+          else
+            xcode-project build-ipa \
+              --project "ios/App/App.xcodeproj" \
+              --scheme "App"
+          fi
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

@@ -1,0 +1,4327 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  Home, Briefcase, Car, ClipboardList, Settings, Play, Square,
+  MapPin, Navigation, Users, User, Eye, EyeOff,
+  Sun, Moon, Plus, Trash2, Calendar, Clock, CheckCircle2,
+  Palette, Building2, ArrowRight, Pipette, Share2, FileSpreadsheet,
+  AlertTriangle, ChevronDown, ChevronUp, X, RefreshCw, ChevronRight,
+  Smartphone, Pencil, Check, Globe
+} from 'lucide-react';
+
+const LANGUAGES = [
+  { code: 'tr', label: 'Türkçe', flag: '🇹🇷' },
+  { code: 'en', label: 'English', flag: '🇬🇧' },
+  { code: 'de', label: 'Deutsch', flag: '🇩🇪' },
+  { code: 'fr', label: 'Français', flag: '🇫🇷' },
+  { code: 'es', label: 'Español', flag: '🇪🇸' },
+  { code: 'ru', label: 'Русский', flag: '🇷🇺' }
+];
+
+const TRANSLATIONS = {
+  tr: {
+    appSubtitle: 'Mesai & Sürüş Asistanı',
+    welcomeUser: 'Hoş geldin',
+    statusDriver: 'Şoför Modu',
+    statusPassenger: 'Yolcu Modu',
+    statusWorkActive: 'Mesai Aktif',
+    statusReady: 'Hazır',
+    themeToLight: 'Gündüz Moduna Geç',
+    themeToDark: 'Gece Moduna Geç',
+    tabHome: 'Ana Sayfa',
+    tabWork: 'İş Bilgisi',
+    tabVehicle: 'Araç',
+    tabLog: 'Log',
+    tabSettings: 'Ayarlar',
+    me: 'Ben',
+    unitHour: 'sa',
+    unitMin: 'dk',
+    close: 'Kapat',
+    cancel: 'Vazgeç',
+    save: 'Kaydet',
+    delete: 'Sil',
+    reset: 'Sıfırla',
+    select: 'Seç',
+    active: 'Aktif',
+    show: 'Göster',
+    hide: 'Gizle',
+    noVehicleUsed: 'Araç Kullanılmadı',
+    notSpecified: 'Belirtilmedi',
+    locOffline: 'Çevrimdışı Konum',
+    locUnknown: 'Konum Belirlenemedi',
+    thisMonthOvertime: 'Bu Ayki Mesai',
+    lastVisitedSite: 'Son Gidilen Saha',
+    noSiteYet: 'Henüz saha kaydı yok',
+    waitingRecord: 'Kayıt bekleniyor',
+    workControl: 'Mesai Kontrolü',
+    normalShort: 'Normal',
+    startWorkBtn: 'Mesaiyi Başlat (Giriş Saati)',
+    statusLabel: 'Durum:',
+    workActiveSaved: 'Mesai Aktif (Kayıtlı)',
+    liveWorkDuration: 'Canlı Mesai Süresi:',
+    clockInTime: 'İşe Giriş Saati:',
+    standardClockOut: 'Standart Çıkış:',
+    finishWorkBtn: 'Mesaiyi Bitir (Çıkış Saati)',
+    cancelWorkBtn: 'Mesaiyi İptal Et',
+    confirmCancelWork: 'Mesai kaydedilmeden silinsin mi?',
+    yesCancel: 'Evet, İptal',
+    clockInOutLabel: 'Giriş - Çıkış Saati:',
+    totalWorkLabel: 'Toplam Çalışma:',
+    calcOvertimeLabel: 'Hesaplanan Ek Mesai:',
+    completeRecordBtn: 'Kaydı Tamamla',
+    driveControl: 'Sürüş Kontrolü',
+    fetchingLoc: 'Konum çekiliyor...',
+    vehicleUsedLabel: 'Kullanılan Araç',
+    noVehiclesOption: 'Kayıtlı araç yok (Araç sekmesinden ekleyin)',
+    startDriveBtn: 'Sürüşü Başlat (A Noktası)',
+    activeDriver: 'Aktif Şoför:',
+    liveDriveDuration: 'Canlı Sürüş Süresi:',
+    startTimeLabel: 'Başlangıç Saati:',
+    pointALabel: 'A Noktası:',
+    editLocHint: 'Konumu elle düzenlemek için dokunun',
+    pointALocTitle: 'A Noktası Konumu (İl / İlçe)',
+    locPlaceholderA: 'Örn: Ankara / Çankaya',
+    handoverPointLabel: 'Devir Noktası:',
+    handoverLocTitle: 'Devir Noktası Konumu (İl / İlçe)',
+    locPlaceholderB: 'Örn: Bolu / Gerede',
+    selectOrTypeDriver: 'Şoför Seç veya İsim Yaz',
+    newDriverPlaceholder: 'Yeni şoför ismi yaz...',
+    switchDriverBtn: 'Şoför Değiştir',
+    finishDriveBtn: 'Bitir (B Noktası)',
+    cancelDriveBtn: 'Sürüşü İptal Et',
+    confirmCancelDrive: 'Sürüş kaydedilmeden silinsin mi?',
+    lastCompletedDrive: 'Son Tamamlanan Sürüş',
+    netShort: 'net',
+    driversPrefix: 'Şoförler',
+    driverPrefix: 'Sürücü',
+    addWorkTitle: 'Çalışma & Saha Kaydı Ekle',
+    shiftShort: 'Mesai',
+    dateLabel: 'Tarih',
+    siteNameLabel: 'Gidilen Saha / Yer Adı',
+    sitePlaceholder: 'Örn: İvedik OSB, Merkez Şantiye...',
+    workHoursTitle: 'Mesai Saatleri',
+    automaticBtn: 'Otomatik',
+    manualBtn: 'Manuel',
+    startWorkShortBtn: 'Mesai Başlat (Giriş Saati Al)',
+    clockInShort: 'İşe Giriş:',
+    cancelShort: 'İptal',
+    finishWorkShortBtn: 'Mesai Bitir (Çıkış Saati Al)',
+    inShort: 'Giriş:',
+    outShort: 'Çıkış:',
+    clockInInput: 'İşe Giriş Saati',
+    clockOutInput: 'İşten Çıkış Saati',
+    sundayHolidayLabel: 'Pazar / Resmi Tatil (Tamamı Mesai)',
+    attachDriveTitle: 'Sürüş Bilgisi Ekle (Gidiş / Dönüş)',
+    drive1Label: '1. Sürüş (Sabah / Gidiş)',
+    drive2Label: '2. Sürüş (Akşam / Dönüş)',
+    noCompletedDrives: 'Eklenebilecek tamamlanmış sürüş kaydı bulunmuyor.',
+    waitingFinishWork: 'Mesai Bitir Bekleniyor...',
+    totalShort: 'Toplam:',
+    overtimeShort: 'Ek Mesai:',
+    noteLabel: 'Açıklama / İş Notu (Opsiyonel)',
+    notePlaceholder: 'Örn: Bakım onarım tamamlandı',
+    saveWorkBtn: 'Mesaiyi Hesapla ve Kaydet',
+    defaultSiteName: 'Genel Saha / Ofis',
+    tripMorning: 'Sabah / Gidiş',
+    tripEvening: 'Akşam / Dönüş',
+    myVehicles: 'Kayıtlı Araçlarım',
+    vehiclePlaceholder: 'Plaka / Araç (Örn: 06 GUR 530)',
+    noVehiclesMsg: 'Henüz kayıtlı aracınız yok. Yukarıdan plaka ekleyebilirsiniz.',
+    myDrivers: 'Kayıtlı Şoförler',
+    driverPlaceholder: 'Şoför Adı Soyadı...',
+    noDriversMsg: 'Henüz kayıtlı şoför yok. Yukarıdan isim ekleyebilirsiniz.',
+    vehicleHistory: 'Araç Kullanım Geçmişi',
+    selectDateBtn: 'Tarih Seç',
+    viewAllBtn: 'Tümünü Gör',
+    deleteDriveTitle: 'Sürüş Kaydını Sil',
+    noDrivesOnDate: 'Seçili tarihte araç kullanım kaydı bulunmuyor.',
+    dayFilterTitle: 'Gün Seçimi (Log Filtresi)',
+    singleDayBtn: 'Tek Gün Seç',
+    allDaysBtn: 'Tüm Günler',
+    drive1Short: '1. Sürüş',
+    drive2Short: '2. Sürüş',
+    driveDetailShort: 'Sürüş Detayı',
+    noLogsOnDate: 'Seçili güne ait kayıt logu bulunamadı.',
+    modalWorkTitle: 'Saha & Mesai Detayı',
+    modalDriveTitle: 'Sürüş Detayı',
+    modalVisitedSite: 'Gidilen Saha:',
+    modalWorkHours: 'Çalışma Saatleri:',
+    modalOvertime: 'Ekstra Mesai:',
+    modalVehicle: 'Kullanılan Araç:',
+    modalNote: 'Açıklama / İş Notu:',
+    modalNoNote: 'Açıklama girilmemiş.',
+    modalViewAttachedDrive: 'Ekli Sürüş Detayını Görüntüle',
+    modalNthDriveDetail: '. Sürüş Detayını Görüntüle',
+    modalStartEnd: 'Başlangıç - Bitiş:',
+    modalNetDrive: 'Net Sürüş Süresi:',
+    modalRoute: 'Güzergah:',
+    modalLegsTitle: 'Sürüş & Şoför Detayları:',
+    languageSectionTitle: 'Uygulama Dili',
+    languageDesc: 'Uygulama arayüzü ve raporlar seçilen dilde görüntülenir.',
+    userInfoTitle: 'Kullanıcı Bilgisi',
+    phoneStorageBadge: 'Telefon Hafızası',
+    fullNameLabel: 'İsim Soyisim (Sürüşlerde Görünür)',
+    fullNamePlaceholder: 'Örn: Gürhan Uyar',
+    driveAppearanceLabel: 'Sürüş kaydı görünümü:',
+    normalHoursTitle: 'Normal Çalışma Saatleri',
+    normalHoursDesc: 'Bu saatlerin dışındaki çalışmaların otomatik ekstra mesai olarak hesaplanır.',
+    shiftStartLabel: 'Mesai Başlangıç',
+    shiftEndLabel: 'Mesai Bitiş',
+    dailyStandardLabel: 'Günlük Standart Süre:',
+    overtimePayTitle: 'Ekstra Mesai Ücreti',
+    hourlyRateLabel: 'Saatlik Ekstra Mesai Ücreti (₺)',
+    perHourMasked: '*** ₺ / saat',
+    neonColorTitle: 'Neon Çizgi Rengi Özelleştir',
+    customColorTitle: 'Özel Renk Seç',
+    reportSectionTitle: 'Rapor Oluştur & Paylaş',
+    reportPeriodLabel: 'Rapor Dönemi:',
+    selectMonthBtn: 'Ay Seç',
+    allRecordsBtn: 'Tüm Kayıtlar',
+    whatsappBtn: 'WhatsApp At',
+    excelBtn: 'Excel (CSV)',
+    clearSectionTitle: 'Verileri Temizle',
+    clearSectionDesc: 'Sıfırlamak istediğiniz veri gruplarını işaretleyin:',
+    clearWorkLogs: 'İş & Mesai Logları',
+    clearDriveLogs: 'Araç Kullanım Geçmişi',
+    clearCustomSettings: 'Özelleştirilen Ayarlar (Dil, İsim, Renk, Saat, Listeler)',
+    recordsUnit: 'kayıt',
+    clearSelectedBtn: 'Seçili Verileri Temizle',
+    confirmClearWarning: 'Seçili veriler kalıcı olarak silinecek. Onaylıyor musunuz?',
+    yesClearBtn: 'Evet, Temizle',
+    toastInvalidLoc: 'Lütfen geçerli bir il / ilçe yazın.',
+    toastPointAUpdated: 'A Noktası konumu güncellendi!',
+    toastHandoverUpdated: 'Devir noktası konumu güncellendi!',
+    toastAddVehicleFirst: 'Sürüş başlatmak için önce Araç sekmesinden araç ekleyin.',
+    toastDriveStarted: 'Sürüş başladı',
+    toastDriverChanged: 'Şoför değiştirildi',
+    toastDriveCancelled: 'Aktif sürüş iptal edildi.',
+    toastDriveFinished: 'Sürüş tamamlandı ve kaydedildi!',
+    toastDriveDeleted: 'Sürüş kaydı silindi.',
+    toastNoWorkInPeriod: 'Seçili dönemde mesai kaydı bulunamadı.',
+    toastCopiedOpeningWa: 'Mesai raporu kopyalandı, WhatsApp açılıyor...',
+    toastNoExportInPeriod: 'Seçili dönemde dışa aktarılacak mesai kaydı yok.',
+    toastCsvDownloaded: 'Excel (CSV) mesai raporu indirildi!',
+    toastDataCleared: 'Seçili veriler temizlendi!',
+    toastWorkStarted: 'Mesai başladı',
+    toastWorkFinished: 'Mesai bitti',
+    toastWorkCancelled: 'Aktif mesai kaydı iptal edildi.',
+    toastFinishWorkFirst: 'Önce "Mesai Bitir" butonuna basın veya manuel çıkış saati girin.',
+    toastValidHours: 'Geçerli bir giriş-çıkış saati girin.',
+    toastWorkSaved: 'Mesai ve saha bilgisi kaydedildi!',
+    toastWorkSavedWithDrives: 'sürüş bilgisi kaydedildi!',
+    toastLogDeleted: 'Log kaydı silindi.',
+    toastVehicleAdded: 'Araç listeye eklendi!',
+    toastDriverAdded: 'Şoför listeye eklendi!',
+    toastLangChanged: 'Uygulama dili güncellendi!',
+    reportHeader: 'MESAİ RAPORU',
+    reportTotalOvertime: 'Toplam Mesai Saati',
+    csvHeaders: ['Tarih', 'Mesainin Yapıldığı Yer', 'Başlangıç - Bitiş', 'Kaç Saat Mesai Yapıldığı', 'Hangi Araç Olduğu', 'Açıklama'],
+    csvTotal: 'TOPLAM'
+  },
+  en: {
+    appSubtitle: 'Overtime & Driving Assistant',
+    welcomeUser: 'Welcome',
+    statusDriver: 'Driver Mode',
+    statusPassenger: 'Passenger Mode',
+    statusWorkActive: 'Shift Active',
+    statusReady: 'Ready',
+    themeToLight: 'Switch to Light Mode',
+    themeToDark: 'Switch to Dark Mode',
+    tabHome: 'Home',
+    tabWork: 'Work',
+    tabVehicle: 'Vehicle',
+    tabLog: 'Logs',
+    tabSettings: 'Settings',
+    me: 'Me',
+    unitHour: 'h',
+    unitMin: 'm',
+    close: 'Close',
+    cancel: 'Cancel',
+    save: 'Save',
+    delete: 'Delete',
+    reset: 'Reset',
+    select: 'Select',
+    active: 'Active',
+    show: 'Show',
+    hide: 'Hide',
+    noVehicleUsed: 'No Vehicle Used',
+    notSpecified: 'Not Specified',
+    locOffline: 'Offline Location',
+    locUnknown: 'Location Unavailable',
+    thisMonthOvertime: 'Monthly Overtime',
+    lastVisitedSite: 'Last Visited Site',
+    noSiteYet: 'No site record yet',
+    waitingRecord: 'Waiting for record',
+    workControl: 'Shift Control',
+    normalShort: 'Regular',
+    startWorkBtn: 'Start Shift (Clock In)',
+    statusLabel: 'Status:',
+    workActiveSaved: 'Shift Active (Saved)',
+    liveWorkDuration: 'Live Shift Duration:',
+    clockInTime: 'Clock-In Time:',
+    standardClockOut: 'Regular Clock-Out:',
+    finishWorkBtn: 'End Shift (Clock Out)',
+    cancelWorkBtn: 'Cancel Shift',
+    confirmCancelWork: 'Delete shift without saving?',
+    yesCancel: 'Yes, Cancel',
+    clockInOutLabel: 'In - Out Time:',
+    totalWorkLabel: 'Total Worked:',
+    calcOvertimeLabel: 'Calculated Overtime:',
+    completeRecordBtn: 'Complete Record',
+    driveControl: 'Drive Control',
+    fetchingLoc: 'Fetching location...',
+    vehicleUsedLabel: 'Selected Vehicle',
+    noVehiclesOption: 'No vehicles (Add one in Vehicle tab)',
+    startDriveBtn: 'Start Drive (Point A)',
+    activeDriver: 'Active Driver:',
+    liveDriveDuration: 'Live Drive Duration:',
+    startTimeLabel: 'Start Time:',
+    pointALabel: 'Point A:',
+    editLocHint: 'Tap to edit location manually',
+    pointALocTitle: 'Point A Location (City / District)',
+    locPlaceholderA: 'e.g. London / Westminster',
+    handoverPointLabel: 'Handover Point:',
+    handoverLocTitle: 'Handover Location (City / District)',
+    locPlaceholderB: 'e.g. Manchester / Salford',
+    selectOrTypeDriver: 'Select or Type Driver Name',
+    newDriverPlaceholder: 'Enter new driver name...',
+    switchDriverBtn: 'Switch Driver',
+    finishDriveBtn: 'Finish (Point B)',
+    cancelDriveBtn: 'Cancel Drive',
+    confirmCancelDrive: 'Delete drive without saving?',
+    lastCompletedDrive: 'Last Completed Drive',
+    netShort: 'net',
+    driversPrefix: 'Drivers',
+    driverPrefix: 'Driver',
+    addWorkTitle: 'Add Work & Site Record',
+    shiftShort: 'Shift',
+    dateLabel: 'Date',
+    siteNameLabel: 'Visited Site / Location Name',
+    sitePlaceholder: 'e.g. North Industrial Zone, HQ...',
+    workHoursTitle: 'Working Hours',
+    automaticBtn: 'Auto',
+    manualBtn: 'Manual',
+    startWorkShortBtn: 'Start Shift (Get Clock-In)',
+    clockInShort: 'Clock-In:',
+    cancelShort: 'Cancel',
+    finishWorkShortBtn: 'End Shift (Get Clock-Out)',
+    inShort: 'In:',
+    outShort: 'Out:',
+    clockInInput: 'Clock-In Time',
+    clockOutInput: 'Clock-Out Time',
+    sundayHolidayLabel: 'Sunday / Public Holiday (Full Overtime)',
+    attachDriveTitle: 'Attach Drive Info (Outbound / Return)',
+    drive1Label: '1st Drive (Morning / Outbound)',
+    drive2Label: '2nd Drive (Evening / Return)',
+    noCompletedDrives: 'No completed drive records available to attach.',
+    waitingFinishWork: 'Waiting to End Shift...',
+    totalShort: 'Total:',
+    overtimeShort: 'Overtime:',
+    noteLabel: 'Description / Work Note (Optional)',
+    notePlaceholder: 'e.g. Maintenance completed',
+    saveWorkBtn: 'Calculate & Save Overtime',
+    defaultSiteName: 'General Site / Office',
+    tripMorning: 'Morning / Outbound',
+    tripEvening: 'Evening / Return',
+    myVehicles: 'My Vehicles',
+    vehiclePlaceholder: 'Plate / Vehicle (e.g. AB 123 CD)',
+    noVehiclesMsg: 'No saved vehicles yet. Add one above.',
+    myDrivers: 'Saved Drivers',
+    driverPlaceholder: 'Driver Full Name...',
+    noDriversMsg: 'No saved drivers yet. Add one above.',
+    vehicleHistory: 'Vehicle Usage History',
+    selectDateBtn: 'Pick Date',
+    viewAllBtn: 'View All',
+    deleteDriveTitle: 'Delete Drive Record',
+    noDrivesOnDate: 'No vehicle usage records found for this date.',
+    dayFilterTitle: 'Select Day (Log Filter)',
+    singleDayBtn: 'Single Day',
+    allDaysBtn: 'All Days',
+    drive1Short: '1st Drive',
+    drive2Short: '2nd Drive',
+    driveDetailShort: 'Drive Detail',
+    noLogsOnDate: 'No work logs found for the selected day.',
+    modalWorkTitle: 'Site & Overtime Detail',
+    modalDriveTitle: 'Drive Detail',
+    modalVisitedSite: 'Visited Site:',
+    modalWorkHours: 'Working Hours:',
+    modalOvertime: 'Overtime:',
+    modalVehicle: 'Vehicle Used:',
+    modalNote: 'Description / Note:',
+    modalNoNote: 'No description entered.',
+    modalViewAttachedDrive: 'View Attached Drive Detail',
+    modalNthDriveDetail: ' Drive Detail',
+    modalStartEnd: 'Start - End:',
+    modalNetDrive: 'Net Drive Duration:',
+    modalRoute: 'Route:',
+    modalLegsTitle: 'Drive & Driver Breakdown:',
+    languageSectionTitle: 'App Language',
+    languageDesc: 'The app interface and exported reports are displayed in the selected language.',
+    userInfoTitle: 'User Info',
+    phoneStorageBadge: 'Phone Storage',
+    fullNameLabel: 'Full Name (Shown in Drive Logs)',
+    fullNamePlaceholder: 'e.g. John Doe',
+    driveAppearanceLabel: 'Drive log display:',
+    normalHoursTitle: 'Regular Working Hours',
+    normalHoursDesc: 'Hours worked outside this schedule are automatically calculated as overtime.',
+    shiftStartLabel: 'Shift Start',
+    shiftEndLabel: 'Shift End',
+    dailyStandardLabel: 'Daily Standard Duration:',
+    overtimePayTitle: 'Overtime Pay Rate',
+    hourlyRateLabel: 'Hourly Overtime Rate (₺)',
+    perHourMasked: '*** ₺ / hr',
+    neonColorTitle: 'Customize Neon Accent Color',
+    customColorTitle: 'Pick Custom Color',
+    reportSectionTitle: 'Generate & Share Report',
+    reportPeriodLabel: 'Report Period:',
+    selectMonthBtn: 'Pick Month',
+    allRecordsBtn: 'All Records',
+    whatsappBtn: 'WhatsApp',
+    excelBtn: 'Excel (CSV)',
+    clearSectionTitle: 'Clear Data',
+    clearSectionDesc: 'Select the data groups you want to reset:',
+    clearWorkLogs: 'Work & Overtime Logs',
+    clearDriveLogs: 'Vehicle Usage History',
+    clearCustomSettings: 'Custom Settings (Language, Name, Color, Hours, Lists)',
+    recordsUnit: 'records',
+    clearSelectedBtn: 'Clear Selected Data',
+    confirmClearWarning: 'Selected data will be permanently deleted. Confirm?',
+    yesClearBtn: 'Yes, Clear',
+    toastInvalidLoc: 'Please enter a valid city / district.',
+    toastPointAUpdated: 'Point A location updated!',
+    toastHandoverUpdated: 'Handover location updated!',
+    toastAddVehicleFirst: 'Add a vehicle in the Vehicle tab before starting a drive.',
+    toastDriveStarted: 'Drive started',
+    toastDriverChanged: 'Driver switched',
+    toastDriveCancelled: 'Active drive cancelled.',
+    toastDriveFinished: 'Drive completed and saved!',
+    toastDriveDeleted: 'Drive record deleted.',
+    toastNoWorkInPeriod: 'No overtime records found in the selected period.',
+    toastCopiedOpeningWa: 'Report copied, opening WhatsApp...',
+    toastNoExportInPeriod: 'No overtime records to export in the selected period.',
+    toastCsvDownloaded: 'Excel (CSV) report downloaded!',
+    toastDataCleared: 'Selected data cleared!',
+    toastWorkStarted: 'Shift started',
+    toastWorkFinished: 'Shift ended',
+    toastWorkCancelled: 'Active shift cancelled.',
+    toastFinishWorkFirst: 'Press "End Shift" first or enter clock-out time manually.',
+    toastValidHours: 'Please enter valid clock-in and clock-out times.',
+    toastWorkSaved: 'Overtime and site record saved!',
+    toastWorkSavedWithDrives: 'drive record(s) saved!',
+    toastLogDeleted: 'Log record deleted.',
+    toastVehicleAdded: 'Vehicle added to list!',
+    toastDriverAdded: 'Driver added to list!',
+    toastLangChanged: 'App language updated!',
+    reportHeader: 'OVERTIME REPORT',
+    reportTotalOvertime: 'Total Overtime Hours',
+    csvHeaders: ['Date', 'Visited Site', 'Start - End', 'Overtime Duration', 'Vehicle Used', 'Notes'],
+    csvTotal: 'TOTAL'
+  },
+  de: {
+    appSubtitle: 'Überstunden- & Fahrtenassistent',
+    welcomeUser: 'Willkommen',
+    statusDriver: 'Fahrermodus',
+    statusPassenger: 'Beifahrermodus',
+    statusWorkActive: 'Schicht aktiv',
+    statusReady: 'Bereit',
+    themeToLight: 'Zum Tagmodus wechseln',
+    themeToDark: 'Zum Nachtmodus wechseln',
+    tabHome: 'Start',
+    tabWork: 'Arbeit',
+    tabVehicle: 'Fahrzeug',
+    tabLog: 'Protokoll',
+    tabSettings: 'Einstellungen',
+    me: 'Ich',
+    unitHour: 'Std',
+    unitMin: 'Min',
+    close: 'Schließen',
+    cancel: 'Abbrechen',
+    save: 'Speichern',
+    delete: 'Löschen',
+    reset: 'Zurücksetzen',
+    select: 'Wählen',
+    active: 'Aktiv',
+    show: 'Zeigen',
+    hide: 'Ausblenden',
+    noVehicleUsed: 'Kein Fahrzeug genutzt',
+    notSpecified: 'Nicht angegeben',
+    locOffline: 'Offline-Standort',
+    locUnknown: 'Standort nicht ermittelt',
+    thisMonthOvertime: 'Überstunden (Monat)',
+    lastVisitedSite: 'Letzter Einsatzort',
+    noSiteYet: 'Noch kein Einsatzort',
+    waitingRecord: 'Warte auf Eintrag',
+    workControl: 'Schichtsteuerung',
+    normalShort: 'Regulär',
+    startWorkBtn: 'Schicht starten (Einstempeln)',
+    statusLabel: 'Status:',
+    workActiveSaved: 'Schicht aktiv (Gespeichert)',
+    liveWorkDuration: 'Live-Schichtdauer:',
+    clockInTime: 'Arbeitsbeginn:',
+    standardClockOut: 'Reguläres Ende:',
+    finishWorkBtn: 'Schicht beenden (Ausstempeln)',
+    cancelWorkBtn: 'Schicht abbrechen',
+    confirmCancelWork: 'Schicht ungespeichert löschen?',
+    yesCancel: 'Ja, abbrechen',
+    clockInOutLabel: 'Beginn - Ende:',
+    totalWorkLabel: 'Gesamtarbeitszeit:',
+    calcOvertimeLabel: 'Berechnete Überstunden:',
+    completeRecordBtn: 'Eintrag abschließen',
+    driveControl: 'Fahrtsteuerung',
+    fetchingLoc: 'Standort wird ermittelt...',
+    vehicleUsedLabel: 'Genutztes Fahrzeug',
+    noVehiclesOption: 'Keine Fahrzeuge (im Fahrzeug-Tab hinzufügen)',
+    startDriveBtn: 'Fahrt starten (Punkt A)',
+    activeDriver: 'Aktiver Fahrer:',
+    liveDriveDuration: 'Live-Fahrtdauer:',
+    startTimeLabel: 'Startzeit:',
+    pointALabel: 'Punkt A:',
+    editLocHint: 'Tippen, um Ort manuell zu bearbeiten',
+    pointALocTitle: 'Punkt A Ort (Stadt / Bezirk)',
+    locPlaceholderA: 'z.B. Berlin / Mitte',
+    handoverPointLabel: 'Übergabepunkt:',
+    handoverLocTitle: 'Übergabeort (Stadt / Bezirk)',
+    locPlaceholderB: 'z.B. München / Schwabing',
+    selectOrTypeDriver: 'Fahrer wählen oder eingeben',
+    newDriverPlaceholder: 'Neuen Fahrernamen eingeben...',
+    switchDriverBtn: 'Fahrer wechseln',
+    finishDriveBtn: 'Beenden (Punkt B)',
+    cancelDriveBtn: 'Fahrt abbrechen',
+    confirmCancelDrive: 'Fahrt ungespeichert löschen?',
+    lastCompletedDrive: 'Letzte abgeschlossene Fahrt',
+    netShort: 'netto',
+    driversPrefix: 'Fahrer',
+    driverPrefix: 'Fahrer',
+    addWorkTitle: 'Arbeits- & Einsatzeintrag',
+    shiftShort: 'Schicht',
+    dateLabel: 'Datum',
+    siteNameLabel: 'Einsatzort / Baustelle',
+    sitePlaceholder: 'z.B. Industriepark Nord, Zentrale...',
+    workHoursTitle: 'Arbeitszeiten',
+    automaticBtn: 'Auto',
+    manualBtn: 'Manuell',
+    startWorkShortBtn: 'Schicht starten (Beginn)',
+    clockInShort: 'Beginn:',
+    cancelShort: 'Abbruch',
+    finishWorkShortBtn: 'Schicht beenden (Ende)',
+    inShort: 'Ein:',
+    outShort: 'Aus:',
+    clockInInput: 'Arbeitsbeginn',
+    clockOutInput: 'Arbeitsende',
+    sundayHolidayLabel: 'Sonntag / Feiertag (Komplett Überstunden)',
+    attachDriveTitle: 'Fahrt anhängen (Hin- / Rückfahrt)',
+    drive1Label: '1. Fahrt (Morgens / Hinfahrt)',
+    drive2Label: '2. Fahrt (Abends / Rückfahrt)',
+    noCompletedDrives: 'Keine abgeschlossenen Fahrten verfügbar.',
+    waitingFinishWork: 'Warte auf Schichtende...',
+    totalShort: 'Gesamt:',
+    overtimeShort: 'Überstunden:',
+    noteLabel: 'Beschreibung / Notiz (Optional)',
+    notePlaceholder: 'z.B. Wartung abgeschlossen',
+    saveWorkBtn: 'Überstunden berechnen & speichern',
+    defaultSiteName: 'Allgemeiner Einsatzort / Büro',
+    tripMorning: 'Morgens / Hinfahrt',
+    tripEvening: 'Abends / Rückfahrt',
+    myVehicles: 'Meine Fahrzeuge',
+    vehiclePlaceholder: 'Kennzeichen / Fahrzeug (z.B. B AB 123)',
+    noVehiclesMsg: 'Noch keine Fahrzeuge gespeichert.',
+    myDrivers: 'Gespeicherte Fahrer',
+    driverPlaceholder: 'Vor- und Nachname...',
+    noDriversMsg: 'Noch keine Fahrer gespeichert.',
+    vehicleHistory: 'Fahrzeugnutzungshistorie',
+    selectDateBtn: 'Datum wählen',
+    viewAllBtn: 'Alle anzeigen',
+    deleteDriveTitle: 'Fahrt löschen',
+    noDrivesOnDate: 'Keine Fahrten für dieses Datum gefunden.',
+    dayFilterTitle: 'Tag auswählen (Protokollfilter)',
+    singleDayBtn: 'Einzelner Tag',
+    allDaysBtn: 'Alle Tage',
+    drive1Short: '1. Fahrt',
+    drive2Short: '2. Fahrt',
+    driveDetailShort: 'Fahrtdetails',
+    noLogsOnDate: 'Keine Einträge für diesen Tag gefunden.',
+    modalWorkTitle: 'Einsatz- & Überstundendetails',
+    modalDriveTitle: 'Fahrtdetails',
+    modalVisitedSite: 'Einsatzort:',
+    modalWorkHours: 'Arbeitszeiten:',
+    modalOvertime: 'Überstunden:',
+    modalVehicle: 'Fahrzeug:',
+    modalNote: 'Beschreibung / Notiz:',
+    modalNoNote: 'Keine Beschreibung vorhanden.',
+    modalViewAttachedDrive: 'Angehängte Fahrt anzeigen',
+    modalNthDriveDetail: '. Fahrtdetails anzeigen',
+    modalStartEnd: 'Start - Ende:',
+    modalNetDrive: 'Netto-Fahrzeit:',
+    modalRoute: 'Route:',
+    modalLegsTitle: 'Fahrt- & Fahrerabschnitte:',
+    languageSectionTitle: 'App-Sprache',
+    languageDesc: 'Oberfläche und Berichte werden in der gewählten Sprache angezeigt.',
+    userInfoTitle: 'Benutzerinfo',
+    phoneStorageBadge: 'Telefonspeicher',
+    fullNameLabel: 'Vollständiger Name (In Fahrten sichtbar)',
+    fullNamePlaceholder: 'z.B. Max Mustermann',
+    driveAppearanceLabel: 'Anzeige im Fahrtenbuch:',
+    normalHoursTitle: 'Reguläre Arbeitszeiten',
+    normalHoursDesc: 'Zeiten außerhalb dieses Rahmens werden automatisch als Überstunden gezählt.',
+    shiftStartLabel: 'Schichtbeginn',
+    shiftEndLabel: 'Schichtende',
+    dailyStandardLabel: 'Tägliche Regelarbeitszeit:',
+    overtimePayTitle: 'Überstundenvergütung',
+    hourlyRateLabel: 'Stundensatz Überstunden (₺)',
+    perHourMasked: '*** ₺ / Std',
+    neonColorTitle: 'Neon-Akzentfarbe anpassen',
+    customColorTitle: 'Eigene Farbe wählen',
+    reportSectionTitle: 'Bericht erstellen & teilen',
+    reportPeriodLabel: 'Berichtszeitraum:',
+    selectMonthBtn: 'Monat wählen',
+    allRecordsBtn: 'Alle Einträge',
+    whatsappBtn: 'WhatsApp',
+    excelBtn: 'Excel (CSV)',
+    clearSectionTitle: 'Daten löschen',
+    clearSectionDesc: 'Wählen Sie die zu löschenden Datenbereiche:',
+    clearWorkLogs: 'Arbeits- & Überstundenprotokolle',
+    clearDriveLogs: 'Fahrzeugnutzungshistorie',
+    clearCustomSettings: 'Einstellungen (Sprache, Name, Farbe, Zeiten, Listen)',
+    recordsUnit: 'Einträge',
+    clearSelectedBtn: 'Ausgewählte Daten löschen',
+    confirmClearWarning: 'Ausgewählte Daten werden dauerhaft gelöscht. Bestätigen?',
+    yesClearBtn: 'Ja, löschen',
+    toastInvalidLoc: 'Bitte gültige Stadt / Bezirk eingeben.',
+    toastPointAUpdated: 'Punkt A aktualisiert!',
+    toastHandoverUpdated: 'Übergabeort aktualisiert!',
+    toastAddVehicleFirst: 'Bitte zuerst im Fahrzeug-Tab ein Fahrzeug anlegen.',
+    toastDriveStarted: 'Fahrt gestartet',
+    toastDriverChanged: 'Fahrer gewechselt',
+    toastDriveCancelled: 'Aktive Fahrt abgebrochen.',
+    toastDriveFinished: 'Fahrt abgeschlossen und gespeichert!',
+    toastDriveDeleted: 'Fahrt gelöscht.',
+    toastNoWorkInPeriod: 'Keine Überstunden im gewählten Zeitraum.',
+    toastCopiedOpeningWa: 'Bericht kopiert, WhatsApp wird geöffnet...',
+    toastNoExportInPeriod: 'Keine Daten zum Exportieren im Zeitraum.',
+    toastCsvDownloaded: 'Excel (CSV) Bericht heruntergeladen!',
+    toastDataCleared: 'Ausgewählte Daten gelöscht!',
+    toastWorkStarted: 'Schicht gestartet',
+    toastWorkFinished: 'Schicht beendet',
+    toastWorkCancelled: 'Aktive Schicht abgebrochen.',
+    toastFinishWorkFirst: 'Bitte zuerst "Schicht beenden" drücken oder Endzeit eingeben.',
+    toastValidHours: 'Bitte gültige Start- und Endzeit eingeben.',
+    toastWorkSaved: 'Überstunden und Einsatz gespeichert!',
+    toastWorkSavedWithDrives: 'Fahrt(en) gespeichert!',
+    toastLogDeleted: 'Eintrag gelöscht.',
+    toastVehicleAdded: 'Fahrzeug hinzugefügt!',
+    toastDriverAdded: 'Fahrer hinzugefügt!',
+    toastLangChanged: 'App-Sprache aktualisiert!',
+    reportHeader: 'ÜBERSTUNDENBERICHT',
+    reportTotalOvertime: 'Gesamte Überstunden',
+    csvHeaders: ['Datum', 'Einsatzort', 'Beginn - Ende', 'Überstunden', 'Fahrzeug', 'Notiz'],
+    csvTotal: 'GESAMT'
+  },
+  fr: {
+    appSubtitle: 'Assistant Heures Sup & Conduite',
+    welcomeUser: 'Bienvenue',
+    statusDriver: 'Mode Conducteur',
+    statusPassenger: 'Mode Passager',
+    statusWorkActive: 'Service Actif',
+    statusReady: 'Prêt',
+    themeToLight: 'Passer en mode jour',
+    themeToDark: 'Passer en mode nuit',
+    tabHome: 'Accueil',
+    tabWork: 'Travail',
+    tabVehicle: 'Véhicule',
+    tabLog: 'Journal',
+    tabSettings: 'Paramètres',
+    me: 'Moi',
+    unitHour: 'h',
+    unitMin: 'min',
+    close: 'Fermer',
+    cancel: 'Annuler',
+    save: 'Enregistrer',
+    delete: 'Supprimer',
+    reset: 'Réinitialiser',
+    select: 'Choisir',
+    active: 'Actif',
+    show: 'Afficher',
+    hide: 'Masquer',
+    noVehicleUsed: 'Aucun véhicule utilisé',
+    notSpecified: 'Non spécifié',
+    locOffline: 'Position hors ligne',
+    locUnknown: 'Position introuvable',
+    thisMonthOvertime: 'Heures Sup (Mois)',
+    lastVisitedSite: 'Dernier Site Visité',
+    noSiteYet: 'Aucun site enregistré',
+    waitingRecord: 'En attente',
+    workControl: 'Contrôle du Service',
+    normalShort: 'Normal',
+    startWorkBtn: 'Démarrer le Service (Arrivée)',
+    statusLabel: 'Statut :',
+    workActiveSaved: 'Service Actif (Enregistré)',
+    liveWorkDuration: 'Durée en direct :',
+    clockInTime: 'Heure d’arrivée :',
+    standardClockOut: 'Fin normale :',
+    finishWorkBtn: 'Terminer le Service (Départ)',
+    cancelWorkBtn: 'Annuler le Service',
+    confirmCancelWork: 'Supprimer sans enregistrer ?',
+    yesCancel: 'Oui, annuler',
+    clockInOutLabel: 'Arrivée - Départ :',
+    totalWorkLabel: 'Temps total :',
+    calcOvertimeLabel: 'Heures sup calculées :',
+    completeRecordBtn: 'Finaliser la saisie',
+    driveControl: 'Contrôle de Conduite',
+    fetchingLoc: 'Localisation...',
+    vehicleUsedLabel: 'Véhicule utilisé',
+    noVehiclesOption: 'Aucun véhicule (ajoutez-en un)',
+    startDriveBtn: 'Démarrer Trajet (Point A)',
+    activeDriver: 'Conducteur actif :',
+    liveDriveDuration: 'Durée de conduite :',
+    startTimeLabel: 'Heure de départ :',
+    pointALabel: 'Point A :',
+    editLocHint: 'Appuyez pour modifier manuellement',
+    pointALocTitle: 'Lieu Point A (Ville / Quartier)',
+    locPlaceholderA: 'ex. Paris / 8e',
+    handoverPointLabel: 'Point de relais :',
+    handoverLocTitle: 'Lieu de relais (Ville / Quartier)',
+    locPlaceholderB: 'ex. Lyon / Part-Dieu',
+    selectOrTypeDriver: 'Choisir ou saisir un conducteur',
+    newDriverPlaceholder: 'Nom du conducteur...',
+    switchDriverBtn: 'Changer Conducteur',
+    finishDriveBtn: 'Terminer (Point B)',
+    cancelDriveBtn: 'Annuler le Trajet',
+    confirmCancelDrive: 'Supprimer le trajet sans enregistrer ?',
+    lastCompletedDrive: 'Dernier Trajet Terminé',
+    netShort: 'net',
+    driversPrefix: 'Conducteurs',
+    driverPrefix: 'Conducteur',
+    addWorkTitle: 'Ajouter Travail & Site',
+    shiftShort: 'Service',
+    dateLabel: 'Date',
+    siteNameLabel: 'Site / Lieu visité',
+    sitePlaceholder: 'ex. Zone Industrielle Nord...',
+    workHoursTitle: 'Heures de Travail',
+    automaticBtn: 'Auto',
+    manualBtn: 'Manuel',
+    startWorkShortBtn: 'Démarrer Service (Arrivée)',
+    clockInShort: 'Arrivée :',
+    cancelShort: 'Annuler',
+    finishWorkShortBtn: 'Terminer Service (Départ)',
+    inShort: 'Entrée :',
+    outShort: 'Sortie :',
+    clockInInput: 'Heure d’arrivée',
+    clockOutInput: 'Heure de départ',
+    sundayHolidayLabel: 'Dimanche / Jour férié (100% Heures Sup)',
+    attachDriveTitle: 'Joindre un Trajet (Aller / Retour)',
+    drive1Label: '1er Trajet (Matin / Aller)',
+    drive2Label: '2e Trajet (Soir / Retour)',
+    noCompletedDrives: 'Aucun trajet terminé disponible.',
+    waitingFinishWork: 'En attente de fin de service...',
+    totalShort: 'Total :',
+    overtimeShort: 'Heures Sup :',
+    noteLabel: 'Description / Note (Optionnel)',
+    notePlaceholder: 'ex. Maintenance terminée',
+    saveWorkBtn: 'Calculer et Enregistrer',
+    defaultSiteName: 'Site Général / Bureau',
+    tripMorning: 'Matin / Aller',
+    tripEvening: 'Soir / Retour',
+    myVehicles: 'Mes Véhicules',
+    vehiclePlaceholder: 'Plaque / Véhicule (ex. AA-123-BB)',
+    noVehiclesMsg: 'Aucun véhicule enregistré.',
+    myDrivers: 'Conducteurs Enregistrés',
+    driverPlaceholder: 'Nom complet du conducteur...',
+    noDriversMsg: 'Aucun conducteur enregistré.',
+    vehicleHistory: 'Historique des Trajets',
+    selectDateBtn: 'Choisir Date',
+    viewAllBtn: 'Tout Voir',
+    deleteDriveTitle: 'Supprimer le trajet',
+    noDrivesOnDate: 'Aucun trajet trouvé pour cette date.',
+    dayFilterTitle: 'Sélection du Jour (Filtre)',
+    singleDayBtn: 'Un Jour',
+    allDaysBtn: 'Tous les Jours',
+    drive1Short: '1er Trajet',
+    drive2Short: '2e Trajet',
+    driveDetailShort: 'Détail Trajet',
+    noLogsOnDate: 'Aucun journal trouvé pour ce jour.',
+    modalWorkTitle: 'Détail Site & Heures Sup',
+    modalDriveTitle: 'Détail du Trajet',
+    modalVisitedSite: 'Site visité :',
+    modalWorkHours: 'Heures de travail :',
+    modalOvertime: 'Heures sup :',
+    modalVehicle: 'Véhicule :',
+    modalNote: 'Description / Note :',
+    modalNoNote: 'Aucune description.',
+    modalViewAttachedDrive: 'Voir le trajet joint',
+    modalNthDriveDetail: 'e Détail du trajet',
+    modalStartEnd: 'Début - Fin :',
+    modalNetDrive: 'Durée nette :',
+    modalRoute: 'Itinéraire :',
+    modalLegsTitle: 'Détails par conducteur :',
+    languageSectionTitle: 'Langue de l’application',
+    languageDesc: 'L’interface et les rapports s’affichent dans la langue choisie.',
+    userInfoTitle: 'Infos Utilisateur',
+    phoneStorageBadge: 'Mémoire Téléphone',
+    fullNameLabel: 'Nom Complet (Affiché dans les trajets)',
+    fullNamePlaceholder: 'ex. Jean Dupont',
+    driveAppearanceLabel: 'Affichage conduite :',
+    normalHoursTitle: 'Horaires Normaux',
+    normalHoursDesc: 'Les heures hors de cette plage sont comptées en heures supplémentaires.',
+    shiftStartLabel: 'Début',
+    shiftEndLabel: 'Fin',
+    dailyStandardLabel: 'Durée quotidienne standard :',
+    overtimePayTitle: 'Taux Horaire Sup',
+    hourlyRateLabel: 'Taux horaire supplémentaire (₺)',
+    perHourMasked: '*** ₺ / h',
+    neonColorTitle: 'Couleur Néon Personnalisée',
+    customColorTitle: 'Choisir une couleur',
+    reportSectionTitle: 'Générer & Partager un Rapport',
+    reportPeriodLabel: 'Période :',
+    selectMonthBtn: 'Choisir Mois',
+    allRecordsBtn: 'Tout',
+    whatsappBtn: 'WhatsApp',
+    excelBtn: 'Excel (CSV)',
+    clearSectionTitle: 'Effacer les Données',
+    clearSectionDesc: 'Cochez les données à réinitialiser :',
+    clearWorkLogs: 'Journaux de Travail',
+    clearDriveLogs: 'Historique de Conduite',
+    clearCustomSettings: 'Paramètres (Langue, Nom, Couleur, Horaires, Listes)',
+    recordsUnit: 'entrées',
+    clearSelectedBtn: 'Effacer la sélection',
+    confirmClearWarning: 'Les données sélectionnées seront supprimées définitivement. Confirmer ?',
+    yesClearBtn: 'Oui, effacer',
+    toastInvalidLoc: 'Veuillez saisir une ville valide.',
+    toastPointAUpdated: 'Point A mis à jour !',
+    toastHandoverUpdated: 'Point de relais mis à jour !',
+    toastAddVehicleFirst: 'Ajoutez d’abord un véhicule dans l’onglet Véhicule.',
+    toastDriveStarted: 'Trajet démarré',
+    toastDriverChanged: 'Conducteur changé',
+    toastDriveCancelled: 'Trajet annulé.',
+    toastDriveFinished: 'Trajet terminé et enregistré !',
+    toastDriveDeleted: 'Trajet supprimé.',
+    toastNoWorkInPeriod: 'Aucun enregistrement sur cette période.',
+    toastCopiedOpeningWa: 'Rapport copié, ouverture de WhatsApp...',
+    toastNoExportInPeriod: 'Aucune donnée à exporter.',
+    toastCsvDownloaded: 'Rapport Excel (CSV) téléchargé !',
+    toastDataCleared: 'Données effacées !',
+    toastWorkStarted: 'Service démarré',
+    toastWorkFinished: 'Service terminé',
+    toastWorkCancelled: 'Service annulé.',
+    toastFinishWorkFirst: 'Appuyez d’abord sur "Terminer" ou saisissez l’heure.',
+    toastValidHours: 'Veuillez saisir des heures valides.',
+    toastWorkSaved: 'Heures sup et site enregistrés !',
+    toastWorkSavedWithDrives: 'trajet(s) enregistré(s) !',
+    toastLogDeleted: 'Entrée supprimée.',
+    toastVehicleAdded: 'Véhicule ajouté !',
+    toastDriverAdded: 'Conducteur ajouté !',
+    toastLangChanged: 'Langue mise à jour !',
+    reportHeader: 'RAPPORT D’HEURES SUPPLÉMENTAIRES',
+    reportTotalOvertime: 'Total Heures Sup',
+    csvHeaders: ['Date', 'Site Visité', 'Début - Fin', 'Heures Sup', 'Véhicule', 'Note'],
+    csvTotal: 'TOTAL'
+  },
+  es: {
+    appSubtitle: 'Asistente de Horas Extra y Conducción',
+    welcomeUser: 'Bienvenido',
+    statusDriver: 'Modo Conductor',
+    statusPassenger: 'Modo Pasajero',
+    statusWorkActive: 'Turno Activo',
+    statusReady: 'Listo',
+    themeToLight: 'Cambiar a modo día',
+    themeToDark: 'Cambiar a modo noche',
+    tabHome: 'Inicio',
+    tabWork: 'Trabajo',
+    tabVehicle: 'Vehículo',
+    tabLog: 'Registro',
+    tabSettings: 'Ajustes',
+    me: 'Yo',
+    unitHour: 'h',
+    unitMin: 'min',
+    close: 'Cerrar',
+    cancel: 'Cancelar',
+    save: 'Guardar',
+    delete: 'Eliminar',
+    reset: 'Reiniciar',
+    select: 'Elegir',
+    active: 'Activo',
+    show: 'Mostrar',
+    hide: 'Ocultar',
+    noVehicleUsed: 'Sin vehículo',
+    notSpecified: 'No especificado',
+    locOffline: 'Ubicación sin conexión',
+    locUnknown: 'Ubicación no disponible',
+    thisMonthOvertime: 'Horas Extra (Mes)',
+    lastVisitedSite: 'Último Sitio Visitado',
+    noSiteYet: 'Sin registros aún',
+    waitingRecord: 'Esperando registro',
+    workControl: 'Control de Turno',
+    normalShort: 'Normal',
+    startWorkBtn: 'Iniciar Turno (Entrada)',
+    statusLabel: 'Estado:',
+    workActiveSaved: 'Turno Activo (Guardado)',
+    liveWorkDuration: 'Duración en vivo:',
+    clockInTime: 'Hora de entrada:',
+    standardClockOut: 'Salida estándar:',
+    finishWorkBtn: 'Finalizar Turno (Salida)',
+    cancelWorkBtn: 'Cancelar Turno',
+    confirmCancelWork: '¿Eliminar turno sin guardar?',
+    yesCancel: 'Sí, cancelar',
+    clockInOutLabel: 'Entrada - Salida:',
+    totalWorkLabel: 'Tiempo total:',
+    calcOvertimeLabel: 'Horas extra calculadas:',
+    completeRecordBtn: 'Completar Registro',
+    driveControl: 'Control de Conducción',
+    fetchingLoc: 'Obteniendo ubicación...',
+    vehicleUsedLabel: 'Vehículo utilizado',
+    noVehiclesOption: 'Sin vehículos (añade uno en Vehículo)',
+    startDriveBtn: 'Iniciar Viaje (Punto A)',
+    activeDriver: 'Conductor activo:',
+    liveDriveDuration: 'Duración de viaje:',
+    startTimeLabel: 'Hora de inicio:',
+    pointALabel: 'Punto A:',
+    editLocHint: 'Toca para editar ubicación manualmente',
+    pointALocTitle: 'Ubicación Punto A (Ciudad / Distrito)',
+    locPlaceholderA: 'ej. Madrid / Centro',
+    handoverPointLabel: 'Punto de relevo:',
+    handoverLocTitle: 'Ubicación de relevo (Ciudad / Distrito)',
+    locPlaceholderB: 'ej. Barcelona / Eixample',
+    selectOrTypeDriver: 'Elegir o escribir conductor',
+    newDriverPlaceholder: 'Nombre del nuevo conductor...',
+    switchDriverBtn: 'Cambiar Conductor',
+    finishDriveBtn: 'Finalizar (Punto B)',
+    cancelDriveBtn: 'Cancelar Viaje',
+    confirmCancelDrive: '¿Eliminar viaje sin guardar?',
+    lastCompletedDrive: 'Último Viaje Completado',
+    netShort: 'neto',
+    driversPrefix: 'Conductores',
+    driverPrefix: 'Conductor',
+    addWorkTitle: 'Añadir Registro de Trabajo',
+    shiftShort: 'Turno',
+    dateLabel: 'Fecha',
+    siteNameLabel: 'Sitio / Lugar visitado',
+    sitePlaceholder: 'ej. Polígono Industrial Norte...',
+    workHoursTitle: 'Horas de Trabajo',
+    automaticBtn: 'Auto',
+    manualBtn: 'Manual',
+    startWorkShortBtn: 'Iniciar Turno (Entrada)',
+    clockInShort: 'Entrada:',
+    cancelShort: 'Cancelar',
+    finishWorkShortBtn: 'Finalizar Turno (Salida)',
+    inShort: 'Entrada:',
+    outShort: 'Salida:',
+    clockInInput: 'Hora de entrada',
+    clockOutInput: 'Hora de salida',
+    sundayHolidayLabel: 'Domingo / Festivo (Todo Horas Extra)',
+    attachDriveTitle: 'Adjuntar Viaje (Ida / Vuelta)',
+    drive1Label: '1er Viaje (Mañana / Ida)',
+    drive2Label: '2do Viaje (Tarde / Vuelta)',
+    noCompletedDrives: 'No hay viajes completados disponibles.',
+    waitingFinishWork: 'Esperando finalizar turno...',
+    totalShort: 'Total:',
+    overtimeShort: 'Horas Extra:',
+    noteLabel: 'Descripción / Nota (Opcional)',
+    notePlaceholder: 'ej. Mantenimiento completado',
+    saveWorkBtn: 'Calcular y Guardar',
+    defaultSiteName: 'Sitio General / Oficina',
+    tripMorning: 'Mañana / Ida',
+    tripEvening: 'Tarde / Vuelta',
+    myVehicles: 'Mis Vehículos',
+    vehiclePlaceholder: 'Matrícula / Vehículo (ej. 1234 ABC)',
+    noVehiclesMsg: 'Aún no hay vehículos guardados.',
+    myDrivers: 'Conductores Guardados',
+    driverPlaceholder: 'Nombre completo...',
+    noDriversMsg: 'Aún no hay conductores guardados.',
+    vehicleHistory: 'Historial de Vehículos',
+    selectDateBtn: 'Elegir Fecha',
+    viewAllBtn: 'Ver Todo',
+    deleteDriveTitle: 'Eliminar viaje',
+    noDrivesOnDate: 'No hay registros en esta fecha.',
+    dayFilterTitle: 'Selección de Día (Filtro)',
+    singleDayBtn: 'Un Día',
+    allDaysBtn: 'Todos los Días',
+    drive1Short: '1er Viaje',
+    drive2Short: '2do Viaje',
+    driveDetailShort: 'Detalle Viaje',
+    noLogsOnDate: 'No se encontraron registros para este día.',
+    modalWorkTitle: 'Detalle de Sitio y Horas Extra',
+    modalDriveTitle: 'Detalle del Viaje',
+    modalVisitedSite: 'Sitio visitado:',
+    modalWorkHours: 'Horario:',
+    modalOvertime: 'Horas extra:',
+    modalVehicle: 'Vehículo:',
+    modalNote: 'Descripción / Nota:',
+    modalNoNote: 'Sin descripción.',
+    modalViewAttachedDrive: 'Ver detalle del viaje adjunto',
+    modalNthDriveDetail: 'º Detalle del viaje',
+    modalStartEnd: 'Inicio - Fin:',
+    modalNetDrive: 'Conducción neta:',
+    modalRoute: 'Ruta:',
+    modalLegsTitle: 'Desglose por conductor:',
+    languageSectionTitle: 'Idioma de la aplicación',
+    languageDesc: 'La interfaz y los informes se muestran en el idioma seleccionado.',
+    userInfoTitle: 'Información de Usuario',
+    phoneStorageBadge: 'Memoria del Teléfono',
+    fullNameLabel: 'Nombre Completo (Visible en viajes)',
+    fullNamePlaceholder: 'ej. Carlos Pérez',
+    driveAppearanceLabel: 'Vista en registros:',
+    normalHoursTitle: 'Horario Habitual',
+    normalHoursDesc: 'Las horas fuera de este rango se calculan automáticamente como horas extra.',
+    shiftStartLabel: 'Inicio',
+    shiftEndLabel: 'Fin',
+    dailyStandardLabel: 'Duración estándar diaria:',
+    overtimePayTitle: 'Tarifa Hora Extra',
+    hourlyRateLabel: 'Tarifa por hora extra (₺)',
+    perHourMasked: '*** ₺ / h',
+    neonColorTitle: 'Color Neón Personalizado',
+    customColorTitle: 'Elegir color',
+    reportSectionTitle: 'Generar y Compartir Informe',
+    reportPeriodLabel: 'Período:',
+    selectMonthBtn: 'Elegir Mes',
+    allRecordsBtn: 'Todos',
+    whatsappBtn: 'WhatsApp',
+    excelBtn: 'Excel (CSV)',
+    clearSectionTitle: 'Borrar Datos',
+    clearSectionDesc: 'Marca los grupos de datos que deseas restablecer:',
+    clearWorkLogs: 'Registros de Trabajo',
+    clearDriveLogs: 'Historial de Conducción',
+    clearCustomSettings: 'Ajustes (Idioma, Nombre, Color, Horarios, Listas)',
+    recordsUnit: 'registros',
+    clearSelectedBtn: 'Borrar Seleccionados',
+    confirmClearWarning: 'Los datos seleccionados se eliminarán permanentemente. ¿Confirmar?',
+    yesClearBtn: 'Sí, borrar',
+    toastInvalidLoc: 'Por favor ingresa una ciudad válida.',
+    toastPointAUpdated: '¡Punto A actualizado!',
+    toastHandoverUpdated: '¡Punto de relevo actualizado!',
+    toastAddVehicleFirst: 'Añade primero un vehículo en la pestaña Vehículo.',
+    toastDriveStarted: 'Viaje iniciado',
+    toastDriverChanged: 'Conductor cambiado',
+    toastDriveCancelled: 'Viaje cancelado.',
+    toastDriveFinished: '¡Viaje completado y guardado!',
+    toastDriveDeleted: 'Viaje eliminado.',
+    toastNoWorkInPeriod: 'No hay registros en el período seleccionado.',
+    toastCopiedOpeningWa: 'Informe copiado, abriendo WhatsApp...',
+    toastNoExportInPeriod: 'No hay datos para exportar.',
+    toastCsvDownloaded: '¡Informe Excel (CSV) descargado!',
+    toastDataCleared: '¡Datos borrados!',
+    toastWorkStarted: 'Turno iniciado',
+    toastWorkFinished: 'Turno finalizado',
+    toastWorkCancelled: 'Turno cancelado.',
+    toastFinishWorkFirst: 'Pulsa primero "Finalizar Turno" o ingresa la hora.',
+    toastValidHours: 'Ingresa horas válidas.',
+    toastWorkSaved: '¡Horas extra y sitio guardados!',
+    toastWorkSavedWithDrives: 'viaje(s) guardado(s)!',
+    toastLogDeleted: 'Registro eliminado.',
+    toastVehicleAdded: '¡Vehículo añadido!',
+    toastDriverAdded: '¡Conductor añadido!',
+    toastLangChanged: '¡Idioma actualizado!',
+    reportHeader: 'INFORME DE HORAS EXTRA',
+    reportTotalOvertime: 'Total Horas Extra',
+    csvHeaders: ['Fecha', 'Sitio Visitado', 'Inicio - Fin', 'Horas Extra', 'Vehículo', 'Nota'],
+    csvTotal: 'TOTAL'
+  },
+  ru: {
+    appSubtitle: 'Помощник по переработкам и поездкам',
+    welcomeUser: 'Добро пожаловать',
+    statusDriver: 'Режим водителя',
+    statusPassenger: 'Режим пассажира',
+    statusWorkActive: 'Смена активна',
+    statusReady: 'Готово',
+    themeToLight: 'Светлая тема',
+    themeToDark: 'Тёмная тема',
+    tabHome: 'Главная',
+    tabWork: 'Работа',
+    tabVehicle: 'Авто',
+    tabLog: 'Журнал',
+    tabSettings: 'Настройки',
+    me: 'Я',
+    unitHour: 'ч',
+    unitMin: 'мин',
+    close: 'Закрыть',
+    cancel: 'Отмена',
+    save: 'Сохранить',
+    delete: 'Удалить',
+    reset: 'Сброс',
+    select: 'Выбрать',
+    active: 'Активен',
+    show: 'Показать',
+    hide: 'Скрыть',
+    noVehicleUsed: 'Без автомобиля',
+    notSpecified: 'Не указано',
+    locOffline: 'Офлайн-локация',
+    locUnknown: 'Локация не определена',
+    thisMonthOvertime: 'Переработка за месяц',
+    lastVisitedSite: 'Последний объект',
+    noSiteYet: 'Записей пока нет',
+    waitingRecord: 'Ожидание записи',
+    workControl: 'Контроль смены',
+    normalShort: 'Норма',
+    startWorkBtn: 'Начать смену (Вход)',
+    statusLabel: 'Статус:',
+    workActiveSaved: 'Смена активна (Сохранено)',
+    liveWorkDuration: 'Длительность смены:',
+    clockInTime: 'Время начала:',
+    standardClockOut: 'Обычный конец:',
+    finishWorkBtn: 'Завершить смену (Выход)',
+    cancelWorkBtn: 'Отменить смену',
+    confirmCancelWork: 'Удалить смену без сохранения?',
+    yesCancel: 'Да, отменить',
+    clockInOutLabel: 'Начало - Конец:',
+    totalWorkLabel: 'Всего отработано:',
+    calcOvertimeLabel: 'Переработка:',
+    completeRecordBtn: 'Завершить запись',
+    driveControl: 'Контроль поездки',
+    fetchingLoc: 'Определение геопозиции...',
+    vehicleUsedLabel: 'Автомобиль',
+    noVehiclesOption: 'Нет авто (добавьте во вкладке Авто)',
+    startDriveBtn: 'Начать поездку (Точка А)',
+    activeDriver: 'Активный водитель:',
+    liveDriveDuration: 'Время в пути:',
+    startTimeLabel: 'Время старта:',
+    pointALabel: 'Точка А:',
+    editLocHint: 'Нажмите, чтобы изменить вручную',
+    pointALocTitle: 'Точка А (Город / Район)',
+    locPlaceholderA: 'напр. Москва / Центр',
+    handoverPointLabel: 'Точка смены:',
+    handoverLocTitle: 'Точка смены (Город / Район)',
+    locPlaceholderB: 'напр. Санкт-Петербург',
+    selectOrTypeDriver: 'Выберите или введите водителя',
+    newDriverPlaceholder: 'Имя нового водителя...',
+    switchDriverBtn: 'Сменить водителя',
+    finishDriveBtn: 'Завершить (Точка Б)',
+    cancelDriveBtn: 'Отменить поездку',
+    confirmCancelDrive: 'Удалить поездку без сохранения?',
+    lastCompletedDrive: 'Последняя поездка',
+    netShort: 'чистыми',
+    driversPrefix: 'Водители',
+    driverPrefix: 'Водитель',
+    addWorkTitle: 'Добавить смену и объект',
+    shiftShort: 'Смена',
+    dateLabel: 'Дата',
+    siteNameLabel: 'Объект / Место работы',
+    sitePlaceholder: 'напр. Промзона Север, Офис...',
+    workHoursTitle: 'Рабочие часы',
+    automaticBtn: 'Авто',
+    manualBtn: 'Вручную',
+    startWorkShortBtn: 'Начать смену (Вход)',
+    clockInShort: 'Начало:',
+    cancelShort: 'Отмена',
+    finishWorkShortBtn: 'Завершить смену (Выход)',
+    inShort: 'Вход:',
+    outShort: 'Выход:',
+    clockInInput: 'Время начала',
+    clockOutInput: 'Время окончания',
+    sundayHolidayLabel: 'Воскресенье / Праздник (Всё в переработку)',
+    attachDriveTitle: 'Прикрепить поездку (Туда / Обратно)',
+    drive1Label: '1-я поездка (Утро / Туда)',
+    drive2Label: '2-я поездка (Вечер / Обратно)',
+    noCompletedDrives: 'Нет завершённых поездок.',
+    waitingFinishWork: 'Ожидание окончания смены...',
+    totalShort: 'Всего:',
+    overtimeShort: 'Переработка:',
+    noteLabel: 'Примечание (Необязательно)',
+    notePlaceholder: 'напр. Ремонт завершён',
+    saveWorkBtn: 'Рассчитать и сохранить',
+    defaultSiteName: 'Общий объект / Офис',
+    tripMorning: 'Утро / Туда',
+    tripEvening: 'Вечер / Обратно',
+    myVehicles: 'Мои автомобили',
+    vehiclePlaceholder: 'Номер / Авто (напр. А123ВС)',
+    noVehiclesMsg: 'Сохранённых автомобилей нет.',
+    myDrivers: 'Сохранённые водители',
+    driverPlaceholder: 'Имя и фамилия водителя...',
+    noDriversMsg: 'Сохранённых водителей нет.',
+    vehicleHistory: 'История поездок',
+    selectDateBtn: 'Выбрать дату',
+    viewAllBtn: 'Показать все',
+    deleteDriveTitle: 'Удалить поездку',
+    noDrivesOnDate: 'Поездок за выбранную дату нет.',
+    dayFilterTitle: 'Выбор дня (Фильтр)',
+    singleDayBtn: 'Один день',
+    allDaysBtn: 'Все дни',
+    drive1Short: '1-я поездка',
+    drive2Short: '2-я поездка',
+    driveDetailShort: 'Детали поездки',
+    noLogsOnDate: 'Записей за выбранный день не найдено.',
+    modalWorkTitle: 'Детали смены и объекта',
+    modalDriveTitle: 'Детали поездки',
+    modalVisitedSite: 'Объект:',
+    modalWorkHours: 'Часы работы:',
+    modalOvertime: 'Переработка:',
+    modalVehicle: 'Автомобиль:',
+    modalNote: 'Примечание:',
+    modalNoNote: 'Примечание отсутствует.',
+    modalViewAttachedDrive: 'Посмотреть прикреплённую поездку',
+    modalNthDriveDetail: '-я поездка (детали)',
+    modalStartEnd: 'Начало - Конец:',
+    modalNetDrive: 'Чистое время в пути:',
+    modalRoute: 'Маршрут:',
+    modalLegsTitle: 'Участки и водители:',
+    languageSectionTitle: 'Язык приложения',
+    languageDesc: 'Интерфейс и отчёты отображаются на выбранном языке.',
+    userInfoTitle: 'Данные пользователя',
+    phoneStorageBadge: 'Память телефона',
+    fullNameLabel: 'Имя и фамилия (Видно в поездках)',
+    fullNamePlaceholder: 'напр. Иван Иванов',
+    driveAppearanceLabel: 'Отображение в поездках:',
+    normalHoursTitle: 'Обычный график работы',
+    normalHoursDesc: 'Время вне этого графика автоматически считается переработкой.',
+    shiftStartLabel: 'Начало смены',
+    shiftEndLabel: 'Конец смены',
+    dailyStandardLabel: 'Стандартная длительность:',
+    overtimePayTitle: 'Ставка переработки',
+    hourlyRateLabel: 'Почасовая ставка переработки (₺)',
+    perHourMasked: '*** ₺ / ч',
+    neonColorTitle: 'Неоновый цвет акцента',
+    customColorTitle: 'Выбрать свой цвет',
+    reportSectionTitle: 'Создать и отправить отчёт',
+    reportPeriodLabel: 'Период отчёта:',
+    selectMonthBtn: 'Выбрать месяц',
+    allRecordsBtn: 'Все записи',
+    whatsappBtn: 'WhatsApp',
+    excelBtn: 'Excel (CSV)',
+    clearSectionTitle: 'Очистить данные',
+    clearSectionDesc: 'Отметьте данные для сброса:',
+    clearWorkLogs: 'Журнал смен и переработок',
+    clearDriveLogs: 'История поездок',
+    clearCustomSettings: 'Настройки (Язык, Имя, Цвет, График, Списки)',
+    recordsUnit: 'записей',
+    clearSelectedBtn: 'Очистить выбранное',
+    confirmClearWarning: 'Выбранные данные будут удалены навсегда. Подтвердить?',
+    yesClearBtn: 'Да, очистить',
+    toastInvalidLoc: 'Введите корректный город / район.',
+    toastPointAUpdated: 'Точка А обновлена!',
+    toastHandoverUpdated: 'Точка смены обновлена!',
+    toastAddVehicleFirst: 'Сначала добавьте авто во вкладке Авто.',
+    toastDriveStarted: 'Поездка началась',
+    toastDriverChanged: 'Водитель изменён',
+    toastDriveCancelled: 'Поездка отменена.',
+    toastDriveFinished: 'Поездка завершена и сохранена!',
+    toastDriveDeleted: 'Запись о поездке удалена.',
+    toastNoWorkInPeriod: 'Записей за выбранный период нет.',
+    toastCopiedOpeningWa: 'Отчёт скопирован, открывается WhatsApp...',
+    toastNoExportInPeriod: 'Нет данных для экспорта.',
+    toastCsvDownloaded: 'Отчёт Excel (CSV) скачан!',
+    toastDataCleared: 'Выбранные данные очищены!',
+    toastWorkStarted: 'Смена началась',
+    toastWorkFinished: 'Смена завершена',
+    toastWorkCancelled: 'Активная смена отменена.',
+    toastFinishWorkFirst: 'Сначала нажмите «Завершить смену» или введите время вручную.',
+    toastValidHours: 'Введите корректное время начала и окончания.',
+    toastWorkSaved: 'Смена и объект сохранены!',
+    toastWorkSavedWithDrives: 'поездок сохранено!',
+    toastLogDeleted: 'Запись удалена.',
+    toastVehicleAdded: 'Автомобиль добавлен!',
+    toastDriverAdded: 'Водитель добавлен!',
+    toastLangChanged: 'Язык приложения обновлён!',
+    reportHeader: 'ОТЧЁТ О ПЕРЕРАБОТКАХ',
+    reportTotalOvertime: 'Итого переработка',
+    csvHeaders: ['Дата', 'Объект', 'Начало - Конец', 'Переработка', 'Автомобиль', 'Примечание'],
+    csvTotal: 'ИТОГО'
+  }
+};
+
+const NEON_PRESETS = [
+  { name: 'Kırmızı Neon', hex: '#ff2a5f' },
+  { name: 'Siber Mavi', hex: '#00d2ff' },
+  { name: 'Zümrüt Neon', hex: '#10b981' },
+  { name: 'Mor Neon', hex: '#a855f7' },
+  { name: 'Turuncu Neon', hex: '#f97316' }
+];
+
+const DEFAULT_SETTINGS = {
+  language: 'tr',
+  userName: '',
+  normalStart: '08:30',
+  normalEnd: '18:00',
+  hourlyRate: 230,
+  showSalary: false,
+  darkMode: true,
+  neonColor: '#ff2a5f',
+  vehicles: [],
+  coDrivers: []
+};
+
+const DEFAULT_ACTIVE_WORK = {
+  status: 'idle', // 'idle' | 'working' | 'finished'
+  date: '',
+  startTime: '',
+  startTimestamp: null,
+  endTime: ''
+};
+
+// Telefon Hafızası Anahtarları
+const STORAGE_KEYS = {
+  WORK_LOGS: 'mt_work_logs_v1',
+  DRIVE_LOGS: 'mt_drive_logs_v1',
+  SETTINGS: 'mt_settings_v1',
+  ACTIVE_WORK: 'mt_active_work_v1',
+  ACTIVE_DRIVE: 'mt_active_drive_v3'
+};
+
+const readStorage = (key, fallback) => {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+const writeStorage = (key, value) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Depolama hatası olursa sessiz geç
+  }
+};
+
+const isSundayDate = (dateStr) => {
+  if (!dateStr) return false;
+  const [y, m, d] = dateStr.split('-').map(Number);
+  if (!y || !m || !d) return false;
+  return new Date(y, m - 1, d).getDay() === 0;
+};
+
+export default function App() {
+  // --- TELEFON HAFIZASINDAN YÜKLENEN VERİLER ---
+  const [workLogs, setWorkLogs] = useState(() => {
+    const saved = readStorage(STORAGE_KEYS.WORK_LOGS, []);
+    return Array.isArray(saved) ? saved : [];
+  });
+
+  const [driveLogs, setDriveLogs] = useState(() => {
+    const saved = readStorage(STORAGE_KEYS.DRIVE_LOGS, []);
+    return Array.isArray(saved) ? saved : [];
+  });
+
+  const [settings, setSettings] = useState(() => {
+    const saved = readStorage(STORAGE_KEYS.SETTINGS, null);
+    return saved ? { ...DEFAULT_SETTINGS, ...saved } : DEFAULT_SETTINGS;
+  });
+
+  const t = TRANSLATIONS[settings.language] || TRANSLATIONS.tr;
+
+  // Aktif Mesai Oturumu
+  const [activeWorkShift, setActiveWorkShift] = useState(() => {
+    const saved = readStorage(STORAGE_KEYS.ACTIVE_WORK, null);
+    return saved ? { ...DEFAULT_ACTIVE_WORK, ...saved } : DEFAULT_ACTIVE_WORK;
+  });
+  const [manualTimeMode, setManualTimeMode] = useState(false);
+  const [confirmCancelWork, setConfirmCancelWork] = useState(false);
+
+  // Aktif Sürüş Oturumu
+  const [driveSession, setDriveSession] = useState(() => {
+    const savedSettings = readStorage(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS);
+    const initialVehicle = savedSettings?.vehicles?.[0] || '';
+    const initial = {
+      status: 'idle',
+      vehicle: initialVehicle,
+      initialStartTime: '',
+      startTimestamp: null,
+      initialPointA: '',
+      currentDriver: 'Ben',
+      currentLegStart: '',
+      currentLegPointA: '',
+      completedLegs: []
+    };
+    const saved = readStorage(STORAGE_KEYS.ACTIVE_DRIVE, null);
+    if (!saved) return initial;
+    return {
+      ...initial,
+      ...saved,
+      status: saved.status === 'driving' ? 'driving' : 'idle'
+    };
+  });
+
+  // Canlı Kronometre Tick
+  const [nowTick, setNowTick] = useState(() => Date.now());
+
+  // --- ARAYÜZ DURUMLARI ---
+  const [activeTab, setActiveTab] = useState('home');
+  const [toast, setToast] = useState('');
+  const [locating, setLocating] = useState(false);
+  const [driverSwitchOpen, setDriverSwitchOpen] = useState(false);
+  const [confirmCancelDrive, setConfirmCancelDrive] = useState(false);
+  const [newDriverInlineInput, setNewDriverInlineInput] = useState('');
+  const [editingLocationField, setEditingLocationField] = useState(null);
+  const [locationEditInput, setLocationEditInput] = useState('');
+  const [detailModal, setDetailModal] = useState(null);
+  const [languageModalOpen, setLanguageModalOpen] = useState(false);
+
+  // İş Bilgisi Formu
+  const [workForm, setWorkForm] = useState(() => {
+    const savedSettings = { ...DEFAULT_SETTINGS, ...readStorage(STORAGE_KEYS.SETTINGS, {}) };
+    const savedShift = { ...DEFAULT_ACTIVE_WORK, ...readStorage(STORAGE_KEYS.ACTIVE_WORK, {}) };
+    const isShiftActive = savedShift.status !== 'idle' && Boolean(savedShift.startTime);
+    const initialDate =
+      isShiftActive && savedShift.date
+        ? savedShift.date
+        : new Date().toISOString().split('T')[0];
+
+    return {
+      date: initialDate,
+      site: '',
+      startTime: isShiftActive ? savedShift.startTime : savedSettings.normalStart,
+      endTime: isShiftActive ? (savedShift.endTime || '') : savedSettings.normalEnd,
+      isFullOvertime: isSundayDate(initialDate),
+      vehicle: savedSettings.vehicles[0] || '',
+      note: '',
+      attachDrive1: false,
+      selectedDriveId1: '',
+      attachDrive2: false,
+      selectedDriveId2: ''
+    };
+  });
+
+  // Araç & Log & Ayarlar Filtre ve Açılır Bölümleri
+  const [vehiclesSectionOpen, setVehiclesSectionOpen] = useState(false);
+  const [driversSectionOpen, setDriversSectionOpen] = useState(false);
+  const [vehicleDateFilter, setVehicleDateFilter] = useState(new Date().toISOString().split('T')[0]);
+  const [showAllVehicleDates, setShowAllVehicleDates] = useState(false);
+  const [logDateFilter, setLogDateFilter] = useState(new Date().toISOString().split('T')[0]);
+  const [showAllLogs, setShowAllLogs] = useState(true);
+  const [newVehicleInput, setNewVehicleInput] = useState('');
+  const [newCoDriverInput, setNewCoDriverInput] = useState('');
+
+  const [reportSectionOpen, setReportSectionOpen] = useState(false);
+  const [clearSectionOpen, setClearSectionOpen] = useState(false);
+  const [reportMonth, setReportMonth] = useState(new Date().toISOString().slice(0, 7));
+  const [reportAllTime, setReportAllTime] = useState(false);
+  const [clearSelection, setClearSelection] = useState({
+    workLogs: false,
+    driveLogs: false,
+    customSettings: false
+  });
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+
+  const showToast = useCallback((msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(''), 2800);
+  }, []);
+
+  // State değişikliklerini anında telefon hafızasına yaz
+  useEffect(() => {
+    writeStorage(STORAGE_KEYS.WORK_LOGS, workLogs);
+  }, [workLogs]);
+
+  useEffect(() => {
+    writeStorage(STORAGE_KEYS.DRIVE_LOGS, driveLogs);
+  }, [driveLogs]);
+
+  useEffect(() => {
+    writeStorage(STORAGE_KEYS.ACTIVE_WORK, activeWorkShift);
+  }, [activeWorkShift]);
+
+  useEffect(() => {
+    writeStorage(STORAGE_KEYS.ACTIVE_DRIVE, driveSession);
+  }, [driveSession]);
+
+  const updateSettings = (nextSettings) => {
+    setSettings(nextSettings);
+    writeStorage(STORAGE_KEYS.SETTINGS, nextSettings);
+  };
+
+  // Canlı Kronometre Interval
+  useEffect(() => {
+    if (driveSession.status !== 'driving' && activeWorkShift.status !== 'working') return;
+    setNowTick(Date.now());
+    const timer = setInterval(() => {
+      setNowTick(Date.now());
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [driveSession.status, activeWorkShift.status]);
+
+  useEffect(() => {
+    if (activeWorkShift.status !== 'idle') return;
+    setWorkForm((prev) => ({
+      ...prev,
+      startTime: settings.normalStart,
+      endTime: settings.normalEnd
+    }));
+  }, [settings.normalStart, settings.normalEnd, activeWorkShift.status]);
+
+  // Seçili tarihe veya sürüş listesine göre 1. ve 2. sürüş varsayılanlarını güncelle
+  useEffect(() => {
+    if (driveLogs.length === 0) {
+      setWorkForm((prev) =>
+        prev.selectedDriveId1 || prev.selectedDriveId2
+          ? { ...prev, selectedDriveId1: '', selectedDriveId2: '' }
+          : prev
+      );
+      return;
+    }
+
+    setWorkForm((prev) => {
+      const sameDateDrives = driveLogs.filter((d) => d.date === prev.date);
+      if (sameDateDrives.length >= 2) {
+        const morningDrive = sameDateDrives[sameDateDrives.length - 1];
+        const eveningDrive = sameDateDrives[0];
+        return {
+          ...prev,
+          selectedDriveId1: String(morningDrive.id),
+          selectedDriveId2: String(eveningDrive.id)
+        };
+      }
+
+      if (sameDateDrives.length === 1) {
+        const onlyDrive = sameDateDrives[0];
+        const fallbackSecond =
+          driveLogs.find((d) => String(d.id) !== String(onlyDrive.id)) || onlyDrive;
+        return {
+          ...prev,
+          selectedDriveId1: String(onlyDrive.id),
+          selectedDriveId2: String(fallbackSecond.id)
+        };
+      }
+
+      const stillExists1 = driveLogs.some((d) => String(d.id) === String(prev.selectedDriveId1));
+      const stillExists2 = driveLogs.some((d) => String(d.id) === String(prev.selectedDriveId2));
+      const default1 = stillExists1 ? prev.selectedDriveId1 : String(driveLogs[0].id);
+      const default2 = stillExists2
+        ? prev.selectedDriveId2
+        : String((driveLogs[1] || driveLogs[0]).id);
+
+      return {
+        ...prev,
+        selectedDriveId1: default1,
+        selectedDriveId2: default2
+      };
+    });
+  }, [workForm.date, driveLogs]);
+
+  // iPhone üst çentik (status bar) rengini temaya göre günceller
+  useEffect(() => {
+    const bgHex = settings.darkMode ? '#0f121a' : '#ffffff';
+    const bodyHex = settings.darkMode ? '#0b0d12' : '#f1f5f9';
+    document.body.style.backgroundColor = bodyHex;
+    document.documentElement.style.backgroundColor = bgHex;
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', bgHex);
+  }, [settings.darkMode]);
+
+  // --- KULLANICI İSMİ BİÇİMLENDİRME ---
+  const displayDriverName = (name) => {
+    if (!name || name === 'Ben') {
+      const trimmed = (settings.userName || '').trim();
+      return trimmed ? `${trimmed} (${t.me})` : t.me;
+    }
+    return name;
+  };
+
+  // Konum etiketlerini seçili dile göre biçimlendir
+  const isUnresolvedLocation = (val) =>
+    !val ||
+    val === '__OFFLINE__' ||
+    val === '__UNKNOWN__' ||
+    val === 'Konum Belirlenemedi' ||
+    val === 'Çevrimdışı Konum';
+
+  const formatLocationLabel = (val) => {
+    if (!val || val === '__UNKNOWN__' || val === 'Konum Belirlenemedi') return t.locUnknown;
+    if (val === '__OFFLINE__' || val === 'Çevrimdışı Konum') return t.locOffline;
+    return val;
+  };
+
+  // --- ZAMAN & HESAPLAMA YARDIMCILARI ---
+  const getCurrentTimeStr = () => {
+    const now = new Date();
+    return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  };
+
+  const diffMinutes = (start, end) => {
+    if (!start || !end) return 0;
+    const [sh, sm] = start.split(':').map(Number);
+    const [eh, em] = end.split(':').map(Number);
+    let diff = (eh * 60 + em) - (sh * 60 + sm);
+    if (diff < 0) diff += 24 * 60;
+    return diff;
+  };
+
+  const calculateOvertimeMinutes = (
+    start,
+    end,
+    normalStart,
+    normalEnd,
+    isFullOvertime = false
+  ) => {
+    const worked = diffMinutes(start, end);
+    if (worked <= 0) return 0;
+    if (isFullOvertime) return worked;
+    if (!normalStart || !normalEnd) return worked;
+
+    const [sh, sm] = start.split(':').map(Number);
+    const [eh, em] = end.split(':').map(Number);
+    const [nsh, nsm] = normalStart.split(':').map(Number);
+    const [neh, nem] = normalEnd.split(':').map(Number);
+
+    const wStart = sh * 60 + sm;
+    let wEnd = eh * 60 + em;
+    if (wEnd < wStart) wEnd += 24 * 60;
+
+    const nStart = nsh * 60 + nsm;
+    let nEnd = neh * 60 + nem;
+    if (nEnd <= nStart) nEnd += 24 * 60;
+
+    const overlapRange = (a1, a2, b1, b2) =>
+      Math.max(0, Math.min(a2, b2) - Math.max(a1, b1));
+
+    const normalOverlap =
+      overlapRange(wStart, wEnd, nStart, nEnd) +
+      overlapRange(wStart, wEnd, nStart + 1440, nEnd + 1440);
+
+    return Math.max(0, worked - normalOverlap);
+  };
+
+  const formatDuration = (mins) => {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    if (h === 0) return `${m} ${t.unitMin}`;
+    if (m === 0) return `${h} ${t.unitHour}`;
+    return `${h} ${t.unitHour} ${m} ${t.unitMin}`;
+  };
+
+  const formatLiveChronometer = (ms) => {
+    const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+    const hrs = Math.floor(totalSeconds / 3600);
+    const mins = Math.floor((totalSeconds % 3600) / 60);
+    const secs = totalSeconds % 60;
+    return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  };
+
+  // --- ŞEHİR / İLÇE FORMATINDA KONUM ÇEKME ---
+  const formatCityDistrict = (cityRaw, districtRaw) => {
+    const city = (cityRaw || '').replace(/\s*(İli|Province)\s*$/i, '').trim();
+    const district = (districtRaw || '').replace(/\s*(İlçesi|District)\s*$/i, '').trim();
+    if (city && district && city.toLowerCase() !== district.toLowerCase()) {
+      return `${city} / ${district}`;
+    }
+    return city || district || '';
+  };
+
+  const resolveCoordsToCityDistrict = async (lat, lon) => {
+    const langCode = settings.language || 'tr';
+    try {
+      const res = await fetch(
+        `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=${langCode}`
+      );
+      if (res.ok) {
+        const data = await res.json();
+        const formatted = formatCityDistrict(
+          data.principalSubdivision,
+          data.locality || data.city
+        );
+        if (formatted) return formatted;
+      }
+    } catch {
+      // Yedek servise geç
+    }
+
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&accept-language=${langCode}`
+      );
+      if (res.ok) {
+        const data = await res.json();
+        const addr = data?.address || {};
+        const formatted = formatCityDistrict(
+          addr.province || addr.city || addr.state,
+          addr.town || addr.county || addr.district || addr.suburb
+        );
+        if (formatted) return formatted;
+      }
+    } catch {
+      // IP yedeklemeye geç
+    }
+
+    return '';
+  };
+
+  const resolveIpLocation = async () => {
+    if (!navigator.onLine) return '__OFFLINE__';
+    const langCode = settings.language || 'tr';
+    try {
+      const res = await fetch(
+        `https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=${langCode}`
+      );
+      if (res.ok) {
+        const data = await res.json();
+        const formatted = formatCityDistrict(
+          data.principalSubdivision,
+          data.locality || data.city
+        );
+        if (formatted) return formatted;
+      }
+    } catch {
+      // Sessiz geç
+    }
+    return navigator.onLine ? '__UNKNOWN__' : '__OFFLINE__';
+  };
+
+  const fetchCurrentLocation = () => {
+    return new Promise((resolve) => {
+      if (!navigator.onLine) {
+        resolve('__OFFLINE__');
+        return;
+      }
+
+      setLocating(true);
+
+      if (!navigator.geolocation) {
+        resolveIpLocation().then((loc) => {
+          setLocating(false);
+          resolve(loc);
+        });
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const { latitude, longitude } = pos.coords;
+          const place = await resolveCoordsToCityDistrict(latitude, longitude);
+          if (place) {
+            setLocating(false);
+            resolve(place);
+          } else {
+            const ipPlace = await resolveIpLocation();
+            setLocating(false);
+            resolve(ipPlace);
+          }
+        },
+        async () => {
+          const ipPlace = await resolveIpLocation();
+          setLocating(false);
+          resolve(ipPlace);
+        },
+        { enableHighAccuracy: false, timeout: 6000, maximumAge: 60000 }
+      );
+    });
+  };
+
+  // --- AKTİF SÜRÜŞTE KONUMU ELLE DÜZENLEME ---
+  const handleOpenLocationEdit = (field) => {
+    const rawVal =
+      field === 'initial' ? driveSession.initialPointA : driveSession.currentLegPointA;
+    setLocationEditInput(isUnresolvedLocation(rawVal) ? '' : rawVal);
+    setEditingLocationField(field);
+  };
+
+  const handleSaveLocationEdit = (e) => {
+    if (e) e.preventDefault();
+    const trimmed = locationEditInput.trim();
+    if (!trimmed) {
+      showToast(t.toastInvalidLoc);
+      return;
+    }
+
+    if (editingLocationField === 'initial') {
+      const updatedLegs =
+        driveSession.completedLegs.length > 0
+          ? driveSession.completedLegs.map((leg, idx) =>
+              idx === 0 ? { ...leg, pointA: trimmed } : leg
+            )
+          : driveSession.completedLegs;
+
+      setDriveSession({
+        ...driveSession,
+        initialPointA: trimmed,
+        currentLegPointA:
+          driveSession.completedLegs.length === 0 ? trimmed : driveSession.currentLegPointA,
+        completedLegs: updatedLegs
+      });
+      showToast(t.toastPointAUpdated);
+    } else if (editingLocationField === 'currentLeg') {
+      const updatedLegs =
+        driveSession.completedLegs.length > 0
+          ? driveSession.completedLegs.map((leg, idx, arr) =>
+              idx === arr.length - 1 ? { ...leg, pointB: trimmed } : leg
+            )
+          : driveSession.completedLegs;
+
+      setDriveSession({
+        ...driveSession,
+        currentLegPointA: trimmed,
+        completedLegs: updatedLegs
+      });
+      showToast(t.toastHandoverUpdated);
+    }
+
+    setEditingLocationField(null);
+    setLocationEditInput('');
+  };
+
+  // --- SÜRÜŞ KONTROLÜ ---
+  const handleStartDriving = async () => {
+    const selectedVehicle = settings.vehicles.includes(driveSession.vehicle)
+      ? driveSession.vehicle
+      : (settings.vehicles[0] || '');
+
+    if (settings.vehicles.length === 0 || !selectedVehicle) {
+      showToast(t.toastAddVehicleFirst);
+      return;
+    }
+
+    const nowMs = Date.now();
+    const timeNow = getCurrentTimeStr();
+    const locNow = await fetchCurrentLocation();
+
+    setDriveSession({
+      status: 'driving',
+      vehicle: selectedVehicle,
+      initialStartTime: timeNow,
+      startTimestamp: nowMs,
+      initialPointA: locNow,
+      currentDriver: 'Ben',
+      currentLegStart: timeNow,
+      currentLegPointA: locNow,
+      completedLegs: []
+    });
+    setNowTick(nowMs);
+    setDriverSwitchOpen(false);
+    setConfirmCancelDrive(false);
+    setEditingLocationField(null);
+    showToast(`${t.toastDriveStarted} (${timeNow}) - ${formatLocationLabel(locNow)}`);
+  };
+
+  const handleSwitchDriver = async (newDriverName) => {
+    const trimmed = newDriverName.trim();
+    if (!trimmed) return;
+
+    if (trimmed === driveSession.currentDriver) {
+      setDriverSwitchOpen(false);
+      return;
+    }
+
+    const nowMs = Date.now();
+    const timeNow = getCurrentTimeStr();
+    const locNow = await fetchCurrentLocation();
+
+    const legNetMins = diffMinutes(driveSession.currentLegStart, timeNow);
+
+    const finishedLeg = {
+      driver: driveSession.currentDriver,
+      startTime: driveSession.currentLegStart,
+      endTime: timeNow,
+      pointA: driveSession.currentLegPointA,
+      pointB: locNow,
+      netMinutes: legNetMins
+    };
+
+    if (trimmed !== 'Ben' && !settings.coDrivers.includes(trimmed)) {
+      updateSettings({
+        ...settings,
+        coDrivers: [...settings.coDrivers, trimmed]
+      });
+    }
+
+    setDriveSession({
+      ...driveSession,
+      status: 'driving',
+      currentDriver: trimmed,
+      currentLegStart: timeNow,
+      currentLegPointA: locNow,
+      completedLegs: [...driveSession.completedLegs, finishedLeg]
+    });
+
+    setNowTick(nowMs);
+    setNewDriverInlineInput('');
+    setDriverSwitchOpen(false);
+    setEditingLocationField(null);
+    showToast(`${t.toastDriverChanged}: ${displayDriverName(trimmed)}`);
+  };
+
+  const handleCancelDriving = () => {
+    setDriveSession({
+      status: 'idle',
+      vehicle: driveSession.vehicle || settings.vehicles[0] || '',
+      initialStartTime: '',
+      startTimestamp: null,
+      initialPointA: '',
+      currentDriver: 'Ben',
+      currentLegStart: '',
+      currentLegPointA: '',
+      completedLegs: []
+    });
+    setDriverSwitchOpen(false);
+    setConfirmCancelDrive(false);
+    setEditingLocationField(null);
+    showToast(t.toastDriveCancelled);
+  };
+
+  const handleFinishDriving = async () => {
+    const timeNow = getCurrentTimeStr();
+    const locB = await fetchCurrentLocation();
+
+    const lastNetMins = diffMinutes(driveSession.currentLegStart, timeNow);
+
+    const lastLeg = {
+      driver: driveSession.currentDriver,
+      startTime: driveSession.currentLegStart,
+      endTime: timeNow,
+      pointA: driveSession.currentLegPointA,
+      pointB: locB,
+      netMinutes: lastNetMins
+    };
+
+    const allLegs = [...driveSession.completedLegs, lastLeg];
+    const netDriveMinutes = allLegs.reduce((acc, l) => acc + l.netMinutes, 0);
+
+    const newDriveRecord = {
+      id: Date.now(),
+      date: new Date().toISOString().split('T')[0],
+      vehicle: driveSession.vehicle || settings.vehicles[0] || t.notSpecified,
+      startTime: driveSession.initialStartTime,
+      endTime: timeNow,
+      pointA: driveSession.initialPointA,
+      pointB: locB,
+      netDriveMinutes,
+      legs: allLegs
+    };
+
+    setDriveLogs((prev) => [newDriveRecord, ...prev]);
+
+    setDriveSession({
+      status: 'idle',
+      vehicle: driveSession.vehicle || settings.vehicles[0] || '',
+      initialStartTime: '',
+      startTimestamp: null,
+      initialPointA: '',
+      currentDriver: 'Ben',
+      currentLegStart: '',
+      currentLegPointA: '',
+      completedLegs: []
+    });
+    setDriverSwitchOpen(false);
+    setConfirmCancelDrive(false);
+    setEditingLocationField(null);
+    showToast(t.toastDriveFinished);
+  };
+
+  const handleDeleteDriveLog = (id, e) => {
+    if (e) e.stopPropagation();
+    setDriveLogs((prev) => prev.filter((item) => item.id !== id));
+    showToast(t.toastDriveDeleted);
+  };
+
+  const getLiveDriveElapsedMs = () => {
+    if (driveSession.status !== 'driving') return 0;
+
+    let startMs = driveSession.startTimestamp;
+    if (!startMs && driveSession.initialStartTime) {
+      const [sh, sm] = driveSession.initialStartTime.split(':').map(Number);
+      const d = new Date();
+      d.setHours(sh, sm, 0, 0);
+      startMs = d.getTime() > nowTick ? d.getTime() - 24 * 3600 * 1000 : d.getTime();
+    }
+    if (!startMs) return 0;
+
+    return Math.max(0, nowTick - startMs);
+  };
+
+  const getLiveWorkElapsedMs = () => {
+    if (activeWorkShift.status !== 'working') return 0;
+
+    let startMs = activeWorkShift.startTimestamp;
+    if (!startMs && activeWorkShift.startTime) {
+      const [sh, sm] = activeWorkShift.startTime.split(':').map(Number);
+      const d = new Date();
+      d.setHours(sh, sm, 0, 0);
+      startMs = d.getTime() > nowTick ? d.getTime() - 24 * 3600 * 1000 : d.getTime();
+    }
+    if (!startMs) return 0;
+
+    return Math.max(0, nowTick - startMs);
+  };
+
+  const liveDriveElapsedMs = getLiveDriveElapsedMs();
+  const liveWorkElapsedMs = getLiveWorkElapsedMs();
+
+  // --- RAPOR OLUŞTURMA ---
+  const getFilteredWorkReport = () => {
+    return reportAllTime
+      ? workLogs
+      : workLogs.filter((w) => w.date.startsWith(reportMonth));
+  };
+
+  const handleShareWhatsApp = async () => {
+    const filteredWork = getFilteredWorkReport();
+    if (filteredWork.length === 0) {
+      showToast(t.toastNoWorkInPeriod);
+      return;
+    }
+
+    const totalOt = filteredWork.reduce((a, b) => a + b.overtimeMinutes, 0);
+    const periodLabel = reportAllTime ? t.allRecordsBtn : reportMonth;
+
+    const lines = [`📋 *${t.reportHeader} (${periodLabel})*`, ''];
+
+    filteredWork.forEach((w) => {
+      lines.push(
+        `• *${t.dateLabel}:* ${w.date}`,
+        `  *${t.overtimeShort}* ${formatDuration(w.overtimeMinutes)}`,
+        `  *${t.modalVisitedSite}* ${w.site}`,
+        `  *${t.modalNote}* ${w.note || '-'}`,
+        ''
+      );
+    });
+
+    lines.push(`⏱️ *${t.reportTotalOvertime}:* ${formatDuration(totalOt)}`);
+    const reportText = lines.join('\n');
+
+    try {
+      await navigator.clipboard.writeText(reportText);
+    } catch {
+      // Sessiz geç
+    }
+
+    showToast(t.toastCopiedOpeningWa);
+    window.open(`https://wa.me/?text=${encodeURIComponent(reportText)}`, '_blank');
+  };
+
+  const handleExportExcelCSV = () => {
+    const filteredWork = getFilteredWorkReport();
+    if (filteredWork.length === 0) {
+      showToast(t.toastNoExportInPeriod);
+      return;
+    }
+
+    const totalOt = filteredWork.reduce((a, b) => a + b.overtimeMinutes, 0);
+
+    const rows = [t.csvHeaders];
+
+    filteredWork.forEach((w) => {
+      rows.push([
+        w.date,
+        w.site,
+        `${w.startTime} - ${w.endTime}`,
+        formatDuration(w.overtimeMinutes),
+        w.vehicle || t.noVehicleUsed,
+        w.note || '-'
+      ]);
+    });
+
+    rows.push([t.csvTotal, '', '', formatDuration(totalOt), '', '']);
+
+    const csvContent =
+      '\uFEFF' +
+      rows
+        .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(';'))
+        .join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `mesa-report-${reportAllTime ? 'all' : reportMonth}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast(t.toastCsvDownloaded);
+  };
+
+  // --- VERİ TEMİZLEME ---
+  const handleExecuteClearData = () => {
+    if (clearSelection.workLogs) {
+      setWorkLogs([]);
+      setActiveWorkShift(DEFAULT_ACTIVE_WORK);
+      setWorkForm((prev) => ({
+        ...prev,
+        startTime: settings.normalStart,
+        endTime: settings.normalEnd
+      }));
+    }
+    if (clearSelection.driveLogs) {
+      setDriveLogs([]);
+      setDriveSession({
+        status: 'idle',
+        vehicle: settings.vehicles[0] || '',
+        initialStartTime: '',
+        startTimestamp: null,
+        initialPointA: '',
+        currentDriver: 'Ben',
+        currentLegStart: '',
+        currentLegPointA: '',
+        completedLegs: []
+      });
+    }
+    if (clearSelection.customSettings) {
+      updateSettings({ ...DEFAULT_SETTINGS });
+      setDriveSession((prev) => ({ ...prev, vehicle: '' }));
+    }
+
+    setClearSelection({ workLogs: false, driveLogs: false, customSettings: false });
+    setConfirmClearOpen(false);
+    setClearSectionOpen(false);
+    showToast(t.toastDataCleared);
+  };
+
+  // --- OTOMATİK MESAİ BAŞLAT / BİTİR / İPTAL ET ---
+  const normalShiftMinutes = diffMinutes(settings.normalStart, settings.normalEnd);
+  const formWorkedMinutes = diffMinutes(workForm.startTime, workForm.endTime);
+  const formOvertimeMinutes = calculateOvertimeMinutes(
+    workForm.startTime,
+    workForm.endTime,
+    settings.normalStart,
+    settings.normalEnd,
+    workForm.isFullOvertime
+  );
+
+  const handleStartWorkShift = () => {
+    const nowMs = Date.now();
+    const timeNow = getCurrentTimeStr();
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    setConfirmCancelWork(false);
+    setActiveWorkShift({
+      status: 'working',
+      date: todayStr,
+      startTime: timeNow,
+      startTimestamp: nowMs,
+      endTime: ''
+    });
+    setNowTick(nowMs);
+    setWorkForm((prev) => ({
+      ...prev,
+      date: todayStr,
+      isFullOvertime: isSundayDate(todayStr),
+      startTime: timeNow,
+      endTime: ''
+    }));
+    showToast(`${t.toastWorkStarted} (${timeNow})`);
+  };
+
+  const handleFinishWorkShift = () => {
+    const timeNow = getCurrentTimeStr();
+    const startT = activeWorkShift.startTime || workForm.startTime;
+    const shiftDate = activeWorkShift.date || workForm.date;
+    const otMins = calculateOvertimeMinutes(
+      startT,
+      timeNow,
+      settings.normalStart,
+      settings.normalEnd,
+      workForm.isFullOvertime || isSundayDate(shiftDate)
+    );
+
+    setConfirmCancelWork(false);
+    setActiveWorkShift((prev) => ({
+      ...prev,
+      status: 'finished',
+      startTime: startT,
+      endTime: timeNow
+    }));
+    setWorkForm((prev) => ({
+      ...prev,
+      startTime: startT,
+      endTime: timeNow
+    }));
+    showToast(`${t.toastWorkFinished} (${timeNow}) • +${formatDuration(otMins)}`);
+  };
+
+  const handleCancelWorkShift = () => {
+    setActiveWorkShift(DEFAULT_ACTIVE_WORK);
+    setConfirmCancelWork(false);
+    setWorkForm((prev) => ({
+      ...prev,
+      startTime: settings.normalStart,
+      endTime: settings.normalEnd
+    }));
+    showToast(t.toastWorkCancelled);
+  };
+
+  const sortedDrivesForSelect = [...driveLogs].sort((a, b) => {
+    const aMatch = a.date === workForm.date ? 1 : 0;
+    const bMatch = b.date === workForm.date ? 1 : 0;
+    if (aMatch !== bMatch) return bMatch - aMatch;
+    return 0;
+  });
+
+  const selectedDrive1ToAttach =
+    driveLogs.find((d) => String(d.id) === String(workForm.selectedDriveId1)) ||
+    sortedDrivesForSelect[0] ||
+    null;
+
+  const selectedDrive2ToAttach =
+    driveLogs.find((d) => String(d.id) === String(workForm.selectedDriveId2)) ||
+    sortedDrivesForSelect[1] ||
+    sortedDrivesForSelect[0] ||
+    null;
+
+  const handleSaveWorkLog = (e) => {
+    e.preventDefault();
+
+    if (!workForm.startTime || !workForm.endTime) {
+      showToast(t.toastFinishWorkFirst);
+      return;
+    }
+
+    if (formWorkedMinutes <= 0) {
+      showToast(t.toastValidHours);
+      return;
+    }
+
+    const attachedList = [];
+    if (workForm.attachDrive1 && selectedDrive1ToAttach) {
+      attachedList.push({ ...selectedDrive1ToAttach, tripType: 'morning' });
+    }
+    if (workForm.attachDrive2 && selectedDrive2ToAttach) {
+      attachedList.push({ ...selectedDrive2ToAttach, tripType: 'evening' });
+    }
+
+    const newWorkRecord = {
+      id: Date.now(),
+      date: workForm.date,
+      site: workForm.site.trim() || t.defaultSiteName,
+      startTime: workForm.startTime,
+      endTime: workForm.endTime,
+      normalMinutes: normalShiftMinutes,
+      overtimeMinutes: formOvertimeMinutes,
+      vehicle: workForm.vehicle || '',
+      note: workForm.note.trim(),
+      attachedDrives: attachedList
+    };
+
+    setWorkLogs((prev) => [newWorkRecord, ...prev]);
+    setActiveWorkShift(DEFAULT_ACTIVE_WORK);
+    setConfirmCancelWork(false);
+    setWorkForm((prev) => ({
+      ...prev,
+      site: '',
+      isFullOvertime: isSundayDate(prev.date),
+      startTime: settings.normalStart,
+      endTime: settings.normalEnd,
+      note: '',
+      attachDrive1: false,
+      attachDrive2: false
+    }));
+
+    showToast(
+      attachedList.length > 0
+        ? `${attachedList.length} ${t.toastWorkSavedWithDrives}`
+        : t.toastWorkSaved
+    );
+  };
+
+  const handleDeleteWorkLog = (id) => {
+    setWorkLogs((prev) => prev.filter((item) => item.id !== id));
+    showToast(t.toastLogDeleted);
+  };
+
+  // --- ÖZET VERİLERİ ---
+  const currentMonthKey = new Date().toISOString().slice(0, 7);
+  const totalOvertimeMonth = workLogs
+    .filter((item) => item.date.startsWith(currentMonthKey))
+    .reduce((acc, item) => acc + item.overtimeMinutes, 0);
+  const lastVisitedSite = workLogs.length > 0 ? workLogs[0].site : t.noSiteYet;
+  const lastVisitedDate = workLogs.length > 0 ? workLogs[0].date : '';
+  const estimatedOvertimePay = (totalOvertimeMonth / 60) * settings.hourlyRate;
+
+  // --- TEMA & NEON STİL DEĞİŞKENLERİ ---
+  const isDark = settings.darkMode;
+  const neon = settings.neonColor;
+  const isCustomColor = !NEON_PRESETS.some((p) => p.hex.toLowerCase() === neon.toLowerCase());
+  const hasAnyClearSelected =
+    clearSelection.workLogs || clearSelection.driveLogs || clearSelection.customSettings;
+
+  const neonCardStyle = {
+    borderColor: `${neon}66`,
+    boxShadow: isDark
+      ? `0 0 14px -4px ${neon}55, inset 0 1px 0 0 ${neon}33`
+      : `0 2px 12px -4px ${neon}40`
+  };
+  const neonLineStyle = {
+    background: `linear-gradient(90deg, transparent, ${neon}, transparent)`,
+    boxShadow: `0 0 8px ${neon}`
+  };
+
+  const bgMain = isDark ? 'bg-[#0b0d12] text-slate-100' : 'bg-slate-100 text-slate-900';
+  const bgCard = isDark ? 'bg-[#131722]/95' : 'bg-white';
+  const bgInput = isDark
+    ? 'bg-[#0b0d12] border-slate-700/80 text-slate-100'
+    : 'bg-slate-50 border-slate-300 text-slate-900';
+  const textMuted = isDark ? 'text-slate-400' : 'text-slate-500';
+  const inputBaseClass = `w-full min-w-0 h-11 rounded-xl px-3 text-xs font-semibold border focus:outline-none ${bgInput}`;
+
+  const renderDriverSummaryLabel = (d) => {
+    if (d.legs && d.legs.length > 1) {
+      const names = [...new Set(d.legs.map((l) => displayDriverName(l.driver)))];
+      return `${t.driversPrefix}: ${names.join(' → ')}`;
+    }
+    if (d.legs && d.legs.length === 1) {
+      return `${t.driverPrefix}: ${displayDriverName(d.legs[0].driver)}`;
+    }
+    return `${t.driverPrefix}: ${displayDriverName(d.driverName || 'Ben')}`;
+  };
+
+  const getAttachedTripLabel = (drv, idx, totalCount) => {
+    if (drv.tripType === 'morning') return t.tripMorning;
+    if (drv.tripType === 'evening') return t.tripEvening;
+    if (drv.tripLabel) return drv.tripLabel;
+    return totalCount > 1 ? `${idx + 1}. ${t.driveDetailShort}` : t.driveDetailShort;
+  };
+
+  const isPointAUnresolved = isUnresolvedLocation(driveSession.initialPointA);
+
+  // ==================== ANA UYGULAMA EKRANI ====================
+  return (
+    <div className={`min-h-screen ${bgMain} font-sans flex flex-col max-w-md mx-auto relative overflow-x-hidden select-none transition-colors duration-300`}>
+      
+      {/* BİLDİRİM TOAST */}
+      {toast && (
+        <div
+          style={{
+            top: 'calc(env(safe-area-inset-top) + 10px)',
+            borderColor: `${neon}66`
+          }}
+          className={`fixed left-1/2 -translate-x-1/2 z-50 backdrop-blur-md text-xs font-semibold px-4 py-2.5 rounded-full border shadow-lg flex items-center gap-2 whitespace-nowrap ${
+            isDark ? 'bg-[#131722]/95 text-slate-100' : 'bg-white/95 text-slate-900'
+          }`}
+        >
+          <CheckCircle2 size={15} style={{ color: neon }} className="shrink-0" />
+          <span>{toast}</span>
+        </div>
+      )}
+
+      {/* DİL SEÇİM MODALI */}
+      {languageModalOpen && (
+        <div
+          onClick={() => setLanguageModalOpen(false)}
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={neonCardStyle}
+            className={`${bgCard} w-full max-w-md rounded-2xl border p-4 space-y-3.5`}
+          >
+            <div className="flex items-center justify-between pb-2 border-b border-slate-800/40">
+              <div className="flex items-center gap-2">
+                <Globe size={17} style={{ color: neon }} />
+                <h3 className="text-sm font-bold">{t.languageSectionTitle}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLanguageModalOpen(false)}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-white"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <p className={`text-xs ${textMuted}`}>{t.languageDesc}</p>
+
+            <div className="grid grid-cols-3 gap-2">
+              {LANGUAGES.map((lang) => {
+                const isSelected = settings.language === lang.code;
+                return (
+                  <button
+                    key={lang.code}
+                    type="button"
+                    onClick={() => {
+                      if (settings.language !== lang.code) {
+                        updateSettings({ ...settings, language: lang.code });
+                        const nextT = TRANSLATIONS[lang.code] || TRANSLATIONS.tr;
+                        showToast(nextT.toastLangChanged);
+                      }
+                      setLanguageModalOpen(false);
+                    }}
+                    style={
+                      isSelected
+                        ? {
+                            borderColor: neon,
+                            backgroundColor: `${neon}1F`,
+                            color: neon,
+                            boxShadow: `0 0 10px -2px ${neon}55`
+                          }
+                        : {}
+                    }
+                    className={`h-10 px-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-95 ${
+                      isSelected
+                        ? ''
+                        : isDark
+                        ? 'bg-[#0b0d12] border-slate-800 text-slate-300'
+                        : 'bg-slate-50 border-slate-200 text-slate-700'
+                    }`}
+                  >
+                    <span>{lang.flag}</span>
+                    <span className="truncate">{lang.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* DETAY MODALI (SAHA DETAYI & SÜRÜŞ DETAYI) */}
+      {detailModal && (
+        <div
+          onClick={() => setDetailModal(null)}
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={neonCardStyle}
+            className={`${bgCard} w-full max-w-md rounded-2xl border p-4 space-y-3.5 animate-in fade-in duration-150`}
+          >
+            <div className="flex items-center justify-between pb-2 border-b border-slate-800/40">
+              <div className="flex items-center gap-2">
+                {detailModal.type === 'work' ? (
+                  <Building2 size={17} style={{ color: neon }} />
+                ) : (
+                  <Car size={17} style={{ color: neon }} />
+                )}
+                <h3 className="text-sm font-bold">
+                  {detailModal.type === 'work' ? t.modalWorkTitle : t.modalDriveTitle}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDetailModal(null)}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-white"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {detailModal.type === 'work' && (
+              <div className="space-y-2.5 text-xs">
+                <div className="flex justify-between">
+                  <span className={textMuted}>{t.dateLabel}:</span>
+                  <span className="font-bold">{detailModal.data.date}</span>
+                </div>
+                <div className="flex justify-between items-start gap-3">
+                  <span className={`${textMuted} shrink-0`}>{t.modalVisitedSite}</span>
+                  <span className="font-bold text-right">{detailModal.data.site}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className={textMuted}>{t.modalWorkHours}</span>
+                  <span className="font-bold">
+                    {detailModal.data.startTime} - {detailModal.data.endTime}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className={textMuted}>{t.modalOvertime}</span>
+                  <span className="font-extrabold" style={{ color: neon }}>
+                    +{formatDuration(detailModal.data.overtimeMinutes)}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className={textMuted}>{t.modalVehicle}</span>
+                  <span className="font-semibold">
+                    {detailModal.data.vehicle || t.noVehicleUsed}
+                  </span>
+                </div>
+                <div className={`p-3 rounded-xl border ${isDark ? 'bg-[#0b0d12] border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+                  <span className={`block text-[11px] font-semibold ${textMuted} mb-1`}>{t.modalNote}</span>
+                  <p className="font-medium">{detailModal.data.note || t.modalNoNote}</p>
+                </div>
+
+                {detailModal.data.attachedDrives && detailModal.data.attachedDrives.length > 0 && (
+                  <div className="space-y-2">
+                    {detailModal.data.attachedDrives.map((drv, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setDetailModal({ type: 'drive', data: drv })}
+                        style={{ borderColor: `${neon}66`, color: neon, backgroundColor: `${neon}14` }}
+                        className="w-full h-10 px-3 rounded-xl border text-xs font-bold flex items-center justify-between transition active:scale-95"
+                      >
+                        <span className="flex items-center gap-1.5 truncate">
+                          <Navigation size={14} className="shrink-0" />
+                          <span className="truncate">
+                            {drv.tripType || drv.tripLabel
+                              ? `${getAttachedTripLabel(drv, idx, detailModal.data.attachedDrives.length)} (${drv.startTime}-${drv.endTime})`
+                              : detailModal.data.attachedDrives.length > 1
+                              ? `${idx + 1}${t.modalNthDriveDetail}`
+                              : t.modalViewAttachedDrive}
+                          </span>
+                        </span>
+                        <ChevronRight size={15} className="shrink-0" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {detailModal.type === 'drive' && (
+              <div className="space-y-2.5 text-xs">
+                <div className="flex justify-between">
+                  <span className={textMuted}>{t.dateLabel}:</span>
+                  <span className="font-bold">{detailModal.data.date}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className={textMuted}>{t.modalVehicle}</span>
+                  <span className="font-bold" style={{ color: neon }}>{detailModal.data.vehicle}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className={textMuted}>{t.modalStartEnd}</span>
+                  <span className="font-bold">
+                    {detailModal.data.startTime} - {detailModal.data.endTime}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className={textMuted}>{t.modalNetDrive}</span>
+                  <span className="font-extrabold" style={{ color: neon }}>
+                    {formatDuration(detailModal.data.netDriveMinutes)}
+                  </span>
+                </div>
+                <div className="flex justify-between items-start gap-2">
+                  <span className={`${textMuted} shrink-0`}>{t.modalRoute}</span>
+                  <span className="font-semibold text-right">
+                    {formatLocationLabel(detailModal.data.pointA)} → {formatLocationLabel(detailModal.data.pointB)}
+                  </span>
+                </div>
+
+                {detailModal.data.legs && detailModal.data.legs.length > 0 && (
+                  <div className={`p-3 rounded-xl border space-y-2 ${isDark ? 'bg-[#0b0d12] border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+                    <span className={`block text-[11px] font-bold ${textMuted}`}>
+                      {t.modalLegsTitle}
+                    </span>
+                    {detailModal.data.legs.map((leg, i) => (
+                      <div key={i} className="text-[11px] space-y-0.5 pb-1.5 border-b last:border-b-0 last:pb-0 border-slate-800/40">
+                        <div className="flex justify-between font-bold">
+                          <span style={{ color: neon }}>{displayDriverName(leg.driver)}</span>
+                          <span>{leg.startTime} - {leg.endTime} ({formatDuration(leg.netMinutes)})</span>
+                        </div>
+                        <div className={textMuted}>
+                          {formatLocationLabel(leg.pointA)} → {formatLocationLabel(leg.pointB)}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setDetailModal(null)}
+              style={{ backgroundColor: neon }}
+              className="w-full h-11 rounded-xl text-white font-bold text-xs transition active:scale-95"
+            >
+              {t.close}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ÜST BAŞLIK + HAZIR ROZETİ + ALTINDA DİL KISALTMASI & GECE/GÜNDÜZ İKONU */}
+      <header
+        style={{ paddingTop: 'calc(env(safe-area-inset-top) + 18px)' }}
+        className={`${isDark ? 'bg-[#0f121a]' : 'bg-white'} px-5 pb-3.5 sticky top-0 z-30 shrink-0`}
+      >
+        <div className="flex justify-between items-center gap-2">
+          <div>
+            <span
+              className="text-base uppercase tracking-wider font-extrabold block leading-tight"
+              style={{ color: neon }}
+            >
+              MESA
+            </span>
+            <span className={`block text-[11px] font-medium ${isDark ? 'text-white' : 'text-slate-600'}`}>
+              {settings.userName.trim() ? `${t.welcomeUser}, ${settings.userName.trim()}` : t.appSubtitle}
+            </span>
+          </div>
+
+          <div className="flex flex-col items-end gap-1.5 shrink-0">
+            <div
+              style={{ borderColor: `${neon}80`, color: neon }}
+              className="h-7 px-3 rounded-full border text-[11px] font-bold flex items-center justify-center gap-1.5"
+            >
+              <span
+                className="w-2 h-2 rounded-full animate-pulse"
+                style={{ backgroundColor: neon }}
+              ></span>
+              <span>
+                {driveSession.status === 'driving' &&
+                  (driveSession.currentDriver === 'Ben' ? t.statusDriver : t.statusPassenger)}
+                {driveSession.status === 'idle' &&
+                  (activeWorkShift.status === 'working' ? t.statusWorkActive : t.statusReady)}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setLanguageModalOpen(true)}
+                style={{ borderColor: `${neon}66`, color: neon }}
+                className={`h-7 px-2.5 rounded-full border text-[10px] font-extrabold inline-flex items-center justify-center gap-1 uppercase transition active:scale-90 ${
+                  isDark ? 'bg-[#131722]' : 'bg-slate-50'
+                }`}
+                title={t.languageSectionTitle}
+              >
+                <Globe size={13} className="shrink-0" />
+                <span>{settings.language}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => updateSettings({ ...settings, darkMode: !isDark })}
+                style={{ borderColor: `${neon}66`, color: neon }}
+                className={`w-7 h-7 rounded-full border flex items-center justify-center transition active:scale-90 ${
+                  isDark ? 'bg-[#131722]' : 'bg-slate-50'
+                }`}
+                title={isDark ? t.themeToLight : t.themeToDark}
+              >
+                {isDark ? <Sun size={14} /> : <Moon size={14} />}
+              </button>
+            </div>
+          </div>
+        </div>
+        <div className="h-[1.5px] w-full mt-3" style={neonLineStyle}></div>
+      </header>
+
+      {/* ANA İÇERİK */}
+      <main className="flex-1 overflow-y-auto p-4 pb-28 space-y-4">
+
+        {/* ==================== 1. ANA SAYFA ==================== */}
+        {activeTab === 'home' && (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <div style={neonCardStyle} className={`${bgCard} p-3.5 rounded-2xl border flex flex-col justify-between min-h-[108px]`}>
+                <div className={`flex items-center gap-1.5 text-xs ${textMuted}`}>
+                  <Clock size={14} style={{ color: neon }} className="shrink-0" />
+                  <span className="truncate">{t.thisMonthOvertime}</span>
+                </div>
+                <div className="text-xl font-extrabold tracking-tight my-1">
+                  {formatDuration(totalOvertimeMonth)}
+                </div>
+                <div className="flex items-center justify-between gap-1.5">
+                  <span className="text-[11px] font-bold truncate" style={{ color: neon }}>
+                    {settings.showSalary
+                      ? `≈ ${estimatedOvertimePay.toLocaleString('tr-TR', { maximumFractionDigits: 0 })} ₺`
+                      : '*** ₺'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => updateSettings({ ...settings, showSalary: !settings.showSalary })}
+                    style={{ borderColor: `${neon}66`, color: neon }}
+                    className="h-6 px-2 rounded-lg border text-[10px] font-bold inline-flex items-center gap-1 shrink-0 transition active:scale-90"
+                  >
+                    {settings.showSalary ? <Eye size={11} /> : <EyeOff size={11} />}
+                    <span>{settings.showSalary ? t.hide : t.show}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div
+                onClick={() => {
+                  if (workLogs.length > 0) {
+                    setDetailModal({ type: 'work', data: workLogs[0] });
+                  }
+                }}
+                style={neonCardStyle}
+                className={`${bgCard} p-3.5 rounded-2xl border flex flex-col justify-between min-h-[108px] ${
+                  workLogs.length > 0 ? 'cursor-pointer active:scale-[0.98] transition' : ''
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1">
+                  <div className={`flex items-center gap-1.5 text-xs ${textMuted}`}>
+                    <Building2 size={14} style={{ color: neon }} className="shrink-0" />
+                    <span className="truncate">{t.lastVisitedSite}</span>
+                  </div>
+                  {workLogs.length > 0 && (
+                    <ChevronRight size={14} style={{ color: neon }} className="shrink-0" />
+                  )}
+                </div>
+                <div className="text-sm font-bold leading-snug line-clamp-2 my-1">
+                  {lastVisitedSite}
+                </div>
+                <div className={`text-[11px] ${textMuted}`}>
+                  {lastVisitedDate || t.waitingRecord}
+                </div>
+              </div>
+            </div>
+
+            {/* MESAİ KONTROL PANELİ (KISAYOL) */}
+            <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3.5`}>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-bold flex items-center gap-2">
+                  <Briefcase size={16} style={{ color: neon }} />
+                  <span>{t.workControl}</span>
+                </h2>
+                <span className={`text-[11px] font-semibold ${textMuted}`}>
+                  {t.normalShort}: {settings.normalStart}-{settings.normalEnd}
+                </span>
+              </div>
+
+              {activeWorkShift.status === 'idle' && (
+                <button
+                  type="button"
+                  onClick={handleStartWorkShift}
+                  style={{ backgroundColor: neon, boxShadow: `0 0 16px ${neon}66` }}
+                  className="w-full h-12 px-4 font-bold rounded-xl text-white flex items-center justify-center gap-2 text-xs tracking-wide transition active:scale-95"
+                >
+                  <Play size={16} fill="currentColor" className="shrink-0" />
+                  <span>{t.startWorkBtn}</span>
+                </button>
+              )}
+
+              {activeWorkShift.status === 'working' && (
+                <div className="space-y-2.5">
+                  <div
+                    className={`p-3 rounded-xl border ${
+                      isDark ? 'bg-[#0b0d12] border-slate-800' : 'bg-slate-50 border-slate-200'
+                    } space-y-1.5 text-xs`}
+                  >
+                    <div className="flex justify-between">
+                      <span className={textMuted}>{t.statusLabel}</span>
+                      <span className="font-bold" style={{ color: neon }}>
+                        {t.workActiveSaved}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className={textMuted}>{t.liveWorkDuration}</span>
+                      <span
+                        className="font-mono font-extrabold text-sm tracking-wide"
+                        style={{ color: neon }}
+                      >
+                        {formatLiveChronometer(liveWorkElapsedMs)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className={textMuted}>{t.clockInTime}</span>
+                      <span className="font-bold">{activeWorkShift.startTime}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className={textMuted}>{t.standardClockOut}</span>
+                      <span className="font-semibold">{settings.normalEnd}</span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleFinishWorkShift}
+                    style={{ backgroundColor: neon, boxShadow: `0 0 14px ${neon}55` }}
+                    className="w-full h-11 px-3 rounded-xl font-bold text-xs text-white flex items-center justify-center gap-2 transition active:scale-95"
+                  >
+                    <Square size={14} fill="currentColor" className="shrink-0" />
+                    <span>{t.finishWorkBtn}</span>
+                  </button>
+
+                  {!confirmCancelWork ? (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmCancelWork(true)}
+                      className={`w-full h-9 rounded-xl text-[11px] font-bold border flex items-center justify-center gap-1.5 transition active:scale-95 ${
+                        isDark
+                          ? 'border-slate-800 text-slate-400 hover:text-rose-400 hover:border-rose-500/40'
+                          : 'border-slate-200 text-slate-500 hover:text-rose-500 hover:border-rose-300'
+                      }`}
+                    >
+                      <X size={13} />
+                      <span>{t.cancelWorkBtn}</span>
+                    </button>
+                  ) : (
+                    <div className="p-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-rose-400">
+                        {t.confirmCancelWork}
+                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setConfirmCancelWork(false)}
+                          className={`h-7 px-2.5 rounded-lg text-[11px] font-bold border ${
+                            isDark
+                              ? 'border-slate-700 text-slate-300'
+                              : 'border-slate-300 text-slate-700'
+                          }`}
+                        >
+                          {t.cancel}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleCancelWorkShift}
+                          className="h-7 px-2.5 rounded-lg text-[11px] font-bold bg-rose-600 text-white active:scale-95"
+                        >
+                          {t.yesCancel}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeWorkShift.status === 'finished' && (
+                <div className="space-y-2.5">
+                  <div
+                    className={`p-3 rounded-xl border ${
+                      isDark ? 'bg-[#0b0d12] border-slate-800' : 'bg-slate-50 border-slate-200'
+                    } space-y-1.5 text-xs`}
+                  >
+                    <div className="flex justify-between">
+                      <span className={textMuted}>{t.clockInOutLabel}</span>
+                      <span className="font-bold">
+                        {workForm.startTime} - {workForm.endTime}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className={textMuted}>{t.totalWorkLabel}</span>
+                      <span className="font-bold">{formatDuration(formWorkedMinutes)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className={textMuted}>{t.calcOvertimeLabel}</span>
+                      <span className="font-extrabold" style={{ color: neon }}>
+                        +{formatDuration(formOvertimeMinutes)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={handleCancelWorkShift}
+                      style={{ borderColor: neon, color: neon }}
+                      className="w-full h-11 px-2.5 rounded-xl font-bold text-xs border flex items-center justify-center gap-1.5 transition active:scale-95"
+                    >
+                      <RefreshCw size={14} className="shrink-0" />
+                      <span className="truncate">{t.reset}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('work')}
+                      style={{ backgroundColor: neon }}
+                      className="w-full h-11 px-2.5 rounded-xl font-bold text-xs text-white flex items-center justify-center gap-1.5 transition active:scale-95"
+                    >
+                      <CheckCircle2 size={14} className="shrink-0" />
+                      <span className="truncate">{t.completeRecordBtn}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* SÜRÜŞ KONTROL PANELİ */}
+            <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3.5`}>
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-bold flex items-center gap-2">
+                  <Navigation size={16} style={{ color: neon }} />
+                  <span>{t.driveControl}</span>
+                </h2>
+                {locating && (
+                  <span className="text-[11px] animate-pulse font-semibold" style={{ color: neon }}>
+                    {t.fetchingLoc}
+                  </span>
+                )}
+              </div>
+
+              {driveSession.status === 'idle' && (
+                <>
+                  <div>
+                    <label className={`block text-[11px] font-semibold ${textMuted} mb-1.5`}>
+                      {t.vehicleUsedLabel}
+                    </label>
+                    <select
+                      value={
+                        settings.vehicles.includes(driveSession.vehicle)
+                          ? driveSession.vehicle
+                          : (settings.vehicles[0] || '')
+                      }
+                      onChange={(e) => setDriveSession({ ...driveSession, vehicle: e.target.value })}
+                      className={inputBaseClass}
+                    >
+                      {settings.vehicles.length === 0 ? (
+                        <option value="">{t.noVehiclesOption}</option>
+                      ) : (
+                        settings.vehicles.map((v, i) => (
+                          <option key={i} value={v}>{v}</option>
+                        ))
+                      )}
+                    </select>
+                  </div>
+
+                  <button
+                    onClick={handleStartDriving}
+                    disabled={locating || settings.vehicles.length === 0}
+                    style={
+                      settings.vehicles.length > 0
+                        ? { backgroundColor: neon, boxShadow: `0 0 16px ${neon}66` }
+                        : {}
+                    }
+                    className={`w-full h-12 px-4 font-bold rounded-xl flex items-center justify-center gap-2 text-xs tracking-wide transition ${
+                      settings.vehicles.length > 0
+                        ? 'text-white active:scale-95 disabled:opacity-50'
+                        : 'bg-slate-700/30 text-slate-500 cursor-not-allowed'
+                    }`}
+                  >
+                    <Play size={16} fill="currentColor" className="shrink-0" />
+                    <span>{t.startDriveBtn}</span>
+                  </button>
+                </>
+              )}
+
+              {driveSession.status === 'driving' && (
+                <div className="space-y-2.5">
+                  <div className={`p-3 rounded-xl border ${isDark ? 'bg-[#0b0d12] border-slate-800' : 'bg-slate-50 border-slate-200'} space-y-1.5 text-xs`}>
+                    <div className="flex justify-between">
+                      <span className={textMuted}>{t.activeDriver}</span>
+                      <span className="font-bold" style={{ color: neon }}>
+                        {displayDriverName(driveSession.currentDriver)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className={textMuted}>{t.liveDriveDuration}</span>
+                      <span className="font-mono font-extrabold text-sm tracking-wide" style={{ color: neon }}>
+                        {formatLiveChronometer(liveDriveElapsedMs)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className={textMuted}>{t.startTimeLabel}</span>
+                      <span className="font-bold">{driveSession.initialStartTime}</span>
+                    </div>
+
+                    {/* A NOKTASI */}
+                    {editingLocationField !== 'initial' ? (
+                      <div
+                        onClick={() => handleOpenLocationEdit('initial')}
+                        className="flex justify-between items-center gap-2 cursor-pointer group pt-0.5"
+                        title={t.editLocHint}
+                      >
+                        <span className={`${textMuted} shrink-0`}>{t.pointALabel}</span>
+                        <span
+                          className={`font-semibold text-right inline-flex items-center gap-1.5 ${
+                            isPointAUnresolved ? 'text-amber-400 underline decoration-dotted' : ''
+                          }`}
+                        >
+                          <span>{formatLocationLabel(driveSession.initialPointA)}</span>
+                          <Pencil size={12} style={{ color: neon }} className="shrink-0 opacity-85" />
+                        </span>
+                      </div>
+                    ) : (
+                      <form onSubmit={handleSaveLocationEdit} className="pt-1 space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-bold" style={{ color: neon }}>
+                            {t.pointALocTitle}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setEditingLocationField(null)}
+                            className="text-slate-400 hover:text-white"
+                          >
+                            <X size={14} />
+                          </button>
+                        </div>
+                        <div className="flex gap-1.5">
+                          <input
+                            type="text"
+                            autoFocus
+                            placeholder={t.locPlaceholderA}
+                            value={locationEditInput}
+                            onChange={(e) => setLocationEditInput(e.target.value)}
+                            className={`flex-1 min-w-0 h-9 rounded-lg px-2.5 text-xs font-semibold border focus:outline-none ${bgInput}`}
+                          />
+                          <button
+                            type="submit"
+                            style={{ backgroundColor: neon }}
+                            className="h-9 px-3 rounded-lg text-white text-xs font-bold flex items-center gap-1 shrink-0 transition active:scale-95"
+                          >
+                            <Check size={14} />
+                            <span>{t.save}</span>
+                          </button>
+                        </div>
+                      </form>
+                    )}
+
+                    {/* DEVİR NOKTASI */}
+                    {driveSession.completedLegs.length > 0 &&
+                      driveSession.currentLegPointA !== driveSession.initialPointA && (
+                        <>
+                          {editingLocationField !== 'currentLeg' ? (
+                            <div
+                              onClick={() => handleOpenLocationEdit('currentLeg')}
+                              className="flex justify-between items-center gap-2 cursor-pointer pt-0.5"
+                              title={t.editLocHint}
+                            >
+                              <span className={`${textMuted} shrink-0`}>{t.handoverPointLabel}</span>
+                              <span
+                                className={`font-semibold text-right inline-flex items-center gap-1.5 ${
+                                  isUnresolvedLocation(driveSession.currentLegPointA)
+                                    ? 'text-amber-400 underline decoration-dotted'
+                                    : ''
+                                }`}
+                              >
+                                <span>{formatLocationLabel(driveSession.currentLegPointA)}</span>
+                                <Pencil size={12} style={{ color: neon }} className="shrink-0 opacity-85" />
+                              </span>
+                            </div>
+                          ) : (
+                            <form onSubmit={handleSaveLocationEdit} className="pt-1 space-y-1.5">
+                              <div className="flex items-center justify-between">
+                                <span className="text-[11px] font-bold" style={{ color: neon }}>
+                                  {t.handoverLocTitle}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => setEditingLocationField(null)}
+                                  className="text-slate-400 hover:text-white"
+                                >
+                                  <X size={14} />
+                                </button>
+                              </div>
+                              <div className="flex gap-1.5">
+                                <input
+                                  type="text"
+                                  autoFocus
+                                  placeholder={t.locPlaceholderB}
+                                  value={locationEditInput}
+                                  onChange={(e) => setLocationEditInput(e.target.value)}
+                                  className={`flex-1 min-w-0 h-9 rounded-lg px-2.5 text-xs font-semibold border focus:outline-none ${bgInput}`}
+                                />
+                                <button
+                                  type="submit"
+                                  style={{ backgroundColor: neon }}
+                                  className="h-9 px-3 rounded-lg text-white text-xs font-bold flex items-center gap-1 shrink-0 transition active:scale-95"
+                                >
+                                  <Check size={14} />
+                                  <span>{t.save}</span>
+                                </button>
+                              </div>
+                            </form>
+                          )}
+                        </>
+                      )}
+                  </div>
+
+                  {driverSwitchOpen && (
+                    <div
+                      style={{ borderColor: `${neon}66` }}
+                      className={`p-3 rounded-xl border space-y-2 ${isDark ? 'bg-[#0b0d12]' : 'bg-slate-50'}`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold" style={{ color: neon }}>
+                          {t.selectOrTypeDriver}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setDriverSwitchOpen(false)}
+                          className="text-slate-400 hover:text-white"
+                        >
+                          <X size={15} />
+                        </button>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        {['Ben', ...settings.coDrivers].map((driverName, idx) => {
+                          const isCurrent = driveSession.currentDriver === driverName;
+                          return (
+                            <button
+                              key={idx}
+                              type="button"
+                              disabled={locating || isCurrent}
+                              onClick={() => handleSwitchDriver(driverName)}
+                              style={isCurrent ? { borderColor: neon, color: neon } : {}}
+                              className={`w-full h-9 px-3 rounded-lg border text-xs font-semibold flex items-center justify-between transition ${
+                                isCurrent
+                                  ? 'opacity-80 cursor-default'
+                                  : isDark
+                                  ? 'border-slate-800 hover:border-slate-600'
+                                  : 'border-slate-200 hover:border-slate-400'
+                              }`}
+                            >
+                              <span>{displayDriverName(driverName)}</span>
+                              {isCurrent && <span className="text-[10px]">{t.active}</span>}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="flex gap-2 pt-1">
+                        <input
+                          type="text"
+                          placeholder={t.newDriverPlaceholder}
+                          value={newDriverInlineInput}
+                          onChange={(e) => setNewDriverInlineInput(e.target.value)}
+                          className={`flex-1 min-w-0 h-9 rounded-lg px-2.5 text-xs font-semibold border focus:outline-none ${bgInput}`}
+                        />
+                        <button
+                          type="button"
+                          disabled={locating || !newDriverInlineInput.trim()}
+                          onClick={() => handleSwitchDriver(newDriverInlineInput)}
+                          style={{ backgroundColor: neon }}
+                          className="h-9 px-3 text-white rounded-lg text-xs font-bold shrink-0 transition active:scale-95 disabled:opacity-40"
+                        >
+                          {t.select}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setDriverSwitchOpen(!driverSwitchOpen)}
+                      disabled={locating}
+                      style={{ borderColor: neon, color: neon }}
+                      className="w-full h-11 px-2.5 rounded-xl font-bold text-xs border flex items-center justify-center gap-1.5 transition active:scale-95"
+                    >
+                      <RefreshCw size={14} className="shrink-0" />
+                      <span className="truncate">{t.switchDriverBtn}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleFinishDriving}
+                      disabled={locating}
+                      style={{ backgroundColor: neon }}
+                      className="w-full h-11 px-2.5 rounded-xl font-bold text-xs text-white flex items-center justify-center gap-1.5 transition active:scale-95"
+                    >
+                      <Square size={14} fill="currentColor" className="shrink-0" />
+                      <span className="truncate">{t.finishDriveBtn}</span>
+                    </button>
+                  </div>
+
+                  {/* AKTİF SÜRÜŞÜ İPTAL ET */}
+                  {!confirmCancelDrive ? (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmCancelDrive(true)}
+                      disabled={locating}
+                      className={`w-full h-9 rounded-xl text-[11px] font-bold border flex items-center justify-center gap-1.5 transition active:scale-95 ${
+                        isDark
+                          ? 'border-slate-800 text-slate-400 hover:text-rose-400 hover:border-rose-500/40'
+                          : 'border-slate-200 text-slate-500 hover:text-rose-500 hover:border-rose-300'
+                      }`}
+                    >
+                      <X size={13} />
+                      <span>{t.cancelDriveBtn}</span>
+                    </button>
+                  ) : (
+                    <div className="p-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-rose-400">
+                        {t.confirmCancelDrive}
+                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setConfirmCancelDrive(false)}
+                          className={`h-7 px-2.5 rounded-lg text-[11px] font-bold border ${
+                            isDark ? 'border-slate-700 text-slate-300' : 'border-slate-300 text-slate-700'
+                          }`}
+                        >
+                          {t.cancel}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleCancelDriving}
+                          className="h-7 px-2.5 rounded-lg text-[11px] font-bold bg-rose-600 text-white active:scale-95"
+                        >
+                          {t.yesCancel}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* SON SÜRÜŞ HAREKETİ ÖNİZLEMESİ */}
+            {driveLogs.length > 0 && (
+              <div
+                onClick={() => setDetailModal({ type: 'drive', data: driveLogs[0] })}
+                style={neonCardStyle}
+                className={`${bgCard} p-3.5 rounded-2xl border space-y-2 cursor-pointer active:scale-[0.98] transition`}
+              >
+                <div className="flex justify-between items-center">
+                  <span className={`text-xs font-bold flex items-center gap-1 ${textMuted}`}>
+                    <span>{t.lastCompletedDrive}</span>
+                    <ChevronRight size={14} style={{ color: neon }} />
+                  </span>
+                  <span className="text-xs font-bold" style={{ color: neon }}>
+                    {formatDuration(driveLogs[0].netDriveMinutes)} {t.netShort}
+                  </span>
+                </div>
+                <div className="text-xs font-semibold flex items-center gap-1.5 flex-wrap">
+                  <MapPin size={13} style={{ color: neon }} className="shrink-0" />
+                  <span>{formatLocationLabel(driveLogs[0].pointA)}</span>
+                  <ArrowRight size={12} className={textMuted} />
+                  <span>{formatLocationLabel(driveLogs[0].pointB)}</span>
+                </div>
+                <div className={`text-[11px] ${textMuted}`}>
+                  {driveLogs[0].date} • {driveLogs[0].startTime} - {driveLogs[0].endTime} •{' '}
+                  {renderDriverSummaryLabel(driveLogs[0])}
+                </div>
+              </div>
+            )}
+          </>
+        )}
+
+        {/* ==================== 2. İŞ BİLGİSİ ==================== */}
+        {activeTab === 'work' && (
+          <div className="space-y-4">
+            <form onSubmit={handleSaveWorkLog} style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3.5`}>
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-bold flex items-center gap-2">
+                  <Briefcase size={16} style={{ color: neon }} />
+                  <span>{t.addWorkTitle}</span>
+                </h2>
+                <span className={`text-[11px] font-semibold ${textMuted}`}>
+                  {t.shiftShort}: {settings.normalStart}-{settings.normalEnd}
+                </span>
+              </div>
+
+              <div>
+                <label className={`block text-[11px] font-semibold ${textMuted} mb-1`}>{t.dateLabel}</label>
+                <input
+                  type="date"
+                  required
+                  value={workForm.date}
+                  onChange={(e) => {
+                    const nextDate = e.target.value;
+                    setWorkForm({
+                      ...workForm,
+                      date: nextDate,
+                      isFullOvertime: isSundayDate(nextDate)
+                    });
+                  }}
+                  className={inputBaseClass}
+                />
+              </div>
+
+              <div>
+                <label className={`block text-[11px] font-semibold ${textMuted} mb-1`}>{t.siteNameLabel}</label>
+                <input
+                  type="text"
+                  required
+                  placeholder={t.sitePlaceholder}
+                  value={workForm.site}
+                  onChange={(e) => setWorkForm({ ...workForm, site: e.target.value })}
+                  className={inputBaseClass}
+                />
+              </div>
+
+              {/* OTOMATİK MESAİ BAŞLAT / BİTİR + KÜÇÜK MANUEL SAAT BUTONU */}
+              <div
+                style={activeWorkShift.status !== 'idle' ? { borderColor: `${neon}88` } : {}}
+                className={`p-3 rounded-xl border space-y-2.5 transition ${
+                  isDark ? 'bg-[#0b0d12] border-slate-800' : 'bg-slate-50 border-slate-200'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold flex items-center gap-1.5">
+                    <Clock size={14} style={{ color: neon }} />
+                    <span>{t.workHoursTitle}</span>
+                    {activeWorkShift.status === 'working' && (
+                      <span
+                        style={{ backgroundColor: `${neon}22`, color: neon }}
+                        className="text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1"
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: neon }}></span>
+                        <span>{t.active}</span>
+                      </span>
+                    )}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => setManualTimeMode(!manualTimeMode)}
+                    style={
+                      manualTimeMode
+                        ? { backgroundColor: neon, borderColor: neon, color: '#ffffff' }
+                        : { borderColor: `${neon}66`, color: neon }
+                    }
+                    className="h-7 px-2.5 rounded-lg border text-[11px] font-bold inline-flex items-center gap-1 shrink-0 transition active:scale-95"
+                  >
+                    <Pencil size={11} />
+                    <span>{manualTimeMode ? t.automaticBtn : t.manualBtn}</span>
+                  </button>
+                </div>
+
+                {!manualTimeMode ? (
+                  <>
+                    {activeWorkShift.status === 'idle' && (
+                      <button
+                        type="button"
+                        onClick={handleStartWorkShift}
+                        style={{ backgroundColor: neon, boxShadow: `0 0 12px ${neon}55` }}
+                        className="w-full h-11 px-3 rounded-xl text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95"
+                      >
+                        <Play size={14} fill="currentColor" className="shrink-0" />
+                        <span>{t.startWorkShortBtn}</span>
+                      </button>
+                    )}
+
+                    {activeWorkShift.status === 'working' && (
+                      <div className="space-y-2">
+                        <div className={`flex items-center justify-between text-xs px-1 ${textMuted}`}>
+                          <span>
+                            {t.clockInShort}{' '}
+                            <strong className={isDark ? 'text-white' : 'text-slate-900'}>
+                              {activeWorkShift.startTime}
+                            </strong>
+                          </span>
+
+                          {!confirmCancelWork ? (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmCancelWork(true)}
+                              className="text-[11px] font-bold text-slate-400 hover:text-rose-400 inline-flex items-center gap-0.5"
+                            >
+                              <X size={12} />
+                              <span>{t.cancelShort}</span>
+                            </button>
+                          ) : (
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setConfirmCancelWork(false)}
+                                className="text-[10px] font-bold text-slate-400"
+                              >
+                                {t.cancel}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={handleCancelWorkShift}
+                                className="text-[10px] font-bold text-rose-400 underline"
+                              >
+                                {t.delete}
+                              </button>
+                            </div>
+                          )}
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={handleFinishWorkShift}
+                          style={{ backgroundColor: neon, boxShadow: `0 0 12px ${neon}55` }}
+                          className="w-full h-11 px-3 rounded-xl text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95"
+                        >
+                          <Square size={14} fill="currentColor" className="shrink-0" />
+                          <span>{t.finishWorkShortBtn}</span>
+                        </button>
+                      </div>
+                    )}
+
+                    {activeWorkShift.status === 'finished' && (
+                      <div className="flex items-center justify-between gap-2 px-1 pt-0.5 text-xs">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span>
+                            {t.inShort} <strong style={{ color: neon }}>{workForm.startTime}</strong>
+                          </span>
+                          <ArrowRight size={12} className={textMuted} />
+                          <span>
+                            {t.outShort} <strong style={{ color: neon }}>{workForm.endTime}</strong>
+                          </span>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={handleCancelWorkShift}
+                          className={`h-7 px-2 rounded-lg border text-[10px] font-bold inline-flex items-center gap-1 shrink-0 ${
+                            isDark ? 'border-slate-700 text-slate-300' : 'border-slate-300 text-slate-600'
+                          }`}
+                        >
+                          <RefreshCw size={10} />
+                          <span>{t.reset}</span>
+                        </button>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div className="grid grid-cols-2 gap-3 pt-0.5">
+                    <div>
+                      <label className={`block text-[11px] font-semibold ${textMuted} mb-1`}>{t.clockInInput}</label>
+                      <input
+                        type="time"
+                        required
+                        value={workForm.startTime}
+                        onChange={(e) => setWorkForm({ ...workForm, startTime: e.target.value })}
+                        className={inputBaseClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={`block text-[11px] font-semibold ${textMuted} mb-1`}>{t.clockOutInput}</label>
+                      <input
+                        type="time"
+                        required
+                        value={workForm.endTime}
+                        onChange={(e) => setWorkForm({ ...workForm, endTime: e.target.value })}
+                        className={inputBaseClass}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <label
+                  className={`flex items-center justify-between gap-2 pt-2 border-t cursor-pointer ${
+                    isDark ? 'border-slate-800/80' : 'border-slate-200'
+                  }`}
+                >
+                  <span
+                    className={`text-[11px] font-semibold ${workForm.isFullOvertime ? '' : textMuted}`}
+                    style={workForm.isFullOvertime ? { color: neon } : {}}
+                  >
+                    {t.sundayHolidayLabel}
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(workForm.isFullOvertime)}
+                    onChange={(e) =>
+                      setWorkForm({ ...workForm, isFullOvertime: e.target.checked })
+                    }
+                    style={{ accentColor: neon }}
+                    className="w-4 h-4 rounded shrink-0"
+                  />
+                </label>
+              </div>
+
+              <div>
+                <label className={`block text-[11px] font-semibold ${textMuted} mb-1`}>{t.vehicleUsedLabel}</label>
+                <select
+                  value={workForm.vehicle}
+                  onChange={(e) => setWorkForm({ ...workForm, vehicle: e.target.value })}
+                  className={inputBaseClass}
+                >
+                  <option value="">{t.noVehicleUsed}</option>
+                  {settings.vehicles.map((v, i) => (
+                    <option key={i} value={v}>{v}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Sürüş Bilgisi Ekle (1. Sabah / Gidiş & 2. Akşam / Dönüş) */}
+              <div
+                style={
+                  (workForm.attachDrive1 && selectedDrive1ToAttach) ||
+                  (workForm.attachDrive2 && selectedDrive2ToAttach)
+                    ? { borderColor: `${neon}88` }
+                    : {}
+                }
+                className={`p-3 rounded-xl border space-y-3 transition ${
+                  isDark ? 'bg-[#0b0d12] border-slate-800' : 'bg-slate-50 border-slate-200'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold flex items-center gap-1.5">
+                    <Navigation size={14} style={{ color: neon }} />
+                    <span>{t.attachDriveTitle}</span>
+                  </span>
+                </div>
+
+                {driveLogs.length > 0 ? (
+                  <div className="space-y-3">
+                    <div className="space-y-1.5">
+                      <label className="flex items-center justify-between gap-2 cursor-pointer">
+                        <span className="text-[11px] font-bold" style={workForm.attachDrive1 ? { color: neon } : {}}>
+                          {t.drive1Label}
+                        </span>
+                        <input
+                          type="checkbox"
+                          checked={workForm.attachDrive1 && Boolean(selectedDrive1ToAttach)}
+                          onChange={(e) => setWorkForm({ ...workForm, attachDrive1: e.target.checked })}
+                          style={{ accentColor: neon }}
+                          className="w-4 h-4 rounded shrink-0"
+                        />
+                      </label>
+
+                      <select
+                        value={selectedDrive1ToAttach ? String(selectedDrive1ToAttach.id) : ''}
+                        onChange={(e) =>
+                          setWorkForm({
+                            ...workForm,
+                            selectedDriveId1: e.target.value,
+                            attachDrive1: true
+                          })
+                        }
+                        className={`w-full min-w-0 h-10 rounded-lg px-2.5 text-[11px] font-semibold border focus:outline-none ${bgInput}`}
+                      >
+                        {sortedDrivesForSelect.map((d) => (
+                          <option key={d.id} value={String(d.id)}>
+                            {d.date === workForm.date ? '★ ' : ''}
+                            {d.date} ({d.startTime}-{d.endTime}) • {formatLocationLabel(d.pointA)} → {formatLocationLabel(d.pointB)}
+                          </option>
+                        ))}
+                      </select>
+
+                      {workForm.attachDrive1 && selectedDrive1ToAttach && (
+                        <div className={`text-[10px] flex items-center justify-between ${textMuted} px-1`}>
+                          <span className="truncate">
+                            {formatLocationLabel(selectedDrive1ToAttach.pointA)} → {formatLocationLabel(selectedDrive1ToAttach.pointB)}
+                          </span>
+                          <span style={{ color: neon }} className="font-bold shrink-0 ml-2">
+                            {formatDuration(selectedDrive1ToAttach.netDriveMinutes)}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className={`border-t ${isDark ? 'border-slate-800/80' : 'border-slate-200'}`}></div>
+
+                    <div className="space-y-1.5">
+                      <label className="flex items-center justify-between gap-2 cursor-pointer">
+                        <span className="text-[11px] font-bold" style={workForm.attachDrive2 ? { color: neon } : {}}>
+                          {t.drive2Label}
+                        </span>
+                        <input
+                          type="checkbox"
+                          checked={workForm.attachDrive2 && Boolean(selectedDrive2ToAttach)}
+                          onChange={(e) => setWorkForm({ ...workForm, attachDrive2: e.target.checked })}
+                          style={{ accentColor: neon }}
+                          className="w-4 h-4 rounded shrink-0"
+                        />
+                      </label>
+
+                      <select
+                        value={selectedDrive2ToAttach ? String(selectedDrive2ToAttach.id) : ''}
+                        onChange={(e) =>
+                          setWorkForm({
+                            ...workForm,
+                            selectedDriveId2: e.target.value,
+                            attachDrive2: true
+                          })
+                        }
+                        className={`w-full min-w-0 h-10 rounded-lg px-2.5 text-[11px] font-semibold border focus:outline-none ${bgInput}`}
+                      >
+                        {sortedDrivesForSelect.map((d) => (
+                          <option key={d.id} value={String(d.id)}>
+                            {d.date === workForm.date ? '★ ' : ''}
+                            {d.date} ({d.startTime}-{d.endTime}) • {formatLocationLabel(d.pointA)} → {formatLocationLabel(d.pointB)}
+                          </option>
+                        ))}
+                      </select>
+
+                      {workForm.attachDrive2 && selectedDrive2ToAttach && (
+                        <div className={`text-[10px] flex items-center justify-between ${textMuted} px-1`}>
+                          <span className="truncate">
+                            {formatLocationLabel(selectedDrive2ToAttach.pointA)} → {formatLocationLabel(selectedDrive2ToAttach.pointB)}
+                          </span>
+                          <span style={{ color: neon }} className="font-bold shrink-0 ml-2">
+                            {formatDuration(selectedDrive2ToAttach.netDriveMinutes)}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <p className={`text-[11px] ${textMuted}`}>
+                    {t.noCompletedDrives}
+                  </p>
+                )}
+              </div>
+
+              <div
+                style={{ borderColor: `${neon}66` }}
+                className={`h-11 px-3.5 rounded-xl border ${isDark ? 'bg-[#0b0d12]' : 'bg-slate-50'} flex justify-between items-center`}
+              >
+                {activeWorkShift.status === 'working' && !manualTimeMode ? (
+                  <>
+                    <div className="text-xs">
+                      <span className={textMuted}>{t.inShort} </span>
+                      <strong>{workForm.startTime}</strong>
+                    </div>
+                    <div className="text-xs font-extrabold" style={{ color: neon }}>
+                      {t.waitingFinishWork}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="text-xs">
+                      <span className={textMuted}>{t.totalShort} </span>
+                      <strong>{formatDuration(formWorkedMinutes)}</strong>
+                    </div>
+                    <div className="text-xs font-extrabold" style={{ color: neon }}>
+                      {t.overtimeShort} +{formatDuration(formOvertimeMinutes)}
+                    </div>
+                  </>
+                )}
+              </div>
+
+              <div>
+                <label className={`block text-[11px] font-semibold ${textMuted} mb-1`}>{t.noteLabel}</label>
+                <input
+                  type="text"
+                  placeholder={t.notePlaceholder}
+                  value={workForm.note}
+                  onChange={(e) => setWorkForm({ ...workForm, note: e.target.value })}
+                  className={inputBaseClass}
+                />
+              </div>
+
+              <button
+                type="submit"
+                style={{ backgroundColor: neon, boxShadow: `0 0 14px ${neon}55` }}
+                className="w-full h-12 px-4 text-white font-bold rounded-xl text-xs tracking-wide flex items-center justify-center transition active:scale-95"
+              >
+                {t.saveWorkBtn}
+              </button>
+            </form>
+          </div>
+        )}
+
+        {/* ==================== 3. ARAÇ KULLANIMI ==================== */}
+        {activeTab === 'vehicle' && (
+          <div className="space-y-4">
+            {/* KAYITLI ARAÇLARIM */}
+            <div style={neonCardStyle} className={`${bgCard} rounded-2xl border overflow-hidden`}>
+              <button
+                type="button"
+                onClick={() => setVehiclesSectionOpen(!vehiclesSectionOpen)}
+                className="w-full p-4 flex items-center justify-between text-left"
+              >
+                <div className="flex items-center gap-2">
+                  <Car size={16} style={{ color: neon }} />
+                  <span className="text-sm font-bold">
+                    {t.myVehicles} ({settings.vehicles.length})
+                  </span>
+                </div>
+                {vehiclesSectionOpen ? (
+                  <ChevronUp size={18} style={{ color: neon }} />
+                ) : (
+                  <ChevronDown size={18} className={textMuted} />
+                )}
+              </button>
+
+              {vehiclesSectionOpen && (
+                <div className="px-4 pb-4 pt-2 space-y-3 border-t border-slate-800/40">
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder={t.vehiclePlaceholder}
+                      value={newVehicleInput}
+                      onChange={(e) => setNewVehicleInput(e.target.value)}
+                      className={`flex-1 min-w-0 h-11 rounded-xl px-3.5 text-xs font-semibold border focus:outline-none ${bgInput}`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (newVehicleInput.trim()) {
+                          const trimmed = newVehicleInput.trim();
+                          const updated = [...settings.vehicles, trimmed];
+                          updateSettings({ ...settings, vehicles: updated });
+                          if (!driveSession.vehicle) {
+                            setDriveSession({ ...driveSession, vehicle: trimmed });
+                          }
+                          if (!workForm.vehicle) {
+                            setWorkForm({ ...workForm, vehicle: trimmed });
+                          }
+                          setNewVehicleInput('');
+                          showToast(t.toastVehicleAdded);
+                        }
+                      }}
+                      style={{ backgroundColor: neon }}
+                      className="w-11 h-11 text-white rounded-xl flex items-center justify-center shrink-0 transition active:scale-95"
+                    >
+                      <Plus size={18} />
+                    </button>
+                  </div>
+
+                  {settings.vehicles.length === 0 ? (
+                    <p className={`text-xs text-center py-2 ${textMuted}`}>
+                      {t.noVehiclesMsg}
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {settings.vehicles.map((v, idx) => (
+                        <div
+                          key={idx}
+                          className={`h-11 flex justify-between items-center px-3.5 rounded-xl border text-xs font-semibold ${
+                            isDark ? 'bg-[#0b0d12] border-slate-800' : 'bg-slate-50 border-slate-200'
+                          }`}
+                        >
+                          <span className="truncate">{v}</span>
+                          <button
+                            onClick={() => {
+                              const remaining = settings.vehicles.filter((_, i) => i !== idx);
+                              updateSettings({
+                                ...settings,
+                                vehicles: remaining
+                              });
+                              if (driveSession.vehicle === v) {
+                                setDriveSession({ ...driveSession, vehicle: remaining[0] || '' });
+                              }
+                            }}
+                            className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-rose-500 shrink-0"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* KAYITLI ŞOFÖRLER */}
+            <div style={neonCardStyle} className={`${bgCard} rounded-2xl border overflow-hidden`}>
+              <button
+                type="button"
+                onClick={() => setDriversSectionOpen(!driversSectionOpen)}
+                className="w-full p-4 flex items-center justify-between text-left"
+              >
+                <div className="flex items-center gap-2">
+                  <Users size={16} style={{ color: neon }} />
+                  <span className="text-sm font-bold">
+                    {t.myDrivers} ({settings.coDrivers.length})
+                  </span>
+                </div>
+                {driversSectionOpen ? (
+                  <ChevronUp size={18} style={{ color: neon }} />
+                ) : (
+                  <ChevronDown size={18} className={textMuted} />
+                )}
+              </button>
+
+              {driversSectionOpen && (
+                <div className="px-4 pb-4 pt-2 space-y-3 border-t border-slate-800/40">
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder={t.driverPlaceholder}
+                      value={newCoDriverInput}
+                      onChange={(e) => setNewCoDriverInput(e.target.value)}
+                      className={`flex-1 min-w-0 h-11 rounded-xl px-3.5 text-xs font-semibold border focus:outline-none ${bgInput}`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (newCoDriverInput.trim()) {
+                          const updated = [...settings.coDrivers, newCoDriverInput.trim()];
+                          updateSettings({ ...settings, coDrivers: updated });
+                          setNewCoDriverInput('');
+                          showToast(t.toastDriverAdded);
+                        }
+                      }}
+                      style={{ backgroundColor: neon }}
+                      className="w-11 h-11 text-white rounded-xl flex items-center justify-center shrink-0 transition active:scale-95"
+                    >
+                      <Plus size={18} />
+                    </button>
+                  </div>
+
+                  {settings.coDrivers.length === 0 ? (
+                    <p className={`text-xs text-center py-2 ${textMuted}`}>
+                      {t.noDriversMsg}
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {settings.coDrivers.map((driver, idx) => (
+                        <div
+                          key={idx}
+                          className={`h-11 flex justify-between items-center px-3.5 rounded-xl border text-xs font-semibold ${
+                            isDark ? 'bg-[#0b0d12] border-slate-800' : 'bg-slate-50 border-slate-200'
+                          }`}
+                        >
+                          <span className="truncate">{driver}</span>
+                          <button
+                            onClick={() =>
+                              updateSettings({
+                                ...settings,
+                                coDrivers: settings.coDrivers.filter((_, i) => i !== idx)
+                              })
+                            }
+                            className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-rose-500 shrink-0"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* TAKVİM FİLTRELİ KULLANIM GEÇMİŞİ */}
+            <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3`}>
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-bold flex items-center gap-2">
+                  <Calendar size={16} style={{ color: neon }} />
+                  <span>{t.vehicleHistory}</span>
+                </h2>
+                <button
+                  onClick={() => setShowAllVehicleDates(!showAllVehicleDates)}
+                  style={{ color: neon, borderColor: `${neon}66` }}
+                  className="h-8 px-3 text-[11px] font-bold rounded-lg border flex items-center justify-center shrink-0"
+                >
+                  {showAllVehicleDates ? t.selectDateBtn : t.viewAllBtn}
+                </button>
+              </div>
+
+              {!showAllVehicleDates && (
+                <input
+                  type="date"
+                  value={vehicleDateFilter}
+                  onChange={(e) => setVehicleDateFilter(e.target.value)}
+                  className={inputBaseClass}
+                />
+              )}
+
+              <div className="space-y-2.5 pt-1">
+                {driveLogs
+                  .filter((d) => showAllVehicleDates || d.date === vehicleDateFilter)
+                  .map((d) => (
+                    <div
+                      key={d.id}
+                      onClick={() => setDetailModal({ type: 'drive', data: d })}
+                      className={`p-3.5 rounded-xl border space-y-2 cursor-pointer active:scale-[0.98] transition ${
+                        isDark ? 'bg-[#0b0d12] border-slate-800' : 'bg-slate-50 border-slate-200'
+                      }`}
+                    >
+                      <div className="flex justify-between items-center gap-2">
+                        <span className="text-xs font-bold truncate" style={{ color: neon }}>
+                          {d.vehicle}
+                        </span>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <span className={`text-[11px] font-semibold ${textMuted}`}>{d.date}</span>
+                          <ChevronRight size={14} style={{ color: neon }} />
+                          <button
+                            type="button"
+                            onClick={(e) => handleDeleteDriveLog(d.id, e)}
+                            className="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-rose-500 rounded-lg"
+                            title={t.deleteDriveTitle}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="text-xs font-semibold flex items-center gap-1.5 flex-wrap">
+                        <MapPin size={13} style={{ color: neon }} className="shrink-0" />
+                        <span>{formatLocationLabel(d.pointA)}</span>
+                        <ArrowRight size={12} className={textMuted} />
+                        <span>{formatLocationLabel(d.pointB)}</span>
+                      </div>
+
+                      <div className="flex justify-between items-center text-[11px]">
+                        <span className={textMuted}>
+                          {d.startTime} - {d.endTime} • {renderDriverSummaryLabel(d)}
+                        </span>
+                        <span className="font-bold shrink-0" style={{ color: neon }}>
+                          {formatDuration(d.netDriveMinutes)} {t.netShort}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+
+                {driveLogs.filter((d) => showAllVehicleDates || d.date === vehicleDateFilter).length === 0 && (
+                  <p className={`text-center text-xs py-6 ${textMuted}`}>
+                    {t.noDrivesOnDate}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ==================== 4. GEÇMİŞ & RAPOR (SADE LOG) ==================== */}
+        {activeTab === 'log' && (
+          <div className="space-y-3">
+            <div style={neonCardStyle} className={`${bgCard} p-3.5 rounded-2xl border space-y-2.5`}>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold flex items-center gap-1.5">
+                  <Calendar size={15} style={{ color: neon }} />
+                  <span>{t.dayFilterTitle}</span>
+                </span>
+                <button
+                  onClick={() => setShowAllLogs(!showAllLogs)}
+                  style={{ color: neon, borderColor: `${neon}66` }}
+                  className="h-8 px-3 text-[11px] font-bold rounded-lg border flex items-center justify-center shrink-0"
+                >
+                  {showAllLogs ? t.singleDayBtn : t.allDaysBtn}
+                </button>
+              </div>
+
+              {!showAllLogs && (
+                <input
+                  type="date"
+                  value={logDateFilter}
+                  onChange={(e) => setLogDateFilter(e.target.value)}
+                  className={inputBaseClass}
+                />
+              )}
+            </div>
+
+            <div className="space-y-2.5">
+              {workLogs
+                .filter((w) => showAllLogs || w.date === logDateFilter)
+                .map((w) => (
+                  <div
+                    key={w.id}
+                    style={neonCardStyle}
+                    className={`${bgCard} p-3.5 rounded-2xl border flex justify-between items-start gap-2`}
+                  >
+                    <div className="space-y-1 flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span
+                          style={{ backgroundColor: `${neon}22`, color: neon }}
+                          className="text-[11px] font-bold px-2 py-0.5 rounded"
+                        >
+                          {w.date}
+                        </span>
+                        <span className={`text-xs font-semibold ${textMuted}`}>
+                          {w.startTime} - {w.endTime}
+                        </span>
+                      </div>
+                      <p className="text-sm font-bold">{w.site}</p>
+                      {w.vehicle && (
+                        <p className={`text-xs flex items-center gap-1.5 font-medium ${textMuted}`}>
+                          <Car size={12} style={{ color: neon }} />
+                          <span>{w.vehicle}</span>
+                        </p>
+                      )}
+                      {w.note && <p className={`text-xs ${textMuted}`}>{w.note}</p>}
+                      <div className="flex items-center justify-between gap-2 pt-1 flex-wrap">
+                        <div className="text-xs font-semibold">
+                          {t.overtimeShort} <span style={{ color: neon }}>{formatDuration(w.overtimeMinutes)}</span>
+                        </div>
+
+                        {w.attachedDrives && w.attachedDrives.length > 0 && (
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            {w.attachedDrives.map((drv, idx) => (
+                              <button
+                                key={idx}
+                                type="button"
+                                onClick={() => setDetailModal({ type: 'drive', data: drv })}
+                                style={{ borderColor: `${neon}66`, color: neon, backgroundColor: `${neon}14` }}
+                                className="h-7 px-2.5 rounded-lg border text-[11px] font-bold inline-flex items-center gap-1 transition active:scale-95"
+                              >
+                                <Navigation size={11} />
+                                <span>
+                                  {getAttachedTripLabel(drv, idx, w.attachedDrives.length)}
+                                </span>
+                                <ChevronRight size={12} />
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={() => handleDeleteWorkLog(w.id)}
+                      className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-rose-500 shrink-0"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                ))}
+
+              {workLogs.filter((w) => showAllLogs || w.date === logDateFilter).length === 0 && (
+                <p className={`text-center text-xs py-10 ${textMuted}`}>
+                  {t.noLogsOnDate}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ==================== 5. AYARLAR ==================== */}
+        {activeTab === 'settings' && (
+          <div className="space-y-4">
+            {/* 1. UYGULAMA DİLİ SEÇİMİ */}
+            <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3`}>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-bold flex items-center gap-2">
+                  <Globe size={16} style={{ color: neon }} />
+                  <span>{t.languageSectionTitle}</span>
+                </h2>
+                <span
+                  style={{ borderColor: `${neon}55`, color: neon, backgroundColor: `${neon}12` }}
+                  className="h-6 px-2.5 rounded-full border text-[10px] font-bold inline-flex items-center shrink-0 uppercase"
+                >
+                  {settings.language}
+                </span>
+              </div>
+
+              <p className={`text-xs ${textMuted}`}>{t.languageDesc}</p>
+
+              <div className="grid grid-cols-3 gap-2">
+                {LANGUAGES.map((lang) => {
+                  const isSelected = settings.language === lang.code;
+                  return (
+                    <button
+                      key={lang.code}
+                      type="button"
+                      onClick={() => {
+                        if (settings.language !== lang.code) {
+                          updateSettings({ ...settings, language: lang.code });
+                          const nextT = TRANSLATIONS[lang.code] || TRANSLATIONS.tr;
+                          showToast(nextT.toastLangChanged);
+                        }
+                      }}
+                      style={
+                        isSelected
+                          ? {
+                              borderColor: neon,
+                              backgroundColor: `${neon}1F`,
+                              color: neon,
+                              boxShadow: `0 0 10px -2px ${neon}55`
+                            }
+                          : {}
+                      }
+                      className={`h-10 px-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-95 ${
+                        isSelected
+                          ? ''
+                          : isDark
+                          ? 'bg-[#0b0d12] border-slate-800 text-slate-300'
+                          : 'bg-slate-50 border-slate-200 text-slate-700'
+                      }`}
+                    >
+                      <span>{lang.flag}</span>
+                      <span className="truncate">{lang.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 2. KULLANICI BİLGİSİ (İSİM SOYİSİM + TELEFON HAFIZASI) */}
+            <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3`}>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-bold flex items-center gap-2">
+                  <User size={16} style={{ color: neon }} />
+                  <span>{t.userInfoTitle}</span>
+                </h2>
+                <span
+                  style={{ borderColor: `${neon}55`, color: neon, backgroundColor: `${neon}12` }}
+                  className="h-6 px-2.5 rounded-full border text-[10px] font-bold inline-flex items-center gap-1 shrink-0"
+                >
+                  <Smartphone size={10} />
+                  <span>{t.phoneStorageBadge}</span>
+                </span>
+              </div>
+
+              <div>
+                <label className={`block text-[11px] font-semibold ${textMuted} mb-1`}>
+                  {t.fullNameLabel}
+                </label>
+                <input
+                  type="text"
+                  placeholder={t.fullNamePlaceholder}
+                  value={settings.userName}
+                  onChange={(e) => updateSettings({ ...settings, userName: e.target.value })}
+                  className={inputBaseClass}
+                />
+              </div>
+
+              <div className={`text-[11px] ${textMuted}`}>
+                {t.driveAppearanceLabel}{' '}
+                <strong style={{ color: neon }}>{displayDriverName('Ben')}</strong>
+              </div>
+            </div>
+
+            {/* 3. NORMAL ÇALIŞMA SAATLERİ */}
+            <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3`}>
+              <h2 className="text-sm font-bold flex items-center gap-2">
+                <Clock size={16} style={{ color: neon }} />
+                <span>{t.normalHoursTitle}</span>
+              </h2>
+              <p className={`text-xs ${textMuted}`}>
+                {t.normalHoursDesc}
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className={`block text-[11px] font-semibold ${textMuted} mb-1`}>{t.shiftStartLabel}</label>
+                  <input
+                    type="time"
+                    value={settings.normalStart}
+                    onChange={(e) => updateSettings({ ...settings, normalStart: e.target.value })}
+                    className={inputBaseClass}
+                  />
+                </div>
+                <div>
+                  <label className={`block text-[11px] font-semibold ${textMuted} mb-1`}>{t.shiftEndLabel}</label>
+                  <input
+                    type="time"
+                    value={settings.normalEnd}
+                    onChange={(e) => updateSettings({ ...settings, normalEnd: e.target.value })}
+                    className={inputBaseClass}
+                  />
+                </div>
+              </div>
+              <div className={`text-xs font-semibold ${textMuted}`}>
+                {t.dailyStandardLabel} <span className={isDark ? 'text-white' : 'text-slate-900'}>{formatDuration(normalShiftMinutes)}</span>
+              </div>
+            </div>
+
+            {/* 4. MESAİ ÜCRETİ & GÖSTER/GİZLE */}
+            <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3.5`}>
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-bold">{t.overtimePayTitle}</h2>
+                <button
+                  type="button"
+                  onClick={() => updateSettings({ ...settings, showSalary: !settings.showSalary })}
+                  style={{ borderColor: `${neon}66`, color: neon }}
+                  className="h-8 px-3 flex items-center justify-center gap-1.5 text-xs font-bold rounded-xl border shrink-0"
+                >
+                  {settings.showSalary ? <Eye size={14} /> : <EyeOff size={14} />}
+                  <span>{settings.showSalary ? t.hide : t.show}</span>
+                </button>
+              </div>
+
+              <div>
+                <label className={`block text-[11px] font-semibold ${textMuted} mb-1`}>{t.hourlyRateLabel}</label>
+                {settings.showSalary ? (
+                  <input
+                    type="number"
+                    value={settings.hourlyRate}
+                    onChange={(e) => updateSettings({ ...settings, hourlyRate: Number(e.target.value) })}
+                    className={inputBaseClass}
+                  />
+                ) : (
+                  <div className={`w-full h-11 rounded-xl px-3.5 text-xs font-bold border tracking-widest flex items-center ${bgInput}`}>
+                    {t.perHourMasked}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* 5. NEON ÇİZGİ RENGİ ÖZELLEŞTİRME */}
+            <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3`}>
+              <h3 className="text-sm font-bold flex items-center gap-2">
+                <Palette size={16} style={{ color: neon }} />
+                <span>{t.neonColorTitle}</span>
+              </h3>
+
+              <div className="flex items-center justify-between gap-2 pt-1">
+                {NEON_PRESETS.map((preset) => (
+                  <button
+                    key={preset.hex}
+                    onClick={() => updateSettings({ ...settings, neonColor: preset.hex })}
+                    style={{
+                      backgroundColor: preset.hex,
+                      boxShadow: neon === preset.hex ? `0 0 14px ${preset.hex}` : 'none'
+                    }}
+                    className={`w-9 h-9 rounded-full shrink-0 transition-transform ${
+                      neon === preset.hex ? 'scale-110 ring-2 ring-white' : 'opacity-75'
+                    }`}
+                    title={preset.name}
+                  />
+                ))}
+
+                <label
+                  style={
+                    isCustomColor
+                      ? { backgroundColor: neon, boxShadow: `0 0 14px ${neon}`, borderColor: '#ffffff' }
+                      : { borderColor: `${neon}80`, color: neon }
+                  }
+                  className={`w-9 h-9 rounded-full border-2 flex items-center justify-center cursor-pointer shrink-0 transition-transform relative ${
+                    isCustomColor ? 'scale-110 text-white' : isDark ? 'bg-[#0b0d12]' : 'bg-slate-50'
+                  }`}
+                  title={t.customColorTitle}
+                >
+                  <Pipette size={16} />
+                  <input
+                    type="color"
+                    value={neon}
+                    onChange={(e) => updateSettings({ ...settings, neonColor: e.target.value })}
+                    className="sr-only"
+                  />
+                </label>
+              </div>
+            </div>
+
+            {/* 6. RAPOR OLUŞTUR & PAYLAŞ */}
+            <div style={neonCardStyle} className={`${bgCard} rounded-2xl border overflow-hidden`}>
+              <button
+                type="button"
+                onClick={() => setReportSectionOpen(!reportSectionOpen)}
+                className="w-full p-4 flex items-center justify-between text-left"
+              >
+                <div className="flex items-center gap-2">
+                  <Share2 size={16} style={{ color: neon }} />
+                  <span className="text-sm font-bold">{t.reportSectionTitle}</span>
+                </div>
+                {reportSectionOpen ? (
+                  <ChevronUp size={18} style={{ color: neon }} />
+                ) : (
+                  <ChevronDown size={18} className={textMuted} />
+                )}
+              </button>
+
+              {reportSectionOpen && (
+                <div className="px-4 pb-4 pt-1 space-y-3 border-t border-slate-800/40">
+                  <div className="flex items-center justify-between pt-1">
+                    <span className={`text-xs font-semibold ${textMuted}`}>{t.reportPeriodLabel}</span>
+                    <button
+                      type="button"
+                      onClick={() => setReportAllTime(!reportAllTime)}
+                      style={{ color: neon, borderColor: `${neon}66` }}
+                      className="h-8 px-3 text-[11px] font-bold rounded-lg border flex items-center justify-center shrink-0"
+                    >
+                      {reportAllTime ? t.selectMonthBtn : t.allRecordsBtn}
+                    </button>
+                  </div>
+
+                  {!reportAllTime && (
+                    <input
+                      type="month"
+                      value={reportMonth}
+                      onChange={(e) => setReportMonth(e.target.value)}
+                      className={inputBaseClass}
+                    />
+                  )}
+
+                  <div className="grid grid-cols-2 gap-2.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={handleShareWhatsApp}
+                      className="w-full h-11 px-3 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-1.5 transition active:scale-95"
+                    >
+                      <Share2 size={15} className="shrink-0" />
+                      <span className="truncate">{t.whatsappBtn}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleExportExcelCSV}
+                      style={{ borderColor: neon, color: neon }}
+                      className="w-full h-11 px-3 rounded-xl font-bold text-xs border flex items-center justify-center gap-1.5 transition active:scale-95"
+                    >
+                      <FileSpreadsheet size={15} className="shrink-0" />
+                      <span className="truncate">{t.excelBtn}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* 7. VERİLERİ TEMİZLE */}
+            <div style={neonCardStyle} className={`${bgCard} rounded-2xl border overflow-hidden`}>
+              <button
+                type="button"
+                onClick={() => {
+                  setClearSectionOpen(!clearSectionOpen);
+                  setConfirmClearOpen(false);
+                }}
+                className="w-full p-4 flex items-center justify-between text-left"
+              >
+                <div className="flex items-center gap-2">
+                  <Trash2 size={16} style={{ color: neon }} />
+                  <span className="text-sm font-bold">{t.clearSectionTitle}</span>
+                </div>
+                {clearSectionOpen ? (
+                  <ChevronUp size={18} style={{ color: neon }} />
+                ) : (
+                  <ChevronDown size={18} className={textMuted} />
+                )}
+              </button>
+
+              {clearSectionOpen && (
+                <div className="px-4 pb-4 pt-1 space-y-3 border-t border-slate-800/40">
+                  <p className={`text-xs pt-1 ${textMuted}`}>
+                    {t.clearSectionDesc}
+                  </p>
+
+                  <div className="space-y-2">
+                    <label className={`h-11 px-3.5 rounded-xl border flex items-center justify-between cursor-pointer text-xs font-semibold ${isDark ? 'bg-[#0b0d12] border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+                      <span>{t.clearWorkLogs} ({workLogs.length} {t.recordsUnit})</span>
+                      <input
+                        type="checkbox"
+                        checked={clearSelection.workLogs}
+                        onChange={(e) => {
+                          setClearSelection({ ...clearSelection, workLogs: e.target.checked });
+                          setConfirmClearOpen(false);
+                        }}
+                        style={{ accentColor: neon }}
+                        className="w-4 h-4 rounded"
+                      />
+                    </label>
+
+                    <label className={`h-11 px-3.5 rounded-xl border flex items-center justify-between cursor-pointer text-xs font-semibold ${isDark ? 'bg-[#0b0d12] border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+                      <span>{t.clearDriveLogs} ({driveLogs.length} {t.recordsUnit})</span>
+                      <input
+                        type="checkbox"
+                        checked={clearSelection.driveLogs}
+                        onChange={(e) => {
+                          setClearSelection({ ...clearSelection, driveLogs: e.target.checked });
+                          setConfirmClearOpen(false);
+                        }}
+                        style={{ accentColor: neon }}
+                        className="w-4 h-4 rounded"
+                      />
+                    </label>
+
+                    <label className={`h-11 px-3.5 rounded-xl border flex items-center justify-between cursor-pointer text-xs font-semibold ${isDark ? 'bg-[#0b0d12] border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+                      <span className="pr-2">{t.clearCustomSettings}</span>
+                      <input
+                        type="checkbox"
+                        checked={clearSelection.customSettings}
+                        onChange={(e) => {
+                          setClearSelection({ ...clearSelection, customSettings: e.target.checked });
+                          setConfirmClearOpen(false);
+                        }}
+                        style={{ accentColor: neon }}
+                        className="w-4 h-4 rounded shrink-0"
+                      />
+                    </label>
+                  </div>
+
+                  {!confirmClearOpen ? (
+                    <button
+                      type="button"
+                      disabled={!hasAnyClearSelected}
+                      onClick={() => setConfirmClearOpen(true)}
+                      style={hasAnyClearSelected ? { backgroundColor: neon } : {}}
+                      className={`w-full h-11 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition ${
+                        hasAnyClearSelected
+                          ? 'text-white active:scale-95'
+                          : 'bg-slate-700/30 text-slate-500 cursor-not-allowed'
+                      }`}
+                    >
+                      <Trash2 size={15} />
+                      <span>{t.clearSelectedBtn}</span>
+                    </button>
+                  ) : (
+                    <div className="p-3 rounded-xl border border-rose-500/50 bg-rose-500/10 space-y-2.5">
+                      <div className="flex items-center gap-2 text-xs font-bold text-rose-400">
+                        <AlertTriangle size={15} className="shrink-0" />
+                        <span>{t.confirmClearWarning}</span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setConfirmClearOpen(false)}
+                          className={`h-10 rounded-xl text-xs font-bold border ${isDark ? 'border-slate-700 text-slate-300' : 'border-slate-300 text-slate-700'}`}
+                        >
+                          {t.cancel}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleExecuteClearData}
+                          className="h-10 rounded-xl text-xs font-bold bg-rose-600 text-white active:scale-95"
+                        >
+                          {t.yesClearBtn}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* ALT NAVİGASYON (iPhone Alt Çubuk Korumalı) */}
+      <nav
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+        className={`${
+          isDark ? 'bg-[#0f121a]/95' : 'bg-white/95'
+        } backdrop-blur-md fixed bottom-0 left-0 right-0 max-w-md mx-auto z-40`}
+      >
+        <div className="h-[1px] w-full" style={neonLineStyle}></div>
+        <div className="grid grid-cols-5 h-16 items-center px-1">
+          {[
+            { id: 'home', label: t.tabHome, icon: Home },
+            { id: 'work', label: t.tabWork, icon: Briefcase },
+            { id: 'vehicle', label: t.tabVehicle, icon: Car },
+            { id: 'log', label: t.tabLog, icon: ClipboardList },
+            { id: 'settings', label: t.tabSettings, icon: Settings }
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                style={active ? { color: neon } : {}}
+                className={`w-full h-full flex flex-col items-center justify-center gap-1 text-[10px] font-bold transition ${
+                  active ? '' : textMuted
+                }`}
+              >
+                <Icon size={19} style={active ? { filter: `drop-shadow(0 0 6px ${neon})` } : {}} />
+                <span className="truncate">{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}
