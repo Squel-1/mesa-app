@@ -3903,64 +3903,7 @@ export default function App() {
         {/* ==================== 5. AYARLAR ==================== */}
         {activeTab === 'settings' && (
           <div className="space-y-4">
-            {/* 1. UYGULAMA DİLİ SEÇİMİ */}
-            <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3`}>
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-bold flex items-center gap-2">
-                  <Globe size={16} style={{ color: neon }} />
-                  <span>{t.languageSectionTitle}</span>
-                </h2>
-                <span
-                  style={{ borderColor: `${neon}55`, color: neon, backgroundColor: `${neon}12` }}
-                  className="h-6 px-2.5 rounded-full border text-[10px] font-bold inline-flex items-center shrink-0 uppercase"
-                >
-                  {settings.language}
-                </span>
-              </div>
-
-              <p className={`text-xs ${textMuted}`}>{t.languageDesc}</p>
-
-              <div className="grid grid-cols-3 gap-2">
-                {LANGUAGES.map((lang) => {
-                  const isSelected = settings.language === lang.code;
-                  return (
-                    <button
-                      key={lang.code}
-                      type="button"
-                      onClick={() => {
-                        if (settings.language !== lang.code) {
-                          updateSettings({ ...settings, language: lang.code });
-                          const nextT = TRANSLATIONS[lang.code] || TRANSLATIONS.tr;
-                          showToast(nextT.toastLangChanged);
-                        }
-                      }}
-                      style={
-                        isSelected
-                          ? {
-                              borderColor: neon,
-                              backgroundColor: `${neon}1F`,
-                              color: neon,
-                              boxShadow: `0 0 10px -2px ${neon}55`
-                            }
-                          : {}
-                      }
-                      className={`h-10 px-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-95 ${
-                        isSelected
-                          ? ''
-                          : isDark
-                          ? 'bg-[#0b0d12] border-slate-800 text-slate-300'
-                          : 'bg-slate-50 border-slate-200 text-slate-700'
-                      }`}
-                    >
-                      <span>{lang.flag}</span>
-                      <span className="truncate">{lang.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* 2. KULLANICI BİLGİSİ (İSİM SOYİSİM + TELEFON HAFIZASI) */}
+            {/* 1. KULLANICI BİLGİSİ (İSİM SOYİSİM + TELEFON HAFIZASI) */}
             <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3`}>
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-sm font-bold flex items-center gap-2">
@@ -3995,7 +3938,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* 3. NORMAL ÇALIŞMA SAATLERİ */}
+            {/* 2. NORMAL ÇALIŞMA SAATLERİ */}
             <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3`}>
               <h2 className="text-sm font-bold flex items-center gap-2">
                 <Clock size={16} style={{ color: neon }} />
@@ -4029,7 +3972,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* 4. MESAİ ÜCRETİ & GÖSTER/GİZLE */}
+            {/* 3. MESAİ ÜCRETİ & GÖSTER/GİZLE */}
             <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3.5`}>
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-bold">{t.overtimePayTitle}</h2>
@@ -4061,7 +4004,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* 5. NEON ÇİZGİ RENGİ ÖZELLEŞTİRME */}
+            {/* 4. NEON ÇİZGİ RENGİ ÖZELLEŞTİRME */}
             <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3`}>
               <h3 className="text-sm font-bold flex items-center gap-2">
                 <Palette size={16} style={{ color: neon }} />
@@ -4106,7 +4049,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* 6. RAPOR OLUŞTUR & PAYLAŞ */}
+            {/* 5. RAPOR OLUŞTUR & PAYLAŞ */}
             <div style={neonCardStyle} className={`${bgCard} rounded-2xl border overflow-hidden`}>
               <button
                 type="button"
@@ -4171,7 +4114,7 @@ export default function App() {
               )}
             </div>
 
-            {/* 7. VERİLERİ TEMİZLE */}
+            {/* 6. VERİLERİ TEMİZLE */}
             <div style={neonCardStyle} className={`${bgCard} rounded-2xl border overflow-hidden`}>
               <button
                 type="button"
