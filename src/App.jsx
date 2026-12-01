@@ -5,8 +5,13 @@ import {
   Sun, Moon, Plus, Trash2, Calendar, Clock, CheckCircle2,
   Palette, Building2, ArrowRight, Pipette, Share2, FileSpreadsheet,
   AlertTriangle, ChevronDown, ChevronUp, X, RefreshCw, ChevronRight,
-  Smartphone, Pencil, Check, Globe
+  Smartphone, Pencil, Check, Globe, Database, Download, Upload,
+  Filter, Route
 } from 'lucide-react';
+
+import { Capacitor } from '@capacitor/core';
+import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 
 const LANGUAGES = [
   { code: 'tr', label: 'Türkçe', flag: '🇹🇷' },
@@ -35,6 +40,7 @@ const TRANSLATIONS = {
     me: 'Ben',
     unitHour: 'sa',
     unitMin: 'dk',
+    unitKm: 'km',
     close: 'Kapat',
     cancel: 'Vazgeç',
     save: 'Kaydet',
@@ -69,7 +75,7 @@ const TRANSLATIONS = {
     calcOvertimeLabel: 'Hesaplanan Ek Mesai:',
     completeRecordBtn: 'Kaydı Tamamla',
     driveControl: 'Sürüş Kontrolü',
-    fetchingLoc: 'Konum çekiliyor...',
+    fetchingLoc: 'Konum ve KM hesaplanıyor...',
     vehicleUsedLabel: 'Kullanılan Araç',
     noVehiclesOption: 'Kayıtlı araç yok (Araç sekmesinden ekleyin)',
     startDriveBtn: 'Sürüşü Başlat (A Noktası)',
@@ -97,7 +103,7 @@ const TRANSLATIONS = {
     shiftShort: 'Mesai',
     dateLabel: 'Tarih',
     siteNameLabel: 'Gidilen Saha / Yer Adı',
-    sitePlaceholder: 'Örn: İvedik OSB, Merkez Şantiye...',
+    sitePlaceholder: 'Örn: Ankara, Merkez Şantiye...',
     workHoursTitle: 'Mesai Saatleri',
     automaticBtn: 'Otomatik',
     manualBtn: 'Manuel',
@@ -130,10 +136,13 @@ const TRANSLATIONS = {
     driverPlaceholder: 'Şoför Adı Soyadı...',
     noDriversMsg: 'Henüz kayıtlı şoför yok. Yukarıdan isim ekleyebilirsiniz.',
     vehicleHistory: 'Araç Kullanım Geçmişi',
+    filterByVehicleTitle: 'Araca Göre Filtrele',
+    allVehiclesOption: 'Tüm Araçlar',
+    activeFilterLabel: 'Filtre:',
     selectDateBtn: 'Tarih Seç',
     viewAllBtn: 'Tümünü Gör',
     deleteDriveTitle: 'Sürüş Kaydını Sil',
-    noDrivesOnDate: 'Seçili tarihte araç kullanım kaydı bulunmuyor.',
+    noDrivesOnDate: 'Seçili kriterlere uygun araç kullanım kaydı bulunmuyor.',
     dayFilterTitle: 'Gün Seçimi (Log Filtresi)',
     singleDayBtn: 'Tek Gün Seç',
     allDaysBtn: 'Tüm Günler',
@@ -143,6 +152,8 @@ const TRANSLATIONS = {
     noLogsOnDate: 'Seçili güne ait kayıt logu bulunamadı.',
     modalWorkTitle: 'Saha & Mesai Detayı',
     modalDriveTitle: 'Sürüş Detayı',
+    modalDriveSummaryTitle: 'Sürüş Özeti',
+    completedBadge: 'Tamamlandı',
     modalVisitedSite: 'Gidilen Saha:',
     modalWorkHours: 'Çalışma Saatleri:',
     modalOvertime: 'Ekstra Mesai:',
@@ -153,6 +164,10 @@ const TRANSLATIONS = {
     modalNthDriveDetail: '. Sürüş Detayını Görüntüle',
     modalStartEnd: 'Başlangıç - Bitiş:',
     modalNetDrive: 'Net Sürüş Süresi:',
+    modalTotalDistance: 'Toplam Mesafe:',
+    distanceUnavailable: 'Hesaplanamadı',
+    editKmPlaceholder: 'Örn: 123',
+    toastKmUpdated: 'Mesafe (KM) güncellendi!',
     modalRoute: 'Güzergah:',
     modalLegsTitle: 'Sürüş & Şoför Detayları:',
     languageSectionTitle: 'Uygulama Dili',
@@ -178,6 +193,17 @@ const TRANSLATIONS = {
     allRecordsBtn: 'Tüm Kayıtlar',
     whatsappBtn: 'WhatsApp At',
     excelBtn: 'Excel (CSV)',
+    backupSectionTitle: 'Yedekleme & Geri Yükle',
+    backupDesc: 'Tüm mesai, sürüş ve ayar verilerinizi (.json) dosyası olarak dışa aktarın veya önceki bir yedekten geri yükleyin.',
+    exportBackupBtn: 'Yedeği Dışa Aktar (.json)',
+    restoreBackupBtn: 'Yedekten Geri Yükle',
+    backupConfirmTitle: 'Yedek bulundu. Mevcut verilerin üzerine yazılsın mı?',
+    backupWorkLabel: 'Mesai Kaydı',
+    backupDriveLabel: 'Sürüş Kaydı',
+    yesRestoreBtn: 'Evet, Geri Yükle',
+    toastBackupExported: 'Yedek (.json) dosyası hazırlandı!',
+    toastBackupRestored: 'Yedek başarıyla geri yüklendi!',
+    toastBackupInvalid: 'Geçersiz veya bozuk yedek dosyası.',
     clearSectionTitle: 'Verileri Temizle',
     clearSectionDesc: 'Sıfırlamak istediğiniz veri gruplarını işaretleyin:',
     clearWorkLogs: 'İş & Mesai Logları',
@@ -234,6 +260,7 @@ const TRANSLATIONS = {
     me: 'Me',
     unitHour: 'h',
     unitMin: 'm',
+    unitKm: 'km',
     close: 'Close',
     cancel: 'Cancel',
     save: 'Save',
@@ -268,7 +295,7 @@ const TRANSLATIONS = {
     calcOvertimeLabel: 'Calculated Overtime:',
     completeRecordBtn: 'Complete Record',
     driveControl: 'Drive Control',
-    fetchingLoc: 'Fetching location...',
+    fetchingLoc: 'Fetching location & KM...',
     vehicleUsedLabel: 'Selected Vehicle',
     noVehiclesOption: 'No vehicles (Add one in Vehicle tab)',
     startDriveBtn: 'Start Drive (Point A)',
@@ -329,10 +356,13 @@ const TRANSLATIONS = {
     driverPlaceholder: 'Driver Full Name...',
     noDriversMsg: 'No saved drivers yet. Add one above.',
     vehicleHistory: 'Vehicle Usage History',
+    filterByVehicleTitle: 'Filter by Vehicle',
+    allVehiclesOption: 'All Vehicles',
+    activeFilterLabel: 'Filter:',
     selectDateBtn: 'Pick Date',
     viewAllBtn: 'View All',
     deleteDriveTitle: 'Delete Drive Record',
-    noDrivesOnDate: 'No vehicle usage records found for this date.',
+    noDrivesOnDate: 'No vehicle usage records found for these criteria.',
     dayFilterTitle: 'Select Day (Log Filter)',
     singleDayBtn: 'Single Day',
     allDaysBtn: 'All Days',
@@ -342,6 +372,8 @@ const TRANSLATIONS = {
     noLogsOnDate: 'No work logs found for the selected day.',
     modalWorkTitle: 'Site & Overtime Detail',
     modalDriveTitle: 'Drive Detail',
+    modalDriveSummaryTitle: 'Drive Summary',
+    completedBadge: 'Completed',
     modalVisitedSite: 'Visited Site:',
     modalWorkHours: 'Working Hours:',
     modalOvertime: 'Overtime:',
@@ -352,6 +384,10 @@ const TRANSLATIONS = {
     modalNthDriveDetail: ' Drive Detail',
     modalStartEnd: 'Start - End:',
     modalNetDrive: 'Net Drive Duration:',
+    modalTotalDistance: 'Total Distance:',
+    distanceUnavailable: 'Unavailable',
+    editKmPlaceholder: 'e.g. 123',
+    toastKmUpdated: 'Distance (KM) updated!',
     modalRoute: 'Route:',
     modalLegsTitle: 'Drive & Driver Breakdown:',
     languageSectionTitle: 'App Language',
@@ -377,6 +413,17 @@ const TRANSLATIONS = {
     allRecordsBtn: 'All Records',
     whatsappBtn: 'WhatsApp',
     excelBtn: 'Excel (CSV)',
+    backupSectionTitle: 'Backup & Restore',
+    backupDesc: 'Export all your overtime, drive, and settings data as a (.json) file or restore from a previous backup.',
+    exportBackupBtn: 'Export Backup (.json)',
+    restoreBackupBtn: 'Restore Backup',
+    backupConfirmTitle: 'Backup found. Overwrite current data?',
+    backupWorkLabel: 'Work Logs',
+    backupDriveLabel: 'Drive Logs',
+    yesRestoreBtn: 'Yes, Restore',
+    toastBackupExported: 'Backup (.json) file ready!',
+    toastBackupRestored: 'Backup restored successfully!',
+    toastBackupInvalid: 'Invalid or corrupted backup file.',
     clearSectionTitle: 'Clear Data',
     clearSectionDesc: 'Select the data groups you want to reset:',
     clearWorkLogs: 'Work & Overtime Logs',
@@ -433,6 +480,7 @@ const TRANSLATIONS = {
     me: 'Ich',
     unitHour: 'Std',
     unitMin: 'Min',
+    unitKm: 'km',
     close: 'Schließen',
     cancel: 'Abbrechen',
     save: 'Speichern',
@@ -467,7 +515,7 @@ const TRANSLATIONS = {
     calcOvertimeLabel: 'Berechnete Überstunden:',
     completeRecordBtn: 'Eintrag abschließen',
     driveControl: 'Fahrtsteuerung',
-    fetchingLoc: 'Standort wird ermittelt...',
+    fetchingLoc: 'Standort & KM werden berechnet...',
     vehicleUsedLabel: 'Genutztes Fahrzeug',
     noVehiclesOption: 'Keine Fahrzeuge (im Fahrzeug-Tab hinzufügen)',
     startDriveBtn: 'Fahrt starten (Punkt A)',
@@ -528,10 +576,13 @@ const TRANSLATIONS = {
     driverPlaceholder: 'Vor- und Nachname...',
     noDriversMsg: 'Noch keine Fahrer gespeichert.',
     vehicleHistory: 'Fahrzeugnutzungshistorie',
+    filterByVehicleTitle: 'Nach Fahrzeug filtern',
+    allVehiclesOption: 'Alle Fahrzeuge',
+    activeFilterLabel: 'Filter:',
     selectDateBtn: 'Datum wählen',
     viewAllBtn: 'Alle anzeigen',
     deleteDriveTitle: 'Fahrt löschen',
-    noDrivesOnDate: 'Keine Fahrten für dieses Datum gefunden.',
+    noDrivesOnDate: 'Keine Fahrten für diese Auswahl gefunden.',
     dayFilterTitle: 'Tag auswählen (Protokollfilter)',
     singleDayBtn: 'Einzelner Tag',
     allDaysBtn: 'Alle Tage',
@@ -541,6 +592,8 @@ const TRANSLATIONS = {
     noLogsOnDate: 'Keine Einträge für diesen Tag gefunden.',
     modalWorkTitle: 'Einsatz- & Überstundendetails',
     modalDriveTitle: 'Fahrtdetails',
+    modalDriveSummaryTitle: 'Fahrtzusammenfassung',
+    completedBadge: 'Abgeschlossen',
     modalVisitedSite: 'Einsatzort:',
     modalWorkHours: 'Arbeitszeiten:',
     modalOvertime: 'Überstunden:',
@@ -551,6 +604,10 @@ const TRANSLATIONS = {
     modalNthDriveDetail: '. Fahrtdetails anzeigen',
     modalStartEnd: 'Start - Ende:',
     modalNetDrive: 'Netto-Fahrzeit:',
+    modalTotalDistance: 'Gesamtstrecke:',
+    distanceUnavailable: 'Nicht verfügbar',
+    editKmPlaceholder: 'z.B. 123',
+    toastKmUpdated: 'Strecke (KM) aktualisiert!',
     modalRoute: 'Route:',
     modalLegsTitle: 'Fahrt- & Fahrerabschnitte:',
     languageSectionTitle: 'App-Sprache',
@@ -576,6 +633,17 @@ const TRANSLATIONS = {
     allRecordsBtn: 'Alle Einträge',
     whatsappBtn: 'WhatsApp',
     excelBtn: 'Excel (CSV)',
+    backupSectionTitle: 'Sicherung & Wiederherstellung',
+    backupDesc: 'Exportieren Sie alle Arbeits-, Fahrten- und Einstellungsdaten als (.json)-Datei oder stellen Sie ein Backup wieder her.',
+    exportBackupBtn: 'Backup exportieren (.json)',
+    restoreBackupBtn: 'Backup wiederherstellen',
+    backupConfirmTitle: 'Backup gefunden. Aktuelle Daten überschreiben?',
+    backupWorkLabel: 'Arbeitseinträge',
+    backupDriveLabel: 'Fahrteneinträge',
+    yesRestoreBtn: 'Ja, wiederherstellen',
+    toastBackupExported: 'Backup-Datei (.json) erstellt!',
+    toastBackupRestored: 'Backup erfolgreich wiederhergestellt!',
+    toastBackupInvalid: 'Ungültige oder beschädigte Backup-Datei.',
     clearSectionTitle: 'Daten löschen',
     clearSectionDesc: 'Wählen Sie die zu löschenden Datenbereiche:',
     clearWorkLogs: 'Arbeits- & Überstundenprotokolle',
@@ -632,6 +700,7 @@ const TRANSLATIONS = {
     me: 'Moi',
     unitHour: 'h',
     unitMin: 'min',
+    unitKm: 'km',
     close: 'Fermer',
     cancel: 'Annuler',
     save: 'Enregistrer',
@@ -666,7 +735,7 @@ const TRANSLATIONS = {
     calcOvertimeLabel: 'Heures sup calculées :',
     completeRecordBtn: 'Finaliser la saisie',
     driveControl: 'Contrôle de Conduite',
-    fetchingLoc: 'Localisation...',
+    fetchingLoc: 'Position & KM en cours...',
     vehicleUsedLabel: 'Véhicule utilisé',
     noVehiclesOption: 'Aucun véhicule (ajoutez-en un)',
     startDriveBtn: 'Démarrer Trajet (Point A)',
@@ -727,10 +796,13 @@ const TRANSLATIONS = {
     driverPlaceholder: 'Nom complet du conducteur...',
     noDriversMsg: 'Aucun conducteur enregistré.',
     vehicleHistory: 'Historique des Trajets',
+    filterByVehicleTitle: 'Filtrer par Véhicule',
+    allVehiclesOption: 'Tous les Véhicules',
+    activeFilterLabel: 'Filtre :',
     selectDateBtn: 'Choisir Date',
     viewAllBtn: 'Tout Voir',
     deleteDriveTitle: 'Supprimer le trajet',
-    noDrivesOnDate: 'Aucun trajet trouvé pour cette date.',
+    noDrivesOnDate: 'Aucun trajet trouvé pour ces critères.',
     dayFilterTitle: 'Sélection du Jour (Filtre)',
     singleDayBtn: 'Un Jour',
     allDaysBtn: 'Tous les Jours',
@@ -740,6 +812,8 @@ const TRANSLATIONS = {
     noLogsOnDate: 'Aucun journal trouvé pour ce jour.',
     modalWorkTitle: 'Détail Site & Heures Sup',
     modalDriveTitle: 'Détail du Trajet',
+    modalDriveSummaryTitle: 'Résumé du Trajet',
+    completedBadge: 'Terminé',
     modalVisitedSite: 'Site visité :',
     modalWorkHours: 'Heures de travail :',
     modalOvertime: 'Heures sup :',
@@ -750,6 +824,10 @@ const TRANSLATIONS = {
     modalNthDriveDetail: 'e Détail du trajet',
     modalStartEnd: 'Début - Fin :',
     modalNetDrive: 'Durée nette :',
+    modalTotalDistance: 'Distance Totale :',
+    distanceUnavailable: 'Non disponible',
+    editKmPlaceholder: 'ex. 123',
+    toastKmUpdated: 'Distance (KM) mise à jour !',
     modalRoute: 'Itinéraire :',
     modalLegsTitle: 'Détails par conducteur :',
     languageSectionTitle: 'Langue de l’application',
@@ -775,6 +853,17 @@ const TRANSLATIONS = {
     allRecordsBtn: 'Tout',
     whatsappBtn: 'WhatsApp',
     excelBtn: 'Excel (CSV)',
+    backupSectionTitle: 'Sauvegarde & Restauration',
+    backupDesc: 'Exportez toutes vos données (heures, trajets, paramètres) en fichier (.json) ou restaurez une sauvegarde.',
+    exportBackupBtn: 'Exporter (.json)',
+    restoreBackupBtn: 'Restaurer',
+    backupConfirmTitle: 'Sauvegarde trouvée. Écraser les données actuelles ?',
+    backupWorkLabel: 'Journaux de travail',
+    backupDriveLabel: 'Trajets',
+    yesRestoreBtn: 'Oui, restaurer',
+    toastBackupExported: 'Fichier de sauvegarde (.json) prêt !',
+    toastBackupRestored: 'Sauvegarde restaurée avec succès !',
+    toastBackupInvalid: 'Fichier de sauvegarde invalide ou corrompu.',
     clearSectionTitle: 'Effacer les Données',
     clearSectionDesc: 'Cochez les données à réinitialiser :',
     clearWorkLogs: 'Journaux de Travail',
@@ -831,6 +920,7 @@ const TRANSLATIONS = {
     me: 'Yo',
     unitHour: 'h',
     unitMin: 'min',
+    unitKm: 'km',
     close: 'Cerrar',
     cancel: 'Cancelar',
     save: 'Guardar',
@@ -865,7 +955,7 @@ const TRANSLATIONS = {
     calcOvertimeLabel: 'Horas extra calculadas:',
     completeRecordBtn: 'Completar Registro',
     driveControl: 'Control de Conducción',
-    fetchingLoc: 'Obteniendo ubicación...',
+    fetchingLoc: 'Calculando ubicación y KM...',
     vehicleUsedLabel: 'Vehículo utilizado',
     noVehiclesOption: 'Sin vehículos (añade uno en Vehículo)',
     startDriveBtn: 'Iniciar Viaje (Punto A)',
@@ -926,10 +1016,13 @@ const TRANSLATIONS = {
     driverPlaceholder: 'Nombre completo...',
     noDriversMsg: 'Aún no hay conductores guardados.',
     vehicleHistory: 'Historial de Vehículos',
+    filterByVehicleTitle: 'Filtrar por Vehículo',
+    allVehiclesOption: 'Todos los Vehículos',
+    activeFilterLabel: 'Filtro:',
     selectDateBtn: 'Elegir Fecha',
     viewAllBtn: 'Ver Todo',
     deleteDriveTitle: 'Eliminar viaje',
-    noDrivesOnDate: 'No hay registros en esta fecha.',
+    noDrivesOnDate: 'No hay registros para estos criterios.',
     dayFilterTitle: 'Selección de Día (Filtro)',
     singleDayBtn: 'Un Día',
     allDaysBtn: 'Todos los Días',
@@ -939,6 +1032,8 @@ const TRANSLATIONS = {
     noLogsOnDate: 'No se encontraron registros para este día.',
     modalWorkTitle: 'Detalle de Sitio y Horas Extra',
     modalDriveTitle: 'Detalle del Viaje',
+    modalDriveSummaryTitle: 'Resumen del Viaje',
+    completedBadge: 'Completado',
     modalVisitedSite: 'Sitio visitado:',
     modalWorkHours: 'Horario:',
     modalOvertime: 'Horas extra:',
@@ -949,6 +1044,10 @@ const TRANSLATIONS = {
     modalNthDriveDetail: 'º Detalle del viaje',
     modalStartEnd: 'Inicio - Fin:',
     modalNetDrive: 'Conducción neta:',
+    modalTotalDistance: 'Distancia Total:',
+    distanceUnavailable: 'No disponible',
+    editKmPlaceholder: 'ej. 123',
+    toastKmUpdated: '¡Distancia (KM) actualizada!',
     modalRoute: 'Ruta:',
     modalLegsTitle: 'Desglose por conductor:',
     languageSectionTitle: 'Idioma de la aplicación',
@@ -974,6 +1073,17 @@ const TRANSLATIONS = {
     allRecordsBtn: 'Todos',
     whatsappBtn: 'WhatsApp',
     excelBtn: 'Excel (CSV)',
+    backupSectionTitle: 'Copia de Seguridad y Restaurar',
+    backupDesc: 'Exporta todos tus registros de trabajo, viajes y ajustes en un archivo (.json) o restaura una copia anterior.',
+    exportBackupBtn: 'Exportar Copia (.json)',
+    restoreBackupBtn: 'Restaurar Copia',
+    backupConfirmTitle: 'Copia encontrada. ¿Sobrescribir los datos actuales?',
+    backupWorkLabel: 'Registros de trabajo',
+    backupDriveLabel: 'Registros de viaje',
+    yesRestoreBtn: 'Sí, restaurar',
+    toastBackupExported: '¡Archivo de copia (.json) listo!',
+    toastBackupRestored: '¡Copia restaurada correctamente!',
+    toastBackupInvalid: 'Archivo de copia inválido o dañado.',
     clearSectionTitle: 'Borrar Datos',
     clearSectionDesc: 'Marca los grupos de datos que deseas restablecer:',
     clearWorkLogs: 'Registros de Trabajo',
@@ -1030,6 +1140,7 @@ const TRANSLATIONS = {
     me: 'Я',
     unitHour: 'ч',
     unitMin: 'мин',
+    unitKm: 'км',
     close: 'Закрыть',
     cancel: 'Отмена',
     save: 'Сохранить',
@@ -1064,7 +1175,7 @@ const TRANSLATIONS = {
     calcOvertimeLabel: 'Переработка:',
     completeRecordBtn: 'Завершить запись',
     driveControl: 'Контроль поездки',
-    fetchingLoc: 'Определение геопозиции...',
+    fetchingLoc: 'Определение локации и КМ...',
     vehicleUsedLabel: 'Автомобиль',
     noVehiclesOption: 'Нет авто (добавьте во вкладке Авто)',
     startDriveBtn: 'Начать поездку (Точка А)',
@@ -1125,10 +1236,13 @@ const TRANSLATIONS = {
     driverPlaceholder: 'Имя и фамилия водителя...',
     noDriversMsg: 'Сохранённых водителей нет.',
     vehicleHistory: 'История поездок',
+    filterByVehicleTitle: 'Фильтр по авто',
+    allVehiclesOption: 'Все автомобили',
+    activeFilterLabel: 'Фильтр:',
     selectDateBtn: 'Выбрать дату',
     viewAllBtn: 'Показать все',
     deleteDriveTitle: 'Удалить поездку',
-    noDrivesOnDate: 'Поездок за выбранную дату нет.',
+    noDrivesOnDate: 'Поездок по выбранным параметрам нет.',
     dayFilterTitle: 'Выбор дня (Фильтр)',
     singleDayBtn: 'Один день',
     allDaysBtn: 'Все дни',
@@ -1138,6 +1252,8 @@ const TRANSLATIONS = {
     noLogsOnDate: 'Записей за выбранный день не найдено.',
     modalWorkTitle: 'Детали смены и объекта',
     modalDriveTitle: 'Детали поездки',
+    modalDriveSummaryTitle: 'Итоги поездки',
+    completedBadge: 'Завершено',
     modalVisitedSite: 'Объект:',
     modalWorkHours: 'Часы работы:',
     modalOvertime: 'Переработка:',
@@ -1148,6 +1264,10 @@ const TRANSLATIONS = {
     modalNthDriveDetail: '-я поездка (детали)',
     modalStartEnd: 'Начало - Конец:',
     modalNetDrive: 'Чистое время в пути:',
+    modalTotalDistance: 'Общее расстояние:',
+    distanceUnavailable: 'Не определено',
+    editKmPlaceholder: 'напр. 123',
+    toastKmUpdated: 'Расстояние (КМ) обновлено!',
     modalRoute: 'Маршрут:',
     modalLegsTitle: 'Участки и водители:',
     languageSectionTitle: 'Язык приложения',
@@ -1173,6 +1293,17 @@ const TRANSLATIONS = {
     allRecordsBtn: 'Все записи',
     whatsappBtn: 'WhatsApp',
     excelBtn: 'Excel (CSV)',
+    backupSectionTitle: 'Резервная копия и восстановление',
+    backupDesc: 'Экспортируйте все смены, поездки и настройки в файл (.json) или восстановите данные из копии.',
+    exportBackupBtn: 'Экспорт (.json)',
+    restoreBackupBtn: 'Восстановить',
+    backupConfirmTitle: 'Копия найдена. Перезаписать текущие данные?',
+    backupWorkLabel: 'Записи смен',
+    backupDriveLabel: 'Записи поездок',
+    yesRestoreBtn: 'Да, восстановить',
+    toastBackupExported: 'Файл резервной копии (.json) готов!',
+    toastBackupRestored: 'Данные успешно восстановлены!',
+    toastBackupInvalid: 'Неверный или повреждённый файл копии.',
     clearSectionTitle: 'Очистить данные',
     clearSectionDesc: 'Отметьте данные для сброса:',
     clearWorkLogs: 'Журнал смен и переработок',
@@ -1276,6 +1407,63 @@ const isSundayDate = (dateStr) => {
   return new Date(y, m - 1, d).getDay() === 0;
 };
 
+// İki GPS koordinatı arası mesafe (Haversine KM)
+const calculateHaversineKm = (coords1, coords2) => {
+  if (!coords1 || !coords2) return null;
+  const { lat: lat1, lon: lon1 } = coords1;
+  const { lat: lat2, lon: lon2 } = coords2;
+  if (
+    typeof lat1 !== 'number' ||
+    typeof lon1 !== 'number' ||
+    typeof lat2 !== 'number' ||
+    typeof lon2 !== 'number'
+  ) {
+    return null;
+  }
+
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  const dist = R * c;
+  if (dist < 0.05) return 0;
+  return Math.round(dist * 10) / 10;
+};
+
+// OSRM üzerinden gerçek sürüş yolu KM hesabı (çevrimdışıysa Haversine fallback)
+const calculateRouteDistanceKm = async (coords1, coords2) => {
+  const straightKm = calculateHaversineKm(coords1, coords2);
+  if (straightKm === null) return null;
+  if (straightKm === 0) return 0;
+
+  if (navigator.onLine) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
+    try {
+      const url = `https://router.project-osrm.org/route/v1/driving/${coords1.lon},${coords1.lat};${coords2.lon},${coords2.lat}?overview=false`;
+      const res = await fetch(url, { signal: controller.signal });
+      if (res.ok) {
+        const data = await res.json();
+        const meters = data?.routes?.[0]?.distance;
+        if (typeof meters === 'number' && meters >= 0) {
+          const roadKm = meters / 1000;
+          return roadKm >= 10 ? Math.round(roadKm) : Math.round(roadKm * 10) / 10;
+        }
+      }
+    } catch {
+      // Haversine yedeğine düş
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  return straightKm >= 10 ? Math.round(straightKm) : straightKm;
+};
+
 export default function App() {
   // --- TELEFON HAFIZASINDAN YÜKLENEN VERİLER ---
   const [workLogs, setWorkLogs] = useState(() => {
@@ -1313,9 +1501,11 @@ export default function App() {
       initialStartTime: '',
       startTimestamp: null,
       initialPointA: '',
+      initialCoordsA: null,
       currentDriver: 'Ben',
       currentLegStart: '',
       currentLegPointA: '',
+      currentLegCoordsA: null,
       completedLegs: []
     };
     const saved = readStorage(STORAGE_KEYS.ACTIVE_DRIVE, null);
@@ -1340,6 +1530,8 @@ export default function App() {
   const [editingLocationField, setEditingLocationField] = useState(null);
   const [locationEditInput, setLocationEditInput] = useState('');
   const [detailModal, setDetailModal] = useState(null);
+  const [editingKmMode, setEditingKmMode] = useState(false);
+  const [kmEditInput, setKmEditInput] = useState('');
   const [languageModalOpen, setLanguageModalOpen] = useState(false);
 
   // İş Bilgisi Formu
@@ -1372,12 +1564,16 @@ export default function App() {
   const [driversSectionOpen, setDriversSectionOpen] = useState(false);
   const [vehicleDateFilter, setVehicleDateFilter] = useState(new Date().toISOString().split('T')[0]);
   const [showAllVehicleDates, setShowAllVehicleDates] = useState(false);
+  const [vehicleFilterName, setVehicleFilterName] = useState('ALL');
+  const [vehicleFilterOpen, setVehicleFilterOpen] = useState(false);
   const [logDateFilter, setLogDateFilter] = useState(new Date().toISOString().split('T')[0]);
   const [showAllLogs, setShowAllLogs] = useState(true);
   const [newVehicleInput, setNewVehicleInput] = useState('');
   const [newCoDriverInput, setNewCoDriverInput] = useState('');
 
   const [reportSectionOpen, setReportSectionOpen] = useState(false);
+  const [backupSectionOpen, setBackupSectionOpen] = useState(false);
+  const [pendingBackupData, setPendingBackupData] = useState(null);
   const [clearSectionOpen, setClearSectionOpen] = useState(false);
   const [reportMonth, setReportMonth] = useState(new Date().toISOString().slice(0, 7));
   const [reportAllTime, setReportAllTime] = useState(false);
@@ -1414,6 +1610,16 @@ export default function App() {
     setSettings(nextSettings);
     writeStorage(STORAGE_KEYS.SETTINGS, nextSettings);
   };
+
+  // Araç listesi 1 veya altına düşerse ya da seçili araç silinirse filtreyi sıfırla
+  useEffect(() => {
+    if (settings.vehicles.length <= 1) {
+      if (vehicleFilterName !== 'ALL') setVehicleFilterName('ALL');
+      if (vehicleFilterOpen) setVehicleFilterOpen(false);
+    } else if (vehicleFilterName !== 'ALL' && !settings.vehicles.includes(vehicleFilterName)) {
+      setVehicleFilterName('ALL');
+    }
+  }, [settings.vehicles, vehicleFilterName, vehicleFilterOpen]);
 
   // Canlı Kronometre Interval
   useEffect(() => {
@@ -1516,6 +1722,12 @@ export default function App() {
     return val;
   };
 
+  const formatDistanceKm = (km) => {
+    if (typeof km !== 'number' || Number.isNaN(km)) return null;
+    const val = km >= 10 ? Math.round(km) : Math.round(km * 10) / 10;
+    return `${val} ${t.unitKm}`;
+  };
+
   // --- ZAMAN & HESAPLAMA YARDIMCILARI ---
   const getCurrentTimeStr = () => {
     const now = new Date();
@@ -1582,7 +1794,7 @@ export default function App() {
     return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   };
 
-  // --- ŞEHİR / İLÇE FORMATINDA KONUM ÇEKME ---
+  // --- ŞEHİR / İLÇE FORMATINDA KONUM + KOORDİNAT ÇEKME ---
   const formatCityDistrict = (cityRaw, districtRaw) => {
     const city = (cityRaw || '').replace(/\s*(İli|Province)\s*$/i, '').trim();
     const district = (districtRaw || '').replace(/\s*(İlçesi|District)\s*$/i, '').trim();
@@ -1590,6 +1802,31 @@ export default function App() {
       return `${city} / ${district}`;
     }
     return city || district || '';
+  };
+
+  const geocodeCityDistrict = async (queryText) => {
+    if (!navigator.onLine || !queryText) return null;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
+    try {
+      const cleaned = queryText.replace(/\//g, ' ').trim();
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(cleaned)}`,
+        { signal: controller.signal }
+      );
+      if (res.ok) {
+        const arr = await res.json();
+        const first = arr?.[0];
+        if (first?.lat && first?.lon) {
+          return { lat: Number(first.lat), lon: Number(first.lon) };
+        }
+      }
+    } catch {
+      // Sessiz geç
+    } finally {
+      clearTimeout(timer);
+    }
+    return null;
   };
 
   const resolveCoordsToCityDistrict = async (lat, lon) => {
@@ -1651,19 +1888,15 @@ export default function App() {
     return navigator.onLine ? '__UNKNOWN__' : '__OFFLINE__';
   };
 
-  const fetchCurrentLocation = () => {
+  const fetchCurrentLocationWithCoords = () => {
     return new Promise((resolve) => {
-      if (!navigator.onLine) {
-        resolve('__OFFLINE__');
-        return;
-      }
-
-      setLocating(true);
-
       if (!navigator.geolocation) {
+        if (!navigator.onLine) {
+          resolve({ label: '__OFFLINE__', coords: null });
+          return;
+        }
         resolveIpLocation().then((loc) => {
-          setLocating(false);
-          resolve(loc);
+          resolve({ label: loc, coords: null });
         });
         return;
       }
@@ -1671,22 +1904,24 @@ export default function App() {
       navigator.geolocation.getCurrentPosition(
         async (pos) => {
           const { latitude, longitude } = pos.coords;
+          const coords = { lat: latitude, lon: longitude };
+          if (!navigator.onLine) {
+            resolve({ label: '__OFFLINE__', coords });
+            return;
+          }
           const place = await resolveCoordsToCityDistrict(latitude, longitude);
           if (place) {
-            setLocating(false);
-            resolve(place);
+            resolve({ label: place, coords });
           } else {
             const ipPlace = await resolveIpLocation();
-            setLocating(false);
-            resolve(ipPlace);
+            resolve({ label: ipPlace, coords });
           }
         },
         async () => {
           const ipPlace = await resolveIpLocation();
-          setLocating(false);
-          resolve(ipPlace);
+          resolve({ label: ipPlace, coords: null });
         },
-        { enableHighAccuracy: false, timeout: 6000, maximumAge: 60000 }
+        { enableHighAccuracy: true, timeout: 6000, maximumAge: 30000 }
       );
     });
   };
@@ -1699,7 +1934,7 @@ export default function App() {
     setEditingLocationField(field);
   };
 
-  const handleSaveLocationEdit = (e) => {
+  const handleSaveLocationEdit = async (e) => {
     if (e) e.preventDefault();
     const trimmed = locationEditInput.trim();
     if (!trimmed) {
@@ -1707,33 +1942,45 @@ export default function App() {
       return;
     }
 
+    const geocoded = await geocodeCityDistrict(trimmed);
+
     if (editingLocationField === 'initial') {
+      const nextCoords = geocoded || driveSession.initialCoordsA;
       const updatedLegs =
         driveSession.completedLegs.length > 0
           ? driveSession.completedLegs.map((leg, idx) =>
-              idx === 0 ? { ...leg, pointA: trimmed } : leg
+              idx === 0
+                ? { ...leg, pointA: trimmed, coordsA: nextCoords || leg.coordsA }
+                : leg
             )
           : driveSession.completedLegs;
 
       setDriveSession({
         ...driveSession,
         initialPointA: trimmed,
+        initialCoordsA: nextCoords,
         currentLegPointA:
           driveSession.completedLegs.length === 0 ? trimmed : driveSession.currentLegPointA,
+        currentLegCoordsA:
+          driveSession.completedLegs.length === 0 ? nextCoords : driveSession.currentLegCoordsA,
         completedLegs: updatedLegs
       });
       showToast(t.toastPointAUpdated);
     } else if (editingLocationField === 'currentLeg') {
+      const nextCoords = geocoded || driveSession.currentLegCoordsA;
       const updatedLegs =
         driveSession.completedLegs.length > 0
           ? driveSession.completedLegs.map((leg, idx, arr) =>
-              idx === arr.length - 1 ? { ...leg, pointB: trimmed } : leg
+              idx === arr.length - 1
+                ? { ...leg, pointB: trimmed, coordsB: nextCoords || leg.coordsB }
+                : leg
             )
           : driveSession.completedLegs;
 
       setDriveSession({
         ...driveSession,
         currentLegPointA: trimmed,
+        currentLegCoordsA: nextCoords,
         completedLegs: updatedLegs
       });
       showToast(t.toastHandoverUpdated);
@@ -1756,24 +2003,32 @@ export default function App() {
 
     const nowMs = Date.now();
     const timeNow = getCurrentTimeStr();
-    const locNow = await fetchCurrentLocation();
+    setLocating(true);
+    let locResult = { label: '__UNKNOWN__', coords: null };
+    try {
+      locResult = await fetchCurrentLocationWithCoords();
+    } finally {
+      setLocating(false);
+    }
 
     setDriveSession({
       status: 'driving',
       vehicle: selectedVehicle,
       initialStartTime: timeNow,
       startTimestamp: nowMs,
-      initialPointA: locNow,
+      initialPointA: locResult.label,
+      initialCoordsA: locResult.coords,
       currentDriver: 'Ben',
       currentLegStart: timeNow,
-      currentLegPointA: locNow,
+      currentLegPointA: locResult.label,
+      currentLegCoordsA: locResult.coords,
       completedLegs: []
     });
     setNowTick(nowMs);
     setDriverSwitchOpen(false);
     setConfirmCancelDrive(false);
     setEditingLocationField(null);
-    showToast(`${t.toastDriveStarted} (${timeNow}) - ${formatLocationLabel(locNow)}`);
+    showToast(`${t.toastDriveStarted} (${timeNow}) - ${formatLocationLabel(locResult.label)}`);
   };
 
   const handleSwitchDriver = async (newDriverName) => {
@@ -1787,7 +2042,15 @@ export default function App() {
 
     const nowMs = Date.now();
     const timeNow = getCurrentTimeStr();
-    const locNow = await fetchCurrentLocation();
+    setLocating(true);
+    let locResult = { label: '__UNKNOWN__', coords: null };
+    let legKm = null;
+    try {
+      locResult = await fetchCurrentLocationWithCoords();
+      legKm = await calculateRouteDistanceKm(driveSession.currentLegCoordsA, locResult.coords);
+    } finally {
+      setLocating(false);
+    }
 
     const legNetMins = diffMinutes(driveSession.currentLegStart, timeNow);
 
@@ -1796,7 +2059,10 @@ export default function App() {
       startTime: driveSession.currentLegStart,
       endTime: timeNow,
       pointA: driveSession.currentLegPointA,
-      pointB: locNow,
+      pointB: locResult.label,
+      coordsA: driveSession.currentLegCoordsA,
+      coordsB: locResult.coords,
+      distanceKm: legKm,
       netMinutes: legNetMins
     };
 
@@ -1812,7 +2078,8 @@ export default function App() {
       status: 'driving',
       currentDriver: trimmed,
       currentLegStart: timeNow,
-      currentLegPointA: locNow,
+      currentLegPointA: locResult.label,
+      currentLegCoordsA: locResult.coords,
       completedLegs: [...driveSession.completedLegs, finishedLeg]
     });
 
@@ -1830,9 +2097,11 @@ export default function App() {
       initialStartTime: '',
       startTimestamp: null,
       initialPointA: '',
+      initialCoordsA: null,
       currentDriver: 'Ben',
       currentLegStart: '',
       currentLegPointA: '',
+      currentLegCoordsA: null,
       completedLegs: []
     });
     setDriverSwitchOpen(false);
@@ -1843,7 +2112,15 @@ export default function App() {
 
   const handleFinishDriving = async () => {
     const timeNow = getCurrentTimeStr();
-    const locB = await fetchCurrentLocation();
+    setLocating(true);
+    let locResult = { label: '__UNKNOWN__', coords: null };
+    let lastLegKm = null;
+    try {
+      locResult = await fetchCurrentLocationWithCoords();
+      lastLegKm = await calculateRouteDistanceKm(driveSession.currentLegCoordsA, locResult.coords);
+    } finally {
+      setLocating(false);
+    }
 
     const lastNetMins = diffMinutes(driveSession.currentLegStart, timeNow);
 
@@ -1852,12 +2129,28 @@ export default function App() {
       startTime: driveSession.currentLegStart,
       endTime: timeNow,
       pointA: driveSession.currentLegPointA,
-      pointB: locB,
+      pointB: locResult.label,
+      coordsA: driveSession.currentLegCoordsA,
+      coordsB: locResult.coords,
+      distanceKm: lastLegKm,
       netMinutes: lastNetMins
     };
 
     const allLegs = [...driveSession.completedLegs, lastLeg];
     const netDriveMinutes = allLegs.reduce((acc, l) => acc + l.netMinutes, 0);
+
+    // Toplam KM hesabı: bacakların KM toplamı, yoksa A-B direkt mesafe
+    const legsWithKm = allLegs.filter((l) => typeof l.distanceKm === 'number');
+    let totalDistanceKm = null;
+    if (legsWithKm.length > 0) {
+      const rawSum = legsWithKm.reduce((acc, l) => acc + l.distanceKm, 0);
+      totalDistanceKm = rawSum >= 10 ? Math.round(rawSum) : Math.round(rawSum * 10) / 10;
+    } else if (driveSession.initialCoordsA && locResult.coords) {
+      totalDistanceKm = await calculateRouteDistanceKm(
+        driveSession.initialCoordsA,
+        locResult.coords
+      );
+    }
 
     const newDriveRecord = {
       id: Date.now(),
@@ -1866,7 +2159,10 @@ export default function App() {
       startTime: driveSession.initialStartTime,
       endTime: timeNow,
       pointA: driveSession.initialPointA,
-      pointB: locB,
+      pointB: locResult.label,
+      coordsA: driveSession.initialCoordsA,
+      coordsB: locResult.coords,
+      distanceKm: totalDistanceKm,
       netDriveMinutes,
       legs: allLegs
     };
@@ -1879,15 +2175,51 @@ export default function App() {
       initialStartTime: '',
       startTimestamp: null,
       initialPointA: '',
+      initialCoordsA: null,
       currentDriver: 'Ben',
       currentLegStart: '',
       currentLegPointA: '',
+      currentLegCoordsA: null,
       completedLegs: []
     });
     setDriverSwitchOpen(false);
     setConfirmCancelDrive(false);
     setEditingLocationField(null);
+    setEditingKmMode(false);
+    setKmEditInput('');
+    setDetailModal({ type: 'drive', data: newDriveRecord, isSummary: true });
     showToast(t.toastDriveFinished);
+  };
+
+  const handleSaveManualKm = (e) => {
+    if (e) e.preventDefault();
+    if (!detailModal || detailModal.type !== 'drive') return;
+    const normalized = Number(String(kmEditInput).replace(',', '.'));
+    if (Number.isNaN(normalized) || normalized < 0) return;
+
+    const finalKm = normalized >= 10 ? Math.round(normalized) : Math.round(normalized * 10) / 10;
+    const targetId = detailModal.data.id;
+
+    setDriveLogs((prev) =>
+      prev.map((d) => (d.id === targetId ? { ...d, distanceKm: finalKm } : d))
+    );
+    setWorkLogs((prev) =>
+      prev.map((w) =>
+        Array.isArray(w.attachedDrives)
+          ? {
+              ...w,
+              attachedDrives: w.attachedDrives.map((ad) =>
+                ad.id === targetId ? { ...ad, distanceKm: finalKm } : ad
+              )
+            }
+          : w
+      )
+    );
+    setDetailModal((prev) =>
+      prev ? { ...prev, data: { ...prev.data, distanceKm: finalKm } } : null
+    );
+    setEditingKmMode(false);
+    showToast(t.toastKmUpdated);
   };
 
   const handleDeleteDriveLog = (id, e) => {
@@ -1971,7 +2303,7 @@ export default function App() {
     window.open(`https://wa.me/?text=${encodeURIComponent(reportText)}`, '_blank');
   };
 
-  const handleExportExcelCSV = () => {
+  const handleExportExcelCSV = async () => {
     const filteredWork = getFilteredWorkReport();
     if (filteredWork.length === 0) {
       showToast(t.toastNoExportInPeriod);
@@ -1979,7 +2311,6 @@ export default function App() {
     }
 
     const totalOt = filteredWork.reduce((a, b) => a + b.overtimeMinutes, 0);
-
     const rows = [t.csvHeaders];
 
     filteredWork.forEach((w) => {
@@ -2001,16 +2332,202 @@ export default function App() {
         .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(';'))
         .join('\n');
 
+    const fileName = `mesa-report-${reportAllTime ? 'all' : reportMonth}.csv`;
+
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const result = await Filesystem.writeFile({
+          path: fileName,
+          data: csvContent,
+          directory: Directory.Cache,
+          encoding: Encoding.UTF8
+        });
+
+        await Share.share({
+          title: fileName,
+          files: [result.uri],
+          dialogTitle: fileName
+        });
+
+        showToast(t.toastCsvDownloaded);
+        return;
+      } catch (err) {
+        const msg = String(err?.message || '').toLowerCase();
+        if (msg.includes('cancel') || msg.includes('dismiss')) {
+          return;
+        }
+      }
+    }
+
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+
+    if (typeof File !== 'undefined' && navigator.canShare) {
+      try {
+        const file = new File([blob], fileName, { type: 'text/csv;charset=utf-8;' });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: fileName,
+            files: [file]
+          });
+          showToast(t.toastCsvDownloaded);
+          return;
+        }
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `mesa-report-${reportAllTime ? 'all' : reportMonth}.csv`;
+    link.download = fileName;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
     showToast(t.toastCsvDownloaded);
+  };
+
+  // --- JSON YEDEKLEME & GERİ YÜKLEME ---
+  const handleExportBackupJSON = async () => {
+    const payload = {
+      app: 'MESA',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      workLogs,
+      driveLogs,
+      settings
+    };
+
+    const jsonContent = JSON.stringify(payload, null, 2);
+    const todayStr = new Date().toISOString().split('T')[0];
+    const fileName = `mesa-backup-${todayStr}.json`;
+
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const result = await Filesystem.writeFile({
+          path: fileName,
+          data: jsonContent,
+          directory: Directory.Cache,
+          encoding: Encoding.UTF8
+        });
+
+        await Share.share({
+          title: fileName,
+          files: [result.uri],
+          dialogTitle: fileName
+        });
+
+        showToast(t.toastBackupExported);
+        return;
+      } catch (err) {
+        const msg = String(err?.message || '').toLowerCase();
+        if (msg.includes('cancel') || msg.includes('dismiss')) {
+          return;
+        }
+      }
+    }
+
+    const blob = new Blob([jsonContent], { type: 'application/json;charset=utf-8;' });
+
+    if (typeof File !== 'undefined' && navigator.canShare) {
+      try {
+        const file = new File([blob], fileName, { type: 'application/json;charset=utf-8;' });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: fileName,
+            files: [file]
+          });
+          showToast(t.toastBackupExported);
+          return;
+        }
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast(t.toastBackupExported);
+  };
+
+  const handleSelectBackupFile = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+
+      const hasWork = Array.isArray(parsed?.workLogs);
+      const hasDrive = Array.isArray(parsed?.driveLogs);
+      const hasSettings = parsed?.settings && typeof parsed.settings === 'object';
+
+      if (!parsed || typeof parsed !== 'object' || (!hasWork && !hasDrive && !hasSettings)) {
+        showToast(t.toastBackupInvalid);
+        return;
+      }
+
+      setPendingBackupData({
+        workLogs: hasWork ? parsed.workLogs : workLogs,
+        driveLogs: hasDrive ? parsed.driveLogs : driveLogs,
+        settings: hasSettings ? { ...DEFAULT_SETTINGS, ...parsed.settings } : settings,
+        exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt.split('T')[0] : ''
+      });
+    } catch {
+      showToast(t.toastBackupInvalid);
+    }
+  };
+
+  const handleConfirmRestoreBackup = () => {
+    if (!pendingBackupData) return;
+
+    const nextSettings = {
+      ...DEFAULT_SETTINGS,
+      ...pendingBackupData.settings,
+      vehicles: Array.isArray(pendingBackupData.settings?.vehicles)
+        ? pendingBackupData.settings.vehicles
+        : [],
+      coDrivers: Array.isArray(pendingBackupData.settings?.coDrivers)
+        ? pendingBackupData.settings.coDrivers
+        : []
+    };
+
+    setWorkLogs(pendingBackupData.workLogs);
+    setDriveLogs(pendingBackupData.driveLogs);
+    updateSettings(nextSettings);
+
+    if (activeWorkShift.status === 'idle') {
+      setWorkForm((prev) => ({
+        ...prev,
+        startTime: nextSettings.normalStart,
+        endTime: nextSettings.normalEnd,
+        vehicle: nextSettings.vehicles.includes(prev.vehicle)
+          ? prev.vehicle
+          : (nextSettings.vehicles[0] || '')
+      }));
+    }
+
+    if (driveSession.status === 'idle') {
+      setDriveSession((prev) => ({
+        ...prev,
+        vehicle: nextSettings.vehicles.includes(prev.vehicle)
+          ? prev.vehicle
+          : (nextSettings.vehicles[0] || '')
+      }));
+    }
+
+    const nextT = TRANSLATIONS[nextSettings.language] || TRANSLATIONS.tr;
+    setPendingBackupData(null);
+    setBackupSectionOpen(false);
+    showToast(nextT.toastBackupRestored);
   };
 
   // --- VERİ TEMİZLEME ---
@@ -2032,20 +2549,24 @@ export default function App() {
         initialStartTime: '',
         startTimestamp: null,
         initialPointA: '',
+        initialCoordsA: null,
         currentDriver: 'Ben',
         currentLegStart: '',
         currentLegPointA: '',
+        currentLegCoordsA: null,
         completedLegs: []
       });
     }
     if (clearSelection.customSettings) {
       updateSettings({ ...DEFAULT_SETTINGS });
       setDriveSession((prev) => ({ ...prev, vehicle: '' }));
+      setVehicleFilterName('ALL');
     }
 
     setClearSelection({ workLogs: false, driveLogs: false, customSettings: false });
     setConfirmClearOpen(false);
     setClearSectionOpen(false);
+    setPendingBackupData(null);
     showToast(t.toastDataCleared);
   };
 
@@ -2255,6 +2776,18 @@ export default function App() {
 
   const isPointAUnresolved = isUnresolvedLocation(driveSession.initialPointA);
 
+  const filteredVehicleDriveLogs = driveLogs.filter((d) => {
+    const matchesDate = showAllVehicleDates || d.date === vehicleDateFilter;
+    const matchesVehicle =
+      settings.vehicles.length <= 1 ||
+      vehicleFilterName === 'ALL' ||
+      d.vehicle === vehicleFilterName;
+    return matchesDate && matchesVehicle;
+  });
+
+  const selectedVehicleFilterIndex =
+    vehicleFilterName !== 'ALL' ? settings.vehicles.indexOf(vehicleFilterName) : -1;
+
   // ==================== ANA UYGULAMA EKRANI ====================
   return (
     <div className={`min-h-screen ${bgMain} font-sans flex flex-col max-w-md mx-auto relative overflow-x-hidden select-none transition-colors duration-300`}>
@@ -2345,10 +2878,13 @@ export default function App() {
         </div>
       )}
 
-      {/* DETAY MODALI (SAHA DETAYI & SÜRÜŞ DETAYI) */}
+      {/* DETAY & SÜRÜŞ ÖZETİ MODALI */}
       {detailModal && (
         <div
-          onClick={() => setDetailModal(null)}
+          onClick={() => {
+            setDetailModal(null);
+            setEditingKmMode(false);
+          }}
           className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-4"
         >
           <div
@@ -2361,15 +2897,30 @@ export default function App() {
                 {detailModal.type === 'work' ? (
                   <Building2 size={17} style={{ color: neon }} />
                 ) : (
-                  <Car size={17} style={{ color: neon }} />
+                  <Route size={17} style={{ color: neon }} />
                 )}
                 <h3 className="text-sm font-bold">
-                  {detailModal.type === 'work' ? t.modalWorkTitle : t.modalDriveTitle}
+                  {detailModal.type === 'work'
+                    ? t.modalWorkTitle
+                    : detailModal.isSummary
+                    ? t.modalDriveSummaryTitle
+                    : t.modalDriveTitle}
                 </h3>
+                {detailModal.type === 'drive' && detailModal.isSummary && (
+                  <span
+                    style={{ backgroundColor: `${neon}22`, color: neon }}
+                    className="text-[10px] font-bold px-2 py-0.5 rounded-full"
+                  >
+                    {t.completedBadge}
+                  </span>
+                )}
               </div>
               <button
                 type="button"
-                onClick={() => setDetailModal(null)}
+                onClick={() => {
+                  setDetailModal(null);
+                  setEditingKmMode(false);
+                }}
                 className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-white"
               >
                 <X size={18} />
@@ -2415,7 +2966,10 @@ export default function App() {
                       <button
                         key={idx}
                         type="button"
-                        onClick={() => setDetailModal({ type: 'drive', data: drv })}
+                        onClick={() => {
+                          setEditingKmMode(false);
+                          setDetailModal({ type: 'drive', data: drv });
+                        }}
                         style={{ borderColor: `${neon}66`, color: neon, backgroundColor: `${neon}14` }}
                         className="w-full h-10 px-3 rounded-xl border text-xs font-bold flex items-center justify-between transition active:scale-95"
                       >
@@ -2438,44 +2992,116 @@ export default function App() {
             )}
 
             {detailModal.type === 'drive' && (
-              <div className="space-y-2.5 text-xs">
-                <div className="flex justify-between">
-                  <span className={textMuted}>{t.dateLabel}:</span>
-                  <span className="font-bold">{detailModal.data.date}</span>
+              <div className="space-y-3 text-xs">
+                {/* Öne Çıkan A -> B Güzergah + Mesafe + Süre Özeti Kartı */}
+                <div
+                  style={{ borderColor: `${neon}55`, backgroundColor: `${neon}10` }}
+                  className="p-3 rounded-xl border space-y-2"
+                >
+                  <div className="flex items-center gap-1.5 font-bold flex-wrap">
+                    <MapPin size={14} style={{ color: neon }} className="shrink-0" />
+                    <span>{formatLocationLabel(detailModal.data.pointA)}</span>
+                    <ArrowRight size={13} className={textMuted} />
+                    <span>{formatLocationLabel(detailModal.data.pointB)}</span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <div className={`p-2 rounded-lg border ${isDark ? 'bg-[#0b0d12]/80 border-slate-800' : 'bg-white/90 border-slate-200'}`}>
+                      <span className={`block text-[10px] font-semibold ${textMuted}`}>
+                        {t.modalNetDrive}
+                      </span>
+                      <span className="text-sm font-extrabold" style={{ color: neon }}>
+                        {formatDuration(detailModal.data.netDriveMinutes)}
+                      </span>
+                    </div>
+
+                    <div className={`p-2 rounded-lg border ${isDark ? 'bg-[#0b0d12]/80 border-slate-800' : 'bg-white/90 border-slate-200'}`}>
+                      <div className="flex items-center justify-between gap-1">
+                        <span className={`block text-[10px] font-semibold ${textMuted}`}>
+                          {t.modalTotalDistance}
+                        </span>
+                        {!editingKmMode && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setKmEditInput(
+                                typeof detailModal.data.distanceKm === 'number'
+                                  ? String(detailModal.data.distanceKm)
+                                  : ''
+                              );
+                              setEditingKmMode(true);
+                            }}
+                            className="text-slate-400 hover:text-white"
+                          >
+                            <Pencil size={11} style={{ color: neon }} />
+                          </button>
+                        )}
+                      </div>
+
+                      {!editingKmMode ? (
+                        <span className="text-sm font-extrabold" style={{ color: neon }}>
+                          {formatDistanceKm(detailModal.data.distanceKm) || t.distanceUnavailable}
+                        </span>
+                      ) : (
+                        <form onSubmit={handleSaveManualKm} className="flex items-center gap-1 mt-0.5">
+                          <input
+                            type="number"
+                            step="0.1"
+                            min="0"
+                            autoFocus
+                            placeholder={t.editKmPlaceholder}
+                            value={kmEditInput}
+                            onChange={(e) => setKmEditInput(e.target.value)}
+                            className={`w-full min-w-0 h-7 rounded px-1.5 text-xs font-bold border focus:outline-none ${bgInput}`}
+                          />
+                          <button
+                            type="submit"
+                            style={{ backgroundColor: neon }}
+                            className="h-7 w-7 rounded text-white flex items-center justify-center shrink-0"
+                          >
+                            <Check size={13} />
+                          </button>
+                        </form>
+                      )}
+                    </div>
+                  </div>
                 </div>
-                <div className="flex justify-between">
-                  <span className={textMuted}>{t.modalVehicle}</span>
-                  <span className="font-bold" style={{ color: neon }}>{detailModal.data.vehicle}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className={textMuted}>{t.modalStartEnd}</span>
-                  <span className="font-bold">
-                    {detailModal.data.startTime} - {detailModal.data.endTime}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className={textMuted}>{t.modalNetDrive}</span>
-                  <span className="font-extrabold" style={{ color: neon }}>
-                    {formatDuration(detailModal.data.netDriveMinutes)}
-                  </span>
-                </div>
-                <div className="flex justify-between items-start gap-2">
-                  <span className={`${textMuted} shrink-0`}>{t.modalRoute}</span>
-                  <span className="font-semibold text-right">
-                    {formatLocationLabel(detailModal.data.pointA)} → {formatLocationLabel(detailModal.data.pointB)}
-                  </span>
+
+                <div className="space-y-1.5">
+                  <div className="flex justify-between">
+                    <span className={textMuted}>{t.dateLabel}:</span>
+                    <span className="font-bold">{detailModal.data.date}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className={textMuted}>{t.modalVehicle}</span>
+                    <span className="font-bold" style={{ color: neon }}>{detailModal.data.vehicle}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className={textMuted}>{t.modalStartEnd}</span>
+                    <span className="font-bold">
+                      {detailModal.data.startTime} - {detailModal.data.endTime}
+                    </span>
+                  </div>
                 </div>
 
                 {detailModal.data.legs && detailModal.data.legs.length > 0 && (
-                  <div className={`p-3 rounded-xl border space-y-2 ${isDark ? 'bg-[#0b0d12] border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+                  <div className={`p-3 rounded-xl border space-y-2 max-h-44 overflow-y-auto ${isDark ? 'bg-[#0b0d12] border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
                     <span className={`block text-[11px] font-bold ${textMuted}`}>
                       {t.modalLegsTitle}
                     </span>
                     {detailModal.data.legs.map((leg, i) => (
                       <div key={i} className="text-[11px] space-y-0.5 pb-1.5 border-b last:border-b-0 last:pb-0 border-slate-800/40">
-                        <div className="flex justify-between font-bold">
-                          <span style={{ color: neon }}>{displayDriverName(leg.driver)}</span>
-                          <span>{leg.startTime} - {leg.endTime} ({formatDuration(leg.netMinutes)})</span>
+                        <div className="flex justify-between font-bold gap-2">
+                          <span style={{ color: neon }} className="truncate">
+                            {displayDriverName(leg.driver)}
+                          </span>
+                          <span className="shrink-0">
+                            {leg.startTime} - {leg.endTime} ({formatDuration(leg.netMinutes)}
+                            {formatDistanceKm(leg.distanceKm)
+                              ? ` • ${formatDistanceKm(leg.distanceKm)}`
+                              : ''}
+                            )
+                          </span>
                         </div>
                         <div className={textMuted}>
                           {formatLocationLabel(leg.pointA)} → {formatLocationLabel(leg.pointB)}
@@ -2489,7 +3115,10 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => setDetailModal(null)}
+              onClick={() => {
+                setDetailModal(null);
+                setEditingKmMode(false);
+              }}
               style={{ backgroundColor: neon }}
               className="w-full h-11 rounded-xl text-white font-bold text-xs transition active:scale-95"
             >
@@ -2788,13 +3417,13 @@ export default function App() {
 
             {/* SÜRÜŞ KONTROL PANELİ */}
             <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3.5`}>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <h2 className="text-sm font-bold flex items-center gap-2">
                   <Navigation size={16} style={{ color: neon }} />
                   <span>{t.driveControl}</span>
                 </h2>
                 {locating && (
-                  <span className="text-[11px] animate-pulse font-semibold" style={{ color: neon }}>
+                  <span className="text-[11px] animate-pulse font-semibold truncate" style={{ color: neon }}>
                     {t.fetchingLoc}
                   </span>
                 )}
@@ -3112,18 +3741,31 @@ export default function App() {
             {/* SON SÜRÜŞ HAREKETİ ÖNİZLEMESİ */}
             {driveLogs.length > 0 && (
               <div
-                onClick={() => setDetailModal({ type: 'drive', data: driveLogs[0] })}
+                onClick={() => {
+                  setEditingKmMode(false);
+                  setDetailModal({ type: 'drive', data: driveLogs[0] });
+                }}
                 style={neonCardStyle}
                 className={`${bgCard} p-3.5 rounded-2xl border space-y-2 cursor-pointer active:scale-[0.98] transition`}
               >
-                <div className="flex justify-between items-center">
+                <div className="flex justify-between items-center gap-2">
                   <span className={`text-xs font-bold flex items-center gap-1 ${textMuted}`}>
                     <span>{t.lastCompletedDrive}</span>
                     <ChevronRight size={14} style={{ color: neon }} />
                   </span>
-                  <span className="text-xs font-bold" style={{ color: neon }}>
-                    {formatDuration(driveLogs[0].netDriveMinutes)} {t.netShort}
-                  </span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {formatDistanceKm(driveLogs[0].distanceKm) && (
+                      <span
+                        style={{ backgroundColor: `${neon}1F`, color: neon }}
+                        className="text-[11px] font-extrabold px-2 py-0.5 rounded-full"
+                      >
+                        {formatDistanceKm(driveLogs[0].distanceKm)}
+                      </span>
+                    )}
+                    <span className="text-xs font-bold" style={{ color: neon }}>
+                      {formatDuration(driveLogs[0].netDriveMinutes)} {t.netShort}
+                    </span>
+                  </div>
                 </div>
                 <div className="text-xs font-semibold flex items-center gap-1.5 flex-wrap">
                   <MapPin size={13} style={{ color: neon }} className="shrink-0" />
@@ -3423,6 +4065,7 @@ export default function App() {
                           <option key={d.id} value={String(d.id)}>
                             {d.date === workForm.date ? '★ ' : ''}
                             {d.date} ({d.startTime}-{d.endTime}) • {formatLocationLabel(d.pointA)} → {formatLocationLabel(d.pointB)}
+                            {formatDistanceKm(d.distanceKm) ? ` • ${formatDistanceKm(d.distanceKm)}` : ''}
                           </option>
                         ))}
                       </select>
@@ -3434,6 +4077,9 @@ export default function App() {
                           </span>
                           <span style={{ color: neon }} className="font-bold shrink-0 ml-2">
                             {formatDuration(selectedDrive1ToAttach.netDriveMinutes)}
+                            {formatDistanceKm(selectedDrive1ToAttach.distanceKm)
+                              ? ` • ${formatDistanceKm(selectedDrive1ToAttach.distanceKm)}`
+                              : ''}
                           </span>
                         </div>
                       )}
@@ -3470,6 +4116,7 @@ export default function App() {
                           <option key={d.id} value={String(d.id)}>
                             {d.date === workForm.date ? '★ ' : ''}
                             {d.date} ({d.startTime}-{d.endTime}) • {formatLocationLabel(d.pointA)} → {formatLocationLabel(d.pointB)}
+                            {formatDistanceKm(d.distanceKm) ? ` • ${formatDistanceKm(d.distanceKm)}` : ''}
                           </option>
                         ))}
                       </select>
@@ -3481,6 +4128,9 @@ export default function App() {
                           </span>
                           <span style={{ color: neon }} className="font-bold shrink-0 ml-2">
                             {formatDuration(selectedDrive2ToAttach.netDriveMinutes)}
+                            {formatDistanceKm(selectedDrive2ToAttach.distanceKm)
+                              ? ` • ${formatDistanceKm(selectedDrive2ToAttach.distanceKm)}`
+                              : ''}
                           </span>
                         </div>
                       )}
@@ -3716,21 +4366,149 @@ export default function App() {
               )}
             </div>
 
-            {/* TAKVİM FİLTRELİ KULLANIM GEÇMİŞİ */}
+            {/* TAKVİM & ARAÇ FİLTRELİ KULLANIM GEÇMİŞİ */}
             <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3`}>
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold flex items-center gap-2">
-                  <Calendar size={16} style={{ color: neon }} />
-                  <span>{t.vehicleHistory}</span>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-bold flex items-center gap-2 min-w-0">
+                  <Calendar size={16} style={{ color: neon }} className="shrink-0" />
+                  <span className="truncate">{t.vehicleHistory}</span>
                 </h2>
-                <button
-                  onClick={() => setShowAllVehicleDates(!showAllVehicleDates)}
-                  style={{ color: neon, borderColor: `${neon}66` }}
-                  className="h-8 px-3 text-[11px] font-bold rounded-lg border flex items-center justify-center shrink-0"
-                >
-                  {showAllVehicleDates ? t.selectDateBtn : t.viewAllBtn}
-                </button>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {settings.vehicles.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setVehicleFilterOpen(!vehicleFilterOpen)}
+                      style={
+                        vehicleFilterName !== 'ALL' || vehicleFilterOpen
+                          ? { backgroundColor: `${neon}20`, borderColor: neon, color: neon }
+                          : { borderColor: `${neon}66`, color: neon }
+                      }
+                      className="w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 transition active:scale-95 relative"
+                      title={t.filterByVehicleTitle}
+                    >
+                      <Filter size={14} />
+                      {vehicleFilterName !== 'ALL' && (
+                        <span
+                          style={{ backgroundColor: neon }}
+                          className="w-2 h-2 rounded-full absolute -top-0.5 -right-0.5"
+                        />
+                      )}
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => setShowAllVehicleDates(!showAllVehicleDates)}
+                    style={{ color: neon, borderColor: `${neon}66` }}
+                    className="h-8 px-3 text-[11px] font-bold rounded-lg border flex items-center justify-center shrink-0"
+                  >
+                    {showAllVehicleDates ? t.selectDateBtn : t.viewAllBtn}
+                  </button>
+                </div>
               </div>
+
+              {/* ARAÇ FİLTRELEME AÇILIR MENÜSÜ (1'DEN FAZLA ARAÇ VARSA) */}
+              {settings.vehicles.length > 1 && vehicleFilterOpen && (
+                <div
+                  style={{ borderColor: `${neon}66` }}
+                  className={`p-2.5 rounded-xl border space-y-1.5 ${
+                    isDark ? 'bg-[#0b0d12]' : 'bg-slate-50'
+                  }`}
+                >
+                  <div className="flex items-center justify-between px-1 pb-0.5">
+                    <span className="text-[11px] font-bold" style={{ color: neon }}>
+                      {t.filterByVehicleTitle}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setVehicleFilterOpen(false)}
+                      className="text-slate-400 hover:text-white"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setVehicleFilterName('ALL');
+                      setVehicleFilterOpen(false);
+                    }}
+                    style={
+                      vehicleFilterName === 'ALL'
+                        ? { borderColor: neon, color: neon, backgroundColor: `${neon}1A` }
+                        : {}
+                    }
+                    className={`w-full h-9 px-3 rounded-lg border text-xs font-bold flex items-center justify-between transition ${
+                      vehicleFilterName === 'ALL'
+                        ? ''
+                        : isDark
+                        ? 'border-slate-800 text-slate-300'
+                        : 'border-slate-200 text-slate-700'
+                    }`}
+                  >
+                    <span>{t.allVehiclesOption}</span>
+                    {vehicleFilterName === 'ALL' && <Check size={14} />}
+                  </button>
+
+                  {settings.vehicles.map((v, idx) => {
+                    const isSelected = vehicleFilterName === v;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => {
+                          setVehicleFilterName(v);
+                          setVehicleFilterOpen(false);
+                        }}
+                        style={
+                          isSelected
+                            ? { borderColor: neon, color: neon, backgroundColor: `${neon}1A` }
+                            : {}
+                        }
+                        className={`w-full h-9 px-3 rounded-lg border text-xs font-bold flex items-center justify-between gap-2 transition ${
+                          isSelected
+                            ? ''
+                            : isDark
+                            ? 'border-slate-800 text-slate-300'
+                            : 'border-slate-200 text-slate-700'
+                        }`}
+                      >
+                        <span className="truncate">
+                          {idx + 1}. {v}
+                        </span>
+                        {isSelected && <Check size={14} className="shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* AKTİF ARAÇ FİLTRESİ ETİKETİ */}
+              {settings.vehicles.length > 1 && vehicleFilterName !== 'ALL' && (
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    style={{ borderColor: `${neon}55`, backgroundColor: `${neon}14`, color: neon }}
+                    className="h-7 px-2.5 rounded-lg border text-[11px] font-bold inline-flex items-center gap-1.5 truncate"
+                  >
+                    <Filter size={11} className="shrink-0" />
+                    <span className="truncate">
+                      {t.activeFilterLabel}{' '}
+                      {selectedVehicleFilterIndex >= 0
+                        ? `${selectedVehicleFilterIndex + 1}. ${vehicleFilterName}`
+                        : vehicleFilterName}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setVehicleFilterName('ALL')}
+                      className="ml-0.5 hover:opacity-75 shrink-0"
+                    >
+                      <X size={12} />
+                    </button>
+                  </span>
+                </div>
+              )}
 
               {!showAllVehicleDates && (
                 <input
@@ -3742,53 +4520,64 @@ export default function App() {
               )}
 
               <div className="space-y-2.5 pt-1">
-                {driveLogs
-                  .filter((d) => showAllVehicleDates || d.date === vehicleDateFilter)
-                  .map((d) => (
-                    <div
-                      key={d.id}
-                      onClick={() => setDetailModal({ type: 'drive', data: d })}
-                      className={`p-3.5 rounded-xl border space-y-2 cursor-pointer active:scale-[0.98] transition ${
-                        isDark ? 'bg-[#0b0d12] border-slate-800' : 'bg-slate-50 border-slate-200'
-                      }`}
-                    >
-                      <div className="flex justify-between items-center gap-2">
-                        <span className="text-xs font-bold truncate" style={{ color: neon }}>
-                          {d.vehicle}
-                        </span>
-                        <div className="flex items-center gap-1 shrink-0">
-                          <span className={`text-[11px] font-semibold ${textMuted}`}>{d.date}</span>
-                          <ChevronRight size={14} style={{ color: neon }} />
-                          <button
-                            type="button"
-                            onClick={(e) => handleDeleteDriveLog(d.id, e)}
-                            className="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-rose-500 rounded-lg"
-                            title={t.deleteDriveTitle}
+                {filteredVehicleDriveLogs.map((d) => (
+                  <div
+                    key={d.id}
+                    onClick={() => {
+                      setEditingKmMode(false);
+                      setDetailModal({ type: 'drive', data: d });
+                    }}
+                    className={`p-3.5 rounded-xl border space-y-2 cursor-pointer active:scale-[0.98] transition ${
+                      isDark ? 'bg-[#0b0d12] border-slate-800' : 'bg-slate-50 border-slate-200'
+                    }`}
+                  >
+                    <div className="flex justify-between items-center gap-2">
+                      <span className="text-xs font-bold truncate" style={{ color: neon }}>
+                        {d.vehicle}
+                      </span>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <span className={`text-[11px] font-semibold ${textMuted}`}>{d.date}</span>
+                        <ChevronRight size={14} style={{ color: neon }} />
+                        <button
+                          type="button"
+                          onClick={(e) => handleDeleteDriveLog(d.id, e)}
+                          className="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-rose-500 rounded-lg"
+                          title={t.deleteDriveTitle}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="text-xs font-semibold flex items-center gap-1.5 flex-wrap">
+                      <MapPin size={13} style={{ color: neon }} className="shrink-0" />
+                      <span>{formatLocationLabel(d.pointA)}</span>
+                      <ArrowRight size={12} className={textMuted} />
+                      <span>{formatLocationLabel(d.pointB)}</span>
+                    </div>
+
+                    <div className="flex justify-between items-center gap-2 text-[11px]">
+                      <span className={`${textMuted} truncate`}>
+                        {d.startTime} - {d.endTime} • {renderDriverSummaryLabel(d)}
+                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {formatDistanceKm(d.distanceKm) && (
+                          <span
+                            style={{ backgroundColor: `${neon}1F`, color: neon }}
+                            className="font-extrabold px-2 py-0.5 rounded-full"
                           >
-                            <Trash2 size={14} />
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="text-xs font-semibold flex items-center gap-1.5 flex-wrap">
-                        <MapPin size={13} style={{ color: neon }} className="shrink-0" />
-                        <span>{formatLocationLabel(d.pointA)}</span>
-                        <ArrowRight size={12} className={textMuted} />
-                        <span>{formatLocationLabel(d.pointB)}</span>
-                      </div>
-
-                      <div className="flex justify-between items-center text-[11px]">
-                        <span className={textMuted}>
-                          {d.startTime} - {d.endTime} • {renderDriverSummaryLabel(d)}
-                        </span>
-                        <span className="font-bold shrink-0" style={{ color: neon }}>
+                            {formatDistanceKm(d.distanceKm)}
+                          </span>
+                        )}
+                        <span className="font-bold" style={{ color: neon }}>
                           {formatDuration(d.netDriveMinutes)} {t.netShort}
                         </span>
                       </div>
                     </div>
-                  ))}
+                  </div>
+                ))}
 
-                {driveLogs.filter((d) => showAllVehicleDates || d.date === vehicleDateFilter).length === 0 && (
+                {filteredVehicleDriveLogs.length === 0 && (
                   <p className={`text-center text-xs py-6 ${textMuted}`}>
                     {t.noDrivesOnDate}
                   </p>
@@ -3866,7 +4655,10 @@ export default function App() {
                               <button
                                 key={idx}
                                 type="button"
-                                onClick={() => setDetailModal({ type: 'drive', data: drv })}
+                                onClick={() => {
+                                  setEditingKmMode(false);
+                                  setDetailModal({ type: 'drive', data: drv });
+                                }}
                                 style={{ borderColor: `${neon}66`, color: neon, backgroundColor: `${neon}14` }}
                                 className="h-7 px-2.5 rounded-lg border text-[11px] font-bold inline-flex items-center gap-1 transition active:scale-95"
                               >
@@ -4114,7 +4906,103 @@ export default function App() {
               )}
             </div>
 
-            {/* 6. VERİLERİ TEMİZLE */}
+            {/* 6. YEDEKLEME & GERİ YÜKLE (.JSON) */}
+            <div style={neonCardStyle} className={`${bgCard} rounded-2xl border overflow-hidden`}>
+              <button
+                type="button"
+                onClick={() => {
+                  setBackupSectionOpen(!backupSectionOpen);
+                  setPendingBackupData(null);
+                }}
+                className="w-full p-4 flex items-center justify-between text-left"
+              >
+                <div className="flex items-center gap-2">
+                  <Database size={16} style={{ color: neon }} />
+                  <span className="text-sm font-bold">{t.backupSectionTitle}</span>
+                </div>
+                {backupSectionOpen ? (
+                  <ChevronUp size={18} style={{ color: neon }} />
+                ) : (
+                  <ChevronDown size={18} className={textMuted} />
+                )}
+              </button>
+
+              {backupSectionOpen && (
+                <div className="px-4 pb-4 pt-1 space-y-3 border-t border-slate-800/40">
+                  <p className={`text-xs pt-1 ${textMuted}`}>{t.backupDesc}</p>
+
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={handleExportBackupJSON}
+                      style={{ backgroundColor: neon, boxShadow: `0 0 12px ${neon}55` }}
+                      className="w-full h-11 px-2.5 rounded-xl font-bold text-xs text-white flex items-center justify-center gap-1.5 transition active:scale-95"
+                    >
+                      <Download size={15} className="shrink-0" />
+                      <span className="truncate">{t.exportBackupBtn}</span>
+                    </button>
+
+                    <label
+                      style={{ borderColor: neon, color: neon }}
+                      className="w-full h-11 px-2.5 rounded-xl font-bold text-xs border flex items-center justify-center gap-1.5 cursor-pointer transition active:scale-95"
+                    >
+                      <Upload size={15} className="shrink-0" />
+                      <span className="truncate">{t.restoreBackupBtn}</span>
+                      <input
+                        type="file"
+                        accept=".json,application/json"
+                        onChange={handleSelectBackupFile}
+                        className="sr-only"
+                      />
+                    </label>
+                  </div>
+
+                  {pendingBackupData && (
+                    <div
+                      style={{ borderColor: `${neon}66`, backgroundColor: `${neon}12` }}
+                      className="p-3 rounded-xl border space-y-2.5"
+                    >
+                      <div className="flex items-start gap-2 text-xs font-bold" style={{ color: neon }}>
+                        <AlertTriangle size={15} className="shrink-0 mt-0.5" />
+                        <span>{t.backupConfirmTitle}</span>
+                      </div>
+                      <div className={`text-[11px] font-semibold space-y-0.5 ${textMuted}`}>
+                        <div>
+                          • {t.backupWorkLabel}: {pendingBackupData.workLogs.length} {t.recordsUnit}
+                        </div>
+                        <div>
+                          • {t.backupDriveLabel}: {pendingBackupData.driveLogs.length} {t.recordsUnit}
+                        </div>
+                        {pendingBackupData.exportedAt && (
+                          <div>• {t.dateLabel}: {pendingBackupData.exportedAt}</div>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setPendingBackupData(null)}
+                          className={`h-10 rounded-xl text-xs font-bold border ${
+                            isDark ? 'border-slate-700 text-slate-300' : 'border-slate-300 text-slate-700'
+                          }`}
+                        >
+                          {t.cancel}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleConfirmRestoreBackup}
+                          style={{ backgroundColor: neon }}
+                          className="h-10 rounded-xl text-xs font-bold text-white active:scale-95"
+                        >
+                          {t.yesRestoreBtn}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* 7. VERİLERİ TEMİZLE */}
             <div style={neonCardStyle} className={`${bgCard} rounded-2xl border overflow-hidden`}>
               <button
                 type="button"

@@ -12,7 +12,9 @@
   "dependencies": {
     "@capacitor/cli": "^8.6.3",
     "@capacitor/core": "^8.6.3",
+    "@capacitor/filesystem": "^8.1.6",
     "@capacitor/ios": "^8.6.3",
+    "@capacitor/share": "^8.0.3",
     "@supabase/supabase-js": "^2.119.2",
     "lucide-react": "^1.80.0",
     "react": "^19.3.1",
