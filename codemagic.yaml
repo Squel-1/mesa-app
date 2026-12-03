@@ -13,12 +13,12 @@ workflows:
           include: true
           source: true
     environment:
-  ios_signing:
-    distribution_type: app_store
-    bundle_identifier: com.guruyar.mesa
-  node: 22
-  xcode: latest
-  cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.guruyar.mesa
+      node: 22
+      xcode: latest
+      cocoapods: default
     scripts:
       - name: Paketleri Kur
         script: |
