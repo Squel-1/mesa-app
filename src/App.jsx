@@ -12,6 +12,8 @@ import {
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
+import { Geolocation } from '@capacitor/geolocation';
+import { STORAGE_KEYS, readStorage, writeStorage } from './storage.js';
 
 const LANGUAGES = [
   { code: 'tr', label: 'Türkçe', flag: '🇹🇷' },
@@ -55,8 +57,8 @@ const TRANSLATIONS = {
     locOffline: 'Çevrimdışı Konum',
     locUnknown: 'Konum Belirlenemedi',
     thisMonthOvertime: 'Bu Ayki Mesai',
-    lastVisitedSite: 'Son Gidilen Saha',
-    noSiteYet: 'Henüz saha kaydı yok',
+    lastVisitedSite: 'Son Yapılan Mesai',
+    noSiteYet: 'Henüz mesai kaydı yok',
     waitingRecord: 'Kayıt bekleniyor',
     workControl: 'Mesai Kontrolü',
     normalShort: 'Normal',
@@ -275,8 +277,8 @@ const TRANSLATIONS = {
     locOffline: 'Offline Location',
     locUnknown: 'Location Unavailable',
     thisMonthOvertime: 'Monthly Overtime',
-    lastVisitedSite: 'Last Visited Site',
-    noSiteYet: 'No site record yet',
+    lastVisitedSite: 'Last Overtime Shift',
+    noSiteYet: 'No overtime record yet',
     waitingRecord: 'Waiting for record',
     workControl: 'Shift Control',
     normalShort: 'Regular',
@@ -495,8 +497,8 @@ const TRANSLATIONS = {
     locOffline: 'Offline-Standort',
     locUnknown: 'Standort nicht ermittelt',
     thisMonthOvertime: 'Überstunden (Monat)',
-    lastVisitedSite: 'Letzter Einsatzort',
-    noSiteYet: 'Noch kein Einsatzort',
+    lastVisitedSite: 'Letzte Überstunden',
+    noSiteYet: 'Noch kein Schicht-Eintrag',
     waitingRecord: 'Warte auf Eintrag',
     workControl: 'Schichtsteuerung',
     normalShort: 'Regulär',
@@ -715,8 +717,8 @@ const TRANSLATIONS = {
     locOffline: 'Position hors ligne',
     locUnknown: 'Position introuvable',
     thisMonthOvertime: 'Heures Sup (Mois)',
-    lastVisitedSite: 'Dernier Site Visité',
-    noSiteYet: 'Aucun site enregistré',
+    lastVisitedSite: 'Dernières Heures Sup',
+    noSiteYet: 'Aucun enregistrement',
     waitingRecord: 'En attente',
     workControl: 'Contrôle du Service',
     normalShort: 'Normal',
@@ -935,7 +937,7 @@ const TRANSLATIONS = {
     locOffline: 'Ubicación sin conexión',
     locUnknown: 'Ubicación no disponible',
     thisMonthOvertime: 'Horas Extra (Mes)',
-    lastVisitedSite: 'Último Sitio Visitado',
+    lastVisitedSite: 'Último Turno Extra',
     noSiteYet: 'Sin registros aún',
     waitingRecord: 'Esperando registro',
     workControl: 'Control de Turno',
@@ -1155,7 +1157,7 @@ const TRANSLATIONS = {
     locOffline: 'Офлайн-локация',
     locUnknown: 'Локация не определена',
     thisMonthOvertime: 'Переработка за месяц',
-    lastVisitedSite: 'Последний объект',
+    lastVisitedSite: 'Последняя смена',
     noSiteYet: 'Записей пока нет',
     waitingRecord: 'Ожидание записи',
     workControl: 'Контроль смены',
@@ -1366,38 +1368,29 @@ const DEFAULT_SETTINGS = {
   coDrivers: []
 };
 
+// Cihaz konumunu al: telefonda yerel Capacitor eklentisi, tarayıcıda Web API
+const GEO_OPTIONS = { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 };
+const getDevicePosition = async () => {
+  if (Capacitor.isNativePlatform()) {
+    const pos = await Geolocation.getCurrentPosition(GEO_OPTIONS);
+    return { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
+  }
+  if (!navigator.geolocation) throw new Error('geolocation-unavailable');
+  return new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
+      reject,
+      GEO_OPTIONS
+    );
+  });
+};
+
 const DEFAULT_ACTIVE_WORK = {
   status: 'idle', // 'idle' | 'working' | 'finished'
   date: '',
   startTime: '',
   startTimestamp: null,
   endTime: ''
-};
-
-// Telefon Hafızası Anahtarları
-const STORAGE_KEYS = {
-  WORK_LOGS: 'mt_work_logs_v1',
-  DRIVE_LOGS: 'mt_drive_logs_v1',
-  SETTINGS: 'mt_settings_v1',
-  ACTIVE_WORK: 'mt_active_work_v1',
-  ACTIVE_DRIVE: 'mt_active_drive_v3'
-};
-
-const readStorage = (key, fallback) => {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
-};
-
-const writeStorage = (key, value) => {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Depolama hatası olursa sessiz geç
-  }
 };
 
 const isSundayDate = (dateStr) => {
@@ -1890,20 +1883,8 @@ export default function App() {
 
   const fetchCurrentLocationWithCoords = () => {
     return new Promise((resolve) => {
-      if (!navigator.geolocation) {
-        if (!navigator.onLine) {
-          resolve({ label: '__OFFLINE__', coords: null });
-          return;
-        }
-        resolveIpLocation().then((loc) => {
-          resolve({ label: loc, coords: null });
-        });
-        return;
-      }
-
-      navigator.geolocation.getCurrentPosition(
-        async (pos) => {
-          const { latitude, longitude } = pos.coords;
+      getDevicePosition()
+        .then(async ({ latitude, longitude }) => {
           const coords = { lat: latitude, lon: longitude };
           if (!navigator.onLine) {
             resolve({ label: '__OFFLINE__', coords });
@@ -1916,13 +1897,15 @@ export default function App() {
             const ipPlace = await resolveIpLocation();
             resolve({ label: ipPlace, coords });
           }
-        },
-        async () => {
+        })
+        .catch(async () => {
+          if (!navigator.onLine) {
+            resolve({ label: '__OFFLINE__', coords: null });
+            return;
+          }
           const ipPlace = await resolveIpLocation();
           resolve({ label: ipPlace, coords: null });
-        },
-        { enableHighAccuracy: true, timeout: 6000, maximumAge: 30000 }
-      );
+        });
     });
   };
 
@@ -2726,8 +2709,7 @@ export default function App() {
   const totalOvertimeMonth = workLogs
     .filter((item) => item.date.startsWith(currentMonthKey))
     .reduce((acc, item) => acc + item.overtimeMinutes, 0);
-  const lastVisitedSite = workLogs.length > 0 ? workLogs[0].site : t.noSiteYet;
-  const lastVisitedDate = workLogs.length > 0 ? workLogs[0].date : '';
+  const lastWorkLog = workLogs.length > 0 ? workLogs[0] : null;
   const estimatedOvertimePay = (totalOvertimeMonth / 60) * settings.hourlyRate;
 
   // --- TEMA & NEON STİL DEĞİŞKENLERİ ---
@@ -3248,10 +3230,12 @@ export default function App() {
                   )}
                 </div>
                 <div className="text-sm font-bold leading-snug line-clamp-2 my-1">
-                  {lastVisitedSite}
+                  {lastWorkLog ? lastWorkLog.site : t.noSiteYet}
                 </div>
                 <div className={`text-[11px] ${textMuted}`}>
-                  {lastVisitedDate || t.waitingRecord}
+                  {lastWorkLog
+                    ? `${lastWorkLog.date} · +${formatDuration(lastWorkLog.overtimeMinutes)}`
+                    : t.waitingRecord}
                 </div>
               </div>
             </div>

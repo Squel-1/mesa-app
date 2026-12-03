@@ -30,3 +30,17 @@ input[type="time"] {
   align-items: center;
   justify-content: center;
 }
+/* Yerel uygulama hissi: uzun basınca açılan menüyü ve metin seçimini kapat,
+   sayfanın lastik gibi esnemesini engelle. Form alanları seçilebilir kalır. */
+html, body {
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+input, textarea, select, [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
