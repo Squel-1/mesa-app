@@ -1,16 +1,21 @@
 // Yerel hatırlatma bildirimleri (sunucu gerekmez).
-// - Mesai açık kalırsa: standart çıkış saatinden 1 saat sonra "Mesai hâlâ açık"
-// - İsteğe bağlı: hafta içi her sabah standart giriş saatinde "Mesaiyi başlat"
+// Ek mesai hatırlatması: normal çıkış saatinden belirli süre sonra (Pzt-Cmt)
+// "Hâlâ iş yerindeysen ek mesai başlatılsın mı?" diye sorar. O gün mesai zaten
+// açıksa bugünkü bildirim kurulmaz. İş yeri konumu kullanılıyorsa bu bildirimi
+// iOS tarafı (GeofencePlugin.swift) yalnızca iş yerindeyken kurar.
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 
-const END_ID = 1001;
-const MORNING_IDS = [1102, 1103, 1104, 1105, 1106]; // Pzt-Cum (1 = Pazar)
-const END_DELAY_MIN = 60;
+// Eski sürümlerin bildirimleri (temizlemek için)
+const LEGACY_IDS = [1001, 1102, 1103, 1104, 1105, 1106];
+// Önümüzdeki 14 günün çıkış sonrası soruları
+const END_CHECK_BASE = 1300;
+const END_CHECK_DAYS = 14;
+export const END_CHECK_ACTION = 'askOvertimeAfterEnd';
 
 const isNative = () => Capacitor.isNativePlatform();
 
-const parseHm = (hm) => {
+export const parseHm = (hm) => {
   const [h, m] = String(hm || '').split(':').map(Number);
   return Number.isFinite(h) && Number.isFinite(m) ? { h, m } : null;
 };
@@ -29,61 +34,54 @@ export async function ensureNotificationPermission() {
 }
 
 /**
- * Ayarlara ve aktif mesaiye göre bildirimleri yeniden kurar.
+ * Normal çıkış saati + gecikme anını verir (gece vardiyasında null).
  */
-export async function syncReminders({ settings, activeWorkShift, t }) {
-  if (!isNative()) return;
-  const wantEnd = settings.reminderEnd !== false;
-  const wantMorning = settings.reminderMorning === true;
+export function endCheckTime(settings, day = new Date()) {
+  const start = parseHm(settings.normalStart);
+  const end = parseHm(settings.normalEnd);
+  if (!start || !end || start.h * 60 + start.m >= end.h * 60 + end.m) return null;
+  const delayRaw = Number(settings.endCheckDelay);
+  const delay = Number.isFinite(delayRaw) && delayRaw >= 0 ? delayRaw : 30;
+  const d = new Date(day);
+  d.setHours(end.h, end.m + delay, 0, 0);
+  return d;
+}
 
+/**
+ * Ayarlara ve aktif mesaiye göre bildirimleri yeniden kurar.
+ * locationManaged: iş yeri konumu bu hatırlatmayı yönetiyorsa true.
+ */
+export async function syncReminders({ settings, activeWorkShift, t, locationManaged = false }) {
+  if (!isNative()) return;
+  const endIds = Array.from({ length: END_CHECK_DAYS }, (_, i) => END_CHECK_BASE + i);
   try {
     await LocalNotifications.cancel({
-      notifications: [END_ID, ...MORNING_IDS].map((id) => ({ id }))
+      notifications: [...LEGACY_IDS, ...endIds].map((id) => ({ id }))
     });
   } catch {
     // Silinecek bildirim yoksa sorun değil
   }
 
-  const isWorking = activeWorkShift?.status === 'working';
-  if (!(wantEnd && isWorking) && !wantMorning) return;
+  if (settings.reminderEnd === false || locationManaged) return;
   if (!(await ensureNotificationPermission())) return;
 
+  const now = new Date();
+  const isWorking = activeWorkShift?.status === 'working';
   const notifications = [];
-
-  if (wantEnd && isWorking) {
-    const end = parseHm(settings.normalEnd);
-    const now = Date.now();
-    let at = null;
-    if (end) {
-      const d = new Date();
-      d.setHours(end.h, end.m + END_DELAY_MIN, 0, 0);
-      at = d.getTime();
-    }
-    // Çıkış saati geçmişse (ör. gece mesaisi) başlangıçtan 12 saat sonrasına kur
-    if (!at || at <= now + 60 * 1000) {
-      const start = activeWorkShift.startTimestamp || now;
-      at = Math.max(start + 12 * 60 * 60 * 1000, now + 60 * 60 * 1000);
-    }
+  for (let i = 0; i < END_CHECK_DAYS; i += 1) {
+    const day = new Date(now);
+    day.setDate(now.getDate() + i);
+    if (day.getDay() === 0) continue; // Pazar: tüm gün ek mesai, ayrıca sorulmaz
+    if (i === 0 && isWorking) continue; // Mesai zaten açık
+    const at = endCheckTime(settings, day);
+    if (!at || at.getTime() <= now.getTime() + 60 * 1000) continue;
     notifications.push({
-      id: END_ID,
-      title: t.notifEndTitle,
-      body: t.notifEndBody,
-      schedule: { at: new Date(at), allowWhileIdle: true }
+      id: END_CHECK_BASE + i,
+      title: t.notifEndCheckTitle,
+      body: t.notifEndCheckBody,
+      extra: { action: END_CHECK_ACTION },
+      schedule: { at, allowWhileIdle: true }
     });
-  }
-
-  if (wantMorning) {
-    const start = parseHm(settings.normalStart);
-    if (start) {
-      MORNING_IDS.forEach((id, i) => {
-        notifications.push({
-          id,
-          title: t.notifMorningTitle,
-          body: t.notifMorningBody,
-          schedule: { on: { weekday: i + 2, hour: start.h, minute: start.m }, allowWhileIdle: true }
-        });
-      });
-    }
   }
 
   if (notifications.length) {
@@ -93,4 +91,14 @@ export async function syncReminders({ settings, activeWorkShift, t }) {
       // Bildirim kurulamazsa uygulama çalışmaya devam eder
     }
   }
+}
+
+export function onReminderTapped(callback) {
+  if (!isNative()) return () => {};
+  const handle = LocalNotifications.addListener('localNotificationActionPerformed', (event) => {
+    if (event?.notification?.extra?.action === END_CHECK_ACTION) callback();
+  });
+  return () => {
+    handle.then((h) => h.remove()).catch(() => {});
+  };
 }

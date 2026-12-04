@@ -16,7 +16,13 @@ import { Geolocation } from '@capacitor/geolocation';
 import { App as CapApp } from '@capacitor/app';
 import { STORAGE_KEYS, readStorage, writeStorage } from './storage.js';
 import { buildWorkReportPdf } from './pdfReport.js';
-import { syncReminders, ensureNotificationPermission } from './notifications.js';
+import {
+  syncReminders,
+  ensureNotificationPermission,
+  endCheckTime,
+  onReminderTapped
+} from './notifications.js';
+import { takeAutoOvertimeRecords } from './autoOvertime.js';
 import { takePendingAction } from './quickActions.js';
 import { isCloudBackupSupported, cloudStatus, cloudSave, cloudLoad } from './cloudBackup.js';
 import { updateWidget } from './widgetBridge.js';
@@ -37,7 +43,8 @@ import {
   openLocationSettings,
   configureGeofence,
   onGeofenceEvent,
-  parseAskOvertime
+  parseAskOvertime,
+  getGeofenceState
 } from './geofence.js';
 
 const LANGUAGES = [
@@ -59,7 +66,7 @@ const TRANSLATIONS = {
     proFeatureLocked: "Bu özellik MESA Pro ile açılır.",
     historyLimitNote: "Ücretsiz sürümde son {months} ayın kayıtları görünür. {n} eski kayıt saklı duruyor; MESA Pro ile tüm geçmişi görebilirsin.",
     smartOtTitle: "Akıllı Ek Mesai",
-    smartOtDesc: "Normal mesai saatleri dışında (veya pazar günü) kayıtlı bir iş yerine vardığında MESA, ek mesai başlatmak isteyip istemediğini bildirimle sorar.",
+    smartOtDesc: "Kayıtlı iş yerindeyken normal çıkış saatin geçerse ya da normal saatler dışında (veya pazar) iş yerine gelirsen MESA ek mesaiyi sorar ya da otomatik kaydeder.",
     smartOtToggle: "Akıllı ek mesaiyi aç",
     smartOtSitesLabel: "İş yerleri",
     smartOtSiteName: "İş yeri adı (ör. Şantiye)",
@@ -95,12 +102,23 @@ const TRANSLATIONS = {
     toastIcloudError: "iCloud yedeği alınamadı.",
     toastNoOpenWork: "Açık bir mesai yok.",
     remindersTitle: "Hatırlatmalar",
-    reminderEndLabel: "Mesai açık kalırsa uyar (çıkıştan 1 saat sonra)",
-    reminderMorningLabel: "Hafta içi sabah mesaiyi başlatmayı hatırlat",
-    notifEndTitle: "Mesai hâlâ açık",
-    notifEndBody: "Mesaiyi bitirmeyi unuttun mu? Dokun ve çıkış saatini kaydet.",
-    notifMorningTitle: "Günaydın!",
-    notifMorningBody: "Mesaiyi başlatmayı unutma.",
+    reminderEndLabel: "Çıkış saatinden sonra ek mesai sor",
+    remindersDesc: "Normal çıkış saatin geçtikten sonra \"Hâlâ iş yerindeysen ek mesai başlatılsın mı?\" bildirimi gelir (pazartesi-cumartesi). Mesai açıksa sorulmaz.",
+    endCheckDelayLabel: "Çıkış saatinden ne kadar sonra?",
+    minutesShort: "dk",
+    notifEndCheckTitle: "Ek mesai?",
+    notifEndCheckBody: "Normal çıkış saatin geçti. Hâlâ iş yerindeysen dokun, ek mesaiyi başlat.",
+    overtimeModeLabel: "İş yerindeyken",
+    modeAsk: "Bildirimle sor",
+    modeAuto: "Otomatik kaydet",
+    modeAskDesc: "Çıkış saatinden sonra hâlâ iş yerindeysen bildirimle sorar. İş yerinden erken çıktıysan sormaz.",
+    modeAutoDesc: "Normal saatler dışında iş yerinde geçen süre, iş yerinden ayrıldığında otomatik olarak ek mesai kaydı olur. Kayıt uygulamayı açınca listeye eklenir.",
+    autoOvertimeBody: "Ek mesai kaydedildi: {start} - {end}",
+    autoRecordNote: "Otomatik kayıt (konum)",
+    toastAutoOvertimeAdded: "otomatik ek mesai kaydı eklendi",
+    endCheckPromptBody: "Normal çıkış saatin ({time}) geçti. Hâlâ iş yerindeysen ek mesaiyi başlat.",
+    startFromBtn: "{time} itibarıyla başlat",
+    startNowBtn: "Şimdi başlat",
     toastNotifDenied: "Bildirim izni kapalı. Ayarlar > MESA > Bildirimler'den açabilirsin.",
     pdfBtn: "PDF Rapor",
     pdfEmployee: "Çalışan",
@@ -339,7 +357,7 @@ const TRANSLATIONS = {
     proFeatureLocked: "This feature is part of MESA Pro.",
     historyLimitNote: "The free version shows the last {months} months. {n} older records are kept safe; see your full history with MESA Pro.",
     smartOtTitle: "Smart Overtime",
-    smartOtDesc: "When you arrive at a saved work site outside normal hours (or on Sunday), MESA asks whether to start overtime.",
+    smartOtDesc: "If you're still at a saved work site after your normal end time, or arrive outside normal hours (or on Sunday), MESA asks about overtime or records it automatically.",
     smartOtToggle: "Turn on smart overtime",
     smartOtSitesLabel: "Work sites",
     smartOtSiteName: "Site name (e.g. Main site)",
@@ -375,12 +393,23 @@ const TRANSLATIONS = {
     toastIcloudError: "iCloud backup failed.",
     toastNoOpenWork: "There is no open shift.",
     remindersTitle: "Reminders",
-    reminderEndLabel: "Warn if shift is still open (1 hour after end)",
-    reminderMorningLabel: "Remind me to start my shift on weekday mornings",
-    notifEndTitle: "Shift still open",
-    notifEndBody: "Did you forget to end your shift? Tap to record your clock-out time.",
-    notifMorningTitle: "Good morning!",
-    notifMorningBody: "Don't forget to start your shift.",
+    reminderEndLabel: "Ask about overtime after my end time",
+    remindersDesc: "After your normal end time you get \"Still at work? Start overtime?\" (Monday-Saturday). Not sent if a shift is already running.",
+    endCheckDelayLabel: "How long after the end time?",
+    minutesShort: "min",
+    notifEndCheckTitle: "Overtime?",
+    notifEndCheckBody: "Your normal end time has passed. Still at work? Tap to start overtime.",
+    overtimeModeLabel: "While at work",
+    modeAsk: "Ask me",
+    modeAuto: "Record automatically",
+    modeAskDesc: "If you're still at work after your end time, you get a notification. Not sent if you left early.",
+    modeAutoDesc: "Time spent at work outside normal hours is recorded as overtime automatically when you leave. It appears in the list when you open the app.",
+    autoOvertimeBody: "Overtime recorded: {start} - {end}",
+    autoRecordNote: "Recorded automatically (location)",
+    toastAutoOvertimeAdded: "automatic overtime records added",
+    endCheckPromptBody: "Your normal end time ({time}) has passed. Still at work? Start overtime.",
+    startFromBtn: "Start from {time}",
+    startNowBtn: "Start now",
     toastNotifDenied: "Notifications are off. Enable them in Settings > MESA > Notifications.",
     pdfBtn: "PDF Report",
     pdfEmployee: "Employee",
@@ -619,7 +648,7 @@ const TRANSLATIONS = {
     proFeatureLocked: "Diese Funktion gehört zu MESA Pro.",
     historyLimitNote: "Die kostenlose Version zeigt die letzten {months} Monate. {n} ältere Einträge bleiben gespeichert; mit MESA Pro siehst du den gesamten Verlauf.",
     smartOtTitle: "Intelligente Überstunden",
-    smartOtDesc: "Wenn du außerhalb der normalen Arbeitszeit (oder sonntags) an einem gespeicherten Arbeitsort ankommst, fragt MESA, ob Überstunden gestartet werden sollen.",
+    smartOtDesc: "Bist du nach Feierabend noch an einem gespeicherten Arbeitsort oder kommst außerhalb der Arbeitszeit (oder sonntags) an, fragt MESA nach Überstunden oder erfasst sie automatisch.",
     smartOtToggle: "Intelligente Überstunden aktivieren",
     smartOtSitesLabel: "Arbeitsorte",
     smartOtSiteName: "Name des Arbeitsorts",
@@ -655,12 +684,23 @@ const TRANSLATIONS = {
     toastIcloudError: "iCloud-Backup fehlgeschlagen.",
     toastNoOpenWork: "Keine offene Schicht.",
     remindersTitle: "Erinnerungen",
-    reminderEndLabel: "Warnen, wenn die Schicht noch offen ist (1 Std. nach Ende)",
-    reminderMorningLabel: "Werktags morgens an Schichtbeginn erinnern",
-    notifEndTitle: "Schicht noch offen",
-    notifEndBody: "Schicht vergessen zu beenden? Tippen, um die Endzeit zu speichern.",
-    notifMorningTitle: "Guten Morgen!",
-    notifMorningBody: "Vergiss nicht, deine Schicht zu starten.",
+    reminderEndLabel: "Nach Feierabend nach Überstunden fragen",
+    remindersDesc: "Nach dem normalen Arbeitsende kommt \"Noch bei der Arbeit? Überstunden starten?\" (Montag-Samstag). Nicht, wenn bereits eine Schicht läuft.",
+    endCheckDelayLabel: "Wie lange nach Arbeitsende?",
+    minutesShort: "Min.",
+    notifEndCheckTitle: "Überstunden?",
+    notifEndCheckBody: "Dein normales Arbeitsende ist vorbei. Noch bei der Arbeit? Tippe, um Überstunden zu starten.",
+    overtimeModeLabel: "Am Arbeitsort",
+    modeAsk: "Nachfragen",
+    modeAuto: "Automatisch erfassen",
+    modeAskDesc: "Bist du nach Arbeitsende noch vor Ort, kommt eine Mitteilung. Nicht, wenn du früher gegangen bist.",
+    modeAutoDesc: "Zeit am Arbeitsort außerhalb der Arbeitszeit wird beim Verlassen automatisch als Überstunden erfasst und erscheint beim Öffnen der App.",
+    autoOvertimeBody: "Überstunden erfasst: {start} - {end}",
+    autoRecordNote: "Automatisch erfasst (Standort)",
+    toastAutoOvertimeAdded: "automatische Überstunden-Einträge hinzugefügt",
+    endCheckPromptBody: "Dein normales Arbeitsende ({time}) ist vorbei. Noch bei der Arbeit? Überstunden starten.",
+    startFromBtn: "Ab {time} starten",
+    startNowBtn: "Jetzt starten",
     toastNotifDenied: "Mitteilungen sind aus. Aktiviere sie unter Einstellungen > MESA > Mitteilungen.",
     pdfBtn: "PDF-Bericht",
     pdfEmployee: "Mitarbeiter",
@@ -899,7 +939,7 @@ const TRANSLATIONS = {
     proFeatureLocked: "Cette fonction fait partie de MESA Pro.",
     historyLimitNote: "La version gratuite affiche les {months} derniers mois. {n} anciens enregistrements sont conservés ; MESA Pro affiche tout l'historique.",
     smartOtTitle: "Heures sup intelligentes",
-    smartOtDesc: "Quand vous arrivez sur un lieu de travail enregistré en dehors des heures normales (ou le dimanche), MESA vous demande s'il faut démarrer des heures sup.",
+    smartOtDesc: "Si vous êtes encore sur un lieu de travail enregistré après l'heure de fin, ou arrivez hors des heures normales (ou le dimanche), MESA propose des heures sup ou les enregistre automatiquement.",
     smartOtToggle: "Activer les heures sup intelligentes",
     smartOtSitesLabel: "Lieux de travail",
     smartOtSiteName: "Nom du lieu",
@@ -935,12 +975,23 @@ const TRANSLATIONS = {
     toastIcloudError: "Échec de la sauvegarde iCloud.",
     toastNoOpenWork: "Aucun service en cours.",
     remindersTitle: "Rappels",
-    reminderEndLabel: "Avertir si le service est encore ouvert (1 h après la fin)",
-    reminderMorningLabel: "Rappeler de démarrer le service en semaine le matin",
-    notifEndTitle: "Service toujours ouvert",
-    notifEndBody: "Avez-vous oublié de terminer votre service ? Touchez pour enregistrer l'heure de sortie.",
-    notifMorningTitle: "Bonjour !",
-    notifMorningBody: "N'oubliez pas de démarrer votre service.",
+    reminderEndLabel: "Proposer des heures sup après l'heure de fin",
+    remindersDesc: "Après votre heure de fin normale, vous recevez « Encore au travail ? Démarrer des heures sup ? » (lundi-samedi). Pas d'envoi si un service est en cours.",
+    endCheckDelayLabel: "Combien de temps après la fin ?",
+    minutesShort: "min",
+    notifEndCheckTitle: "Heures sup ?",
+    notifEndCheckBody: "Votre heure de fin est passée. Encore au travail ? Touchez pour démarrer des heures sup.",
+    overtimeModeLabel: "Sur le lieu de travail",
+    modeAsk: "Me demander",
+    modeAuto: "Enregistrer automatiquement",
+    modeAskDesc: "Si vous êtes encore au travail après l'heure de fin, une notification arrive. Rien si vous êtes parti plus tôt.",
+    modeAutoDesc: "Le temps passé au travail hors des heures normales est enregistré automatiquement en heures sup quand vous partez. Il apparaît à l'ouverture de l'app.",
+    autoOvertimeBody: "Heures sup enregistrées : {start} - {end}",
+    autoRecordNote: "Enregistré automatiquement (position)",
+    toastAutoOvertimeAdded: "enregistrements automatiques ajoutés",
+    endCheckPromptBody: "Votre heure de fin ({time}) est passée. Encore au travail ? Démarrez les heures sup.",
+    startFromBtn: "Démarrer à {time}",
+    startNowBtn: "Démarrer maintenant",
     toastNotifDenied: "Notifications désactivées. Activez-les dans Réglages > MESA > Notifications.",
     pdfBtn: "Rapport PDF",
     pdfEmployee: "Employé",
@@ -1179,7 +1230,7 @@ const TRANSLATIONS = {
     proFeatureLocked: "Esta función es parte de MESA Pro.",
     historyLimitNote: "La versión gratuita muestra los últimos {months} meses. {n} registros antiguos se conservan; con MESA Pro ves todo el historial.",
     smartOtTitle: "Horas extra inteligentes",
-    smartOtDesc: "Al llegar a un lugar de trabajo guardado fuera del horario normal (o en domingo), MESA pregunta si quieres iniciar horas extra.",
+    smartOtDesc: "Si sigues en un lugar de trabajo guardado después de tu hora de salida, o llegas fuera del horario normal (o en domingo), MESA pregunta por horas extra o las registra automáticamente.",
     smartOtToggle: "Activar horas extra inteligentes",
     smartOtSitesLabel: "Lugares de trabajo",
     smartOtSiteName: "Nombre del lugar",
@@ -1215,12 +1266,23 @@ const TRANSLATIONS = {
     toastIcloudError: "Error en la copia de iCloud.",
     toastNoOpenWork: "No hay ningún turno abierto.",
     remindersTitle: "Recordatorios",
-    reminderEndLabel: "Avisar si el turno sigue abierto (1 h después del fin)",
-    reminderMorningLabel: "Recordar iniciar el turno las mañanas laborables",
-    notifEndTitle: "Turno aún abierto",
-    notifEndBody: "¿Olvidaste terminar tu turno? Toca para registrar la hora de salida.",
-    notifMorningTitle: "¡Buenos días!",
-    notifMorningBody: "No olvides iniciar tu turno.",
+    reminderEndLabel: "Preguntar por horas extra tras mi hora de salida",
+    remindersDesc: "Tras tu hora de salida normal recibes «¿Sigues en el trabajo? ¿Iniciar horas extra?» (lunes-sábado). No se envía si ya hay un turno abierto.",
+    endCheckDelayLabel: "¿Cuánto después de la salida?",
+    minutesShort: "min",
+    notifEndCheckTitle: "¿Horas extra?",
+    notifEndCheckBody: "Tu hora de salida ya pasó. ¿Sigues en el trabajo? Toca para iniciar horas extra.",
+    overtimeModeLabel: "En el trabajo",
+    modeAsk: "Preguntarme",
+    modeAuto: "Registrar automáticamente",
+    modeAskDesc: "Si sigues en el trabajo tras la hora de salida, recibes un aviso. No si saliste antes.",
+    modeAutoDesc: "El tiempo en el trabajo fuera del horario normal se registra como horas extra al salir. Aparece en la lista al abrir la app.",
+    autoOvertimeBody: "Horas extra registradas: {start} - {end}",
+    autoRecordNote: "Registrado automáticamente (ubicación)",
+    toastAutoOvertimeAdded: "registros automáticos añadidos",
+    endCheckPromptBody: "Tu hora de salida ({time}) ya pasó. ¿Sigues en el trabajo? Inicia las horas extra.",
+    startFromBtn: "Iniciar desde las {time}",
+    startNowBtn: "Iniciar ahora",
     toastNotifDenied: "Notificaciones desactivadas. Actívalas en Ajustes > MESA > Notificaciones.",
     pdfBtn: "Informe PDF",
     pdfEmployee: "Empleado",
@@ -1459,7 +1521,7 @@ const TRANSLATIONS = {
     proFeatureLocked: "Эта функция входит в MESA Pro.",
     historyLimitNote: "Бесплатная версия показывает последние {months} мес. {n} старых записей сохранены; вся история доступна в MESA Pro.",
     smartOtTitle: "Умные сверхурочные",
-    smartOtDesc: "Когда вы приходите на сохранённое рабочее место вне обычных часов (или в воскресенье), MESA спросит, начать ли сверхурочные.",
+    smartOtDesc: "Если после конца рабочего дня вы ещё на сохранённом рабочем месте или пришли вне обычных часов (или в воскресенье), MESA спросит о сверхурочных или запишет их автоматически.",
     smartOtToggle: "Включить умные сверхурочные",
     smartOtSitesLabel: "Рабочие места",
     smartOtSiteName: "Название места",
@@ -1495,12 +1557,23 @@ const TRANSLATIONS = {
     toastIcloudError: "Ошибка резервного копирования iCloud.",
     toastNoOpenWork: "Нет открытой смены.",
     remindersTitle: "Напоминания",
-    reminderEndLabel: "Предупредить, если смена не закрыта (через 1 час после конца)",
-    reminderMorningLabel: "Напоминать начать смену утром в будни",
-    notifEndTitle: "Смена всё ещё открыта",
-    notifEndBody: "Забыли завершить смену? Нажмите, чтобы записать время ухода.",
-    notifMorningTitle: "Доброе утро!",
-    notifMorningBody: "Не забудьте начать смену.",
+    reminderEndLabel: "Спрашивать о сверхурочных после конца дня",
+    remindersDesc: "После обычного конца рабочего дня придёт «Всё ещё на работе? Начать сверхурочные?» (пн-сб). Не придёт, если смена уже идёт.",
+    endCheckDelayLabel: "Через сколько после конца дня?",
+    minutesShort: "мин",
+    notifEndCheckTitle: "Сверхурочные?",
+    notifEndCheckBody: "Рабочий день закончился. Всё ещё на работе? Нажмите, чтобы начать сверхурочные.",
+    overtimeModeLabel: "На рабочем месте",
+    modeAsk: "Спрашивать",
+    modeAuto: "Записывать автоматически",
+    modeAskDesc: "Если после конца дня вы ещё на работе, придёт уведомление. Не придёт, если вы ушли раньше.",
+    modeAutoDesc: "Время на работе вне обычных часов автоматически записывается как сверхурочные, когда вы уходите. Запись появится при открытии приложения.",
+    autoOvertimeBody: "Сверхурочные записаны: {start} - {end}",
+    autoRecordNote: "Записано автоматически (геопозиция)",
+    toastAutoOvertimeAdded: "автоматических записей добавлено",
+    endCheckPromptBody: "Обычный конец дня ({time}) прошёл. Всё ещё на работе? Начните сверхурочные.",
+    startFromBtn: "Начать с {time}",
+    startNowBtn: "Начать сейчас",
     toastNotifDenied: "Уведомления выключены. Включите их в Настройки > MESA > Уведомления.",
     pdfBtn: "PDF отчёт",
     pdfEmployee: "Сотрудник",
@@ -1768,7 +1841,8 @@ const DEFAULT_SETTINGS = {
   hourlyRate: 230,
   currency: 'TRY',
   reminderEnd: true,
-  reminderMorning: false,
+  endCheckDelay: 30,
+  overtimeMode: 'ask',
   icloudBackup: true,
   smartOvertime: false,
   workSites: [],
@@ -2017,22 +2091,8 @@ export default function App() {
     writeStorage(STORAGE_KEYS.ACTIVE_DRIVE, driveSession);
   }, [driveSession]);
 
-  // Hatırlatma bildirimlerini ayarlara ve aktif mesaiye göre güncel tut
-  useEffect(() => {
-    syncReminders({ settings, activeWorkShift, t });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    settings.reminderEnd,
-    settings.reminderMorning,
-    settings.normalStart,
-    settings.normalEnd,
-    settings.language,
-    activeWorkShift.status,
-    activeWorkShift.startTimestamp
-  ]);
-
   const toggleReminder = async (key) => {
-    const next = !(key === 'reminderEnd' ? settings.reminderEnd !== false : settings.reminderMorning === true);
+    const next = settings[key] === false;
     if (next && Capacitor.isNativePlatform()) {
       const ok = await ensureNotificationPermission();
       if (!ok) {
@@ -3211,17 +3271,19 @@ export default function App() {
     workForm.isFullOvertime
   );
 
-  const handleStartWorkShift = () => {
+  const handleStartWorkShift = (startMs) => {
     const nowMs = Date.now();
-    const timeNow = getCurrentTimeStr();
-    const todayStr = new Date().toISOString().split('T')[0];
+    const fromMs = typeof startMs === 'number' && startMs < nowMs ? startMs : nowMs;
+    const fromDate = new Date(fromMs);
+    const timeNow = `${String(fromDate.getHours()).padStart(2, '0')}:${String(fromDate.getMinutes()).padStart(2, '0')}`;
+    const todayStr = fromDate.toISOString().split('T')[0];
 
     setConfirmCancelWork(false);
     setActiveWorkShift({
       status: 'working',
       date: todayStr,
       startTime: timeNow,
-      startTimestamp: nowMs,
+      startTimestamp: fromMs,
       endTime: ''
     });
     setNowTick(nowMs);
@@ -3410,7 +3472,7 @@ export default function App() {
         const ask = parseAskOvertime(action);
         if (ask && activeWorkShift.status !== 'working' && !proLocked('smartOvertime')) {
           setActiveTab('home');
-          setOvertimePrompt(ask);
+          setOvertimePrompt({ site: ask.site, since: ask.ts });
         }
       }
     };
@@ -3463,6 +3525,11 @@ export default function App() {
       normalEnd: settings.normalEnd,
       title: 'MESA',
       body: t.smartOtAsk,
+      mode: settings.overtimeMode === 'auto' ? 'auto' : 'ask',
+      endCheck: settings.reminderEnd !== false,
+      endCheckDelay: Number(settings.endCheckDelay ?? 30),
+      endCheckBody: t.notifEndCheckBody,
+      autoBody: t.autoOvertimeBody,
       sites: workSites.map((w) => ({
         id: String(w.id),
         name: w.name || '',
@@ -3472,7 +3539,134 @@ export default function App() {
       }))
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [smartOvertimeOn, workSites, activeWorkShift.status, settings.normalStart, settings.normalEnd, settings.language, geoAuth]);
+  }, [
+    smartOvertimeOn,
+    workSites,
+    activeWorkShift.status,
+    settings.normalStart,
+    settings.normalEnd,
+    settings.language,
+    settings.overtimeMode,
+    settings.reminderEnd,
+    settings.endCheckDelay,
+    geoAuth
+  ]);
+
+  // Konum kullanılıyorsa çıkış sonrası soruyu iOS tarafı yönetir
+  const locationManagedReminder =
+    geofenceSupported && smartOvertimeOn && workSites.length > 0 && geoAuth === 'always';
+
+  // Hatırlatma bildirimlerini ayarlara ve aktif mesaiye göre güncel tut
+  useEffect(() => {
+    syncReminders({ settings, activeWorkShift, t, locationManaged: locationManagedReminder });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    settings.reminderEnd,
+    settings.endCheckDelay,
+    settings.normalStart,
+    settings.normalEnd,
+    settings.language,
+    activeWorkShift.status,
+    locationManagedReminder
+  ]);
+
+  // Normal çıkış saatinin bugünkü zaman damgası
+  const normalEndTodayMs = () => {
+    const [h, m] = String(settings.normalEnd || '').split(':').map(Number);
+    const d = new Date();
+    d.setHours(h || 0, m || 0, 0, 0);
+    return d.getTime();
+  };
+
+  const PROMPT_DISMISS_KEY = 'mt_overtime_prompt_day';
+  const todayKey = () => new Date().toDateString();
+  const markPromptHandledToday = () => {
+    try {
+      localStorage.setItem(PROMPT_DISMISS_KEY, todayKey());
+    } catch {
+      // önemsiz
+    }
+  };
+  const promptHandledToday = () => {
+    try {
+      return localStorage.getItem(PROMPT_DISMISS_KEY) === todayKey();
+    } catch {
+      return false;
+    }
+  };
+
+  // Uygulama açılınca: otomatik kayıtları ekle, iş yerindeyse ve çıkış saati geçtiyse sor
+  const overtimeCheckRef = useRef(null);
+  useEffect(() => {
+    overtimeCheckRef.current = async () => {
+      const records = await takeAutoOvertimeRecords();
+      if (records.length) {
+        const newLogs = records
+          .filter((r) => r && r.date && r.startTime && r.endTime)
+          .map((r, i) => ({
+            id: Date.now() + i,
+            date: r.date,
+            site: r.site || t.defaultSiteName,
+            startTime: r.startTime,
+            endTime: r.endTime,
+            normalMinutes: normalShiftMinutes,
+            overtimeMinutes: calculateOvertimeMinutes(
+              r.startTime,
+              r.endTime,
+              settings.normalStart,
+              settings.normalEnd,
+              isSundayDate(r.date)
+            ),
+            vehicle: '',
+            note: t.autoRecordNote,
+            attachedDrives: []
+          }));
+        if (newLogs.length) {
+          setWorkLogs((prev) => [...newLogs, ...prev]);
+          showToast(`${newLogs.length} ${t.toastAutoOvertimeAdded}`);
+        }
+      }
+
+      if (
+        !locationManagedReminder ||
+        settings.overtimeMode === 'auto' ||
+        settings.reminderEnd === false ||
+        activeWorkShift.status === 'working' ||
+        promptHandledToday()
+      ) {
+        return;
+      }
+      const checkAt = endCheckTime(settings);
+      if (!checkAt || Date.now() < checkAt.getTime() || new Date().getDay() === 0) return;
+      const state = await getGeofenceState();
+      if (!state?.inside) return;
+      setActiveTab('home');
+      setOvertimePrompt({ site: state.site || '', since: normalEndTodayMs(), afterEnd: true });
+    };
+  });
+
+  // Konum izni/ayarları yüklendikten sonra da bir kez kontrol et
+  useEffect(() => {
+    if (locationManagedReminder && overtimeCheckRef.current) overtimeCheckRef.current();
+  }, [locationManagedReminder]);
+
+  useEffect(() => {
+    const run = () => {
+      if (document.visibilityState === 'visible' && overtimeCheckRef.current) overtimeCheckRef.current();
+    };
+    run();
+    document.addEventListener('visibilitychange', run);
+    // Konumsuz hatırlatma bildirimine dokununca
+    const removeTap = onReminderTapped(() => {
+      setActiveTab('home');
+      setOvertimePrompt({ site: '', since: normalEndTodayMs(), afterEnd: true });
+    });
+    return () => {
+      document.removeEventListener('visibilitychange', run);
+      removeTap();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const toggleSmartOvertime = async () => {
     if (proLocked('smartOvertime')) {
@@ -3527,12 +3721,24 @@ export default function App() {
     updateSettings({ ...settings, workSites: workSites.filter((w) => w.id !== id) });
   };
 
-  const handleOvertimePromptStart = () => {
+  const handleOvertimePromptStart = (fromSince) => {
     const site = overtimePrompt?.site;
+    const since = overtimePrompt?.since;
     setOvertimePrompt(null);
+    markPromptHandledToday();
     if (activeWorkShift.status === 'working') return;
-    handleStartWorkShift();
+    handleStartWorkShift(fromSince && since ? since : undefined);
     if (site) setWorkForm((prev) => ({ ...prev, site }));
+  };
+
+  const handleOvertimePromptDismiss = () => {
+    setOvertimePrompt(null);
+    markPromptHandledToday();
+  };
+
+  const formatClock = (ms) => {
+    const d = new Date(ms);
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   };
 
   // --- TEMA & NEON STİL DEĞİŞKENLERİ ---
@@ -3684,7 +3890,7 @@ export default function App() {
       {/* DİL SEÇİM MODALI */}
       {overtimePrompt && (
         <div
-          onClick={() => setOvertimePrompt(null)}
+          onClick={handleOvertimePromptDismiss}
           className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-4"
         >
           <div
@@ -3698,24 +3904,38 @@ export default function App() {
             </div>
             <p className={`text-xs ${textMuted}`}>
               {overtimePrompt.site ? `${overtimePrompt.site} · ` : ''}
-              {t.smartOtAskBody}
+              {overtimePrompt.afterEnd
+                ? t.endCheckPromptBody.replace('{time}', settings.normalEnd)
+                : t.smartOtAskBody}
             </p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setOvertimePrompt(null)}
-                className={`h-11 rounded-xl border text-xs font-bold ${bgInput}`}
-              >
-                {t.smartOtLater}
-              </button>
-              <button
-                type="button"
-                onClick={handleOvertimePromptStart}
-                style={{ backgroundColor: neon, borderColor: neon }}
-                className="h-11 rounded-xl border text-xs font-bold text-white active:scale-95"
-              >
-                {t.smartOtStart}
-              </button>
+            <div className="space-y-2">
+              {overtimePrompt.since && Date.now() - overtimePrompt.since > 5 * 60 * 1000 && (
+                <button
+                  type="button"
+                  onClick={() => handleOvertimePromptStart(true)}
+                  style={{ backgroundColor: neon, borderColor: neon }}
+                  className="w-full h-11 rounded-xl border text-xs font-bold text-white active:scale-95"
+                >
+                  {t.startFromBtn.replace('{time}', formatClock(overtimePrompt.since))}
+                </button>
+              )}
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={handleOvertimePromptDismiss}
+                  className={`h-11 rounded-xl border text-xs font-bold ${bgInput}`}
+                >
+                  {t.smartOtLater}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleOvertimePromptStart(false)}
+                  style={{ borderColor: neon, color: neon }}
+                  className="h-11 rounded-xl border text-xs font-bold active:scale-95"
+                >
+                  {t.startNowBtn}
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -5687,9 +5907,9 @@ export default function App() {
                 <Bell size={16} style={{ color: neon }} />
                 <span>{t.remindersTitle}</span>
               </h2>
+              <p className={`text-xs ${textMuted}`}>{t.remindersDesc}</p>
               {[
-                { key: 'reminderEnd', label: t.reminderEndLabel, on: settings.reminderEnd !== false },
-                { key: 'reminderMorning', label: t.reminderMorningLabel, on: settings.reminderMorning === true }
+                { key: 'reminderEnd', label: t.reminderEndLabel, on: settings.reminderEnd !== false }
               ].map((r) => (
                 <button
                   key={r.key}
@@ -5708,6 +5928,27 @@ export default function App() {
                   </span>
                 </button>
               ))}
+              {settings.reminderEnd !== false && (
+                <div>
+                  <label className={`block text-[11px] font-semibold ${textMuted} mb-1`}>{t.endCheckDelayLabel}</label>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {[0, 15, 30, 60].map((mins) => {
+                      const selected = Number(settings.endCheckDelay ?? 30) === mins;
+                      return (
+                        <button
+                          key={mins}
+                          type="button"
+                          onClick={() => updateSettings({ ...settings, endCheckDelay: mins })}
+                          style={selected ? { backgroundColor: neon, borderColor: neon } : undefined}
+                          className={`h-9 rounded-xl border text-[11px] font-bold transition active:scale-95 ${selected ? 'text-white' : bgInput}`}
+                        >
+                          +{mins} {t.minutesShort}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* AKILLI EK MESAİ (Pro) */}
@@ -5742,6 +5983,34 @@ export default function App() {
                       />
                     </span>
                   </button>
+
+                  {smartOvertimeOn && (
+                    <div className="space-y-1.5">
+                      <span className={`block text-[11px] font-semibold ${textMuted}`}>{t.overtimeModeLabel}</span>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {[
+                          { key: 'ask', label: t.modeAsk },
+                          { key: 'auto', label: t.modeAuto }
+                        ].map((m) => {
+                          const selected = (settings.overtimeMode === 'auto' ? 'auto' : 'ask') === m.key;
+                          return (
+                            <button
+                              key={m.key}
+                              type="button"
+                              onClick={() => updateSettings({ ...settings, overtimeMode: m.key })}
+                              style={selected ? { backgroundColor: neon, borderColor: neon } : undefined}
+                              className={`h-9 rounded-xl border text-[11px] font-bold transition active:scale-95 ${selected ? 'text-white' : bgInput}`}
+                            >
+                              {m.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <p className={`text-[11px] ${textMuted}`}>
+                        {settings.overtimeMode === 'auto' ? t.modeAutoDesc : t.modeAskDesc}
+                      </p>
+                    </div>
+                  )}
 
                   {smartOvertimeOn && geoAuth !== 'always' && (
                     <div

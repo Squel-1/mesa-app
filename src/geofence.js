@@ -60,5 +60,15 @@ export function parseAskOvertime(action, now = Date.now()) {
   const ts = Number(sep >= 0 ? rest.slice(0, sep) : rest);
   const site = sep >= 0 ? rest.slice(sep + 1) : '';
   if (!Number.isFinite(ts) || now - ts > ASK_MAX_AGE_MS || ts - now > 60 * 1000) return null;
-  return { site };
+  return { site, ts };
+}
+
+/** İş yerinde mi? { inside, site, enteredAt(ms) } */
+export async function getGeofenceState() {
+  if (!isGeofenceSupported()) return { inside: false };
+  try {
+    return await Geofence.getState();
+  } catch {
+    return { inside: false };
+  }
 }
