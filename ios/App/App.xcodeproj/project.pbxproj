@@ -169,12 +169,10 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
-				B2F6D1162FF0000100B1C2D3 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				B2F6D1182FF0000100B1C2D3 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -238,7 +236,6 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
-				B2F6D1122FF0000100B1C2D3 /* MesaWidget */,
 			);
 		};
 /* End PBXProject section */
