@@ -112,17 +112,11 @@ workflows:
       - /tmp/xcodebuild.log
 
   # Android: main'e her push'ta Play Store için imzalı AAB üretir
+  # Play Console hazır olunca Codemagic'ten elle başlatılır (otomatik tetiklenmez)
   android-play-release:
     name: MESA Play Store Derlemesi
     max_build_duration: 45
     instance_type: linux_x2
-    triggering:
-      events:
-        - push
-      branch_patterns:
-        - pattern: 'main'
-          include: true
-          source: true
     environment:
       android_signing:
         - mesa_upload_key   # Codemagic > Team settings > Code signing > Android keystores
