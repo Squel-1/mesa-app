@@ -29,15 +29,28 @@ workflows:
           npx cap sync ios
       - name: Build Numarasini Otomatik Artir
         script: |
-          LATEST_BUILD=$(app-store-connect get-latest-testflight-build-number "com.guruyar.mesa" 2>/dev/null || echo 0)
+          set -e
+          # App Store Connect uygulama kimligini (sayisal Apple ID) bundle id'den bul
+          APP_ID=$(app-store-connect apps list \
+            --bundle-id-identifier "com.guruyar.mesa" \
+            --strict-match-identifier \
+            --json | jq -r '.[0].id // empty')
+          if [ -z "$APP_ID" ]; then
+            echo "HATA: App Store Connect'te com.guruyar.mesa uygulamasi bulunamadi." >&2
+            exit 1
+          fi
+          echo "App Store Connect uygulama kimligi: $APP_ID"
+
+          # Daha once yuklenen en yuksek build numarasi (TestFlight + App Store)
+          LATEST_BUILD=$(app-store-connect get-latest-testflight-build-number "$APP_ID" 2>/dev/null | tail -n 1 || true)
           if ! [[ "$LATEST_BUILD" =~ ^[0-9]+$ ]]; then
             LATEST_BUILD=0
           fi
           NEW_BUILD_NUMBER=$((LATEST_BUILD + 1))
-          if [ -n "$CM_BUILD_NUMBER" ] && [ "$NEW_BUILD_NUMBER" -lt "$CM_BUILD_NUMBER" ]; then
-            NEW_BUILD_NUMBER=$CM_BUILD_NUMBER
+          if [ -n "$BUILD_NUMBER" ] && [ "$NEW_BUILD_NUMBER" -lt "$BUILD_NUMBER" ]; then
+            NEW_BUILD_NUMBER=$BUILD_NUMBER
           fi
-          echo "Uygulanacak Build Numarasi: $NEW_BUILD_NUMBER"
+          echo "Son yuklenen build: $LATEST_BUILD -> Yeni build: $NEW_BUILD_NUMBER"
           sed -i '' "s/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = $NEW_BUILD_NUMBER;/g" ios/App/App.xcodeproj/project.pbxproj
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $NEW_BUILD_NUMBER" ios/App/App/Info.plist
       - name: Imzalama Profillerini Uygula
