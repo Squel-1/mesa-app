@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
   Home, Briefcase, Car, ClipboardList, Settings, Play, Square,
   MapPin, Navigation, Users, User, Eye, EyeOff,
@@ -20,7 +20,25 @@ import { syncReminders, ensureNotificationPermission } from './notifications.js'
 import { takePendingAction } from './quickActions.js';
 import { isCloudBackupSupported, cloudStatus, cloudSave, cloudLoad } from './cloudBackup.js';
 import { updateWidget } from './widgetBridge.js';
-import { loadProducts, checkPro, purchasePro, restorePro, onProChanged } from './pro.js';
+import {
+  loadProducts,
+  checkPro,
+  purchasePro,
+  restorePro,
+  onProChanged,
+  isTestBuild,
+  isFeatureLocked,
+  FREE_HISTORY_MONTHS
+} from './pro.js';
+import {
+  isGeofenceSupported,
+  geofenceStatus,
+  requestAlwaysLocation,
+  openLocationSettings,
+  configureGeofence,
+  onGeofenceEvent,
+  parseAskOvertime
+} from './geofence.js';
 
 const LANGUAGES = [
   { code: 'tr', label: 'Türkçe', flag: '🇹🇷' },
@@ -35,7 +53,31 @@ const TRANSLATIONS = {
   tr: {
     proTitle: "MESA Pro",
     proActive: "Pro üyeliğin aktif. Teşekkürler!",
-    proDesc: "Pro ile MESA'nın gelişmesine destek ol.",
+    proDesc: "Pro ile: akıllı ek mesai, Pro widget'ları ve sınırsız geçmiş. MESA'nın gelişmesine de destek olursun.",
+    proTestBuild: "TestFlight sürümünde Pro özellikleri ücretsiz açık.",
+    proBadge: "PRO",
+    proFeatureLocked: "Bu özellik MESA Pro ile açılır.",
+    historyLimitNote: "Ücretsiz sürümde son {months} ayın kayıtları görünür. {n} eski kayıt saklı duruyor; MESA Pro ile tüm geçmişi görebilirsin.",
+    smartOtTitle: "Akıllı Ek Mesai",
+    smartOtDesc: "Normal mesai saatleri dışında (veya pazar günü) kayıtlı bir iş yerine vardığında MESA, ek mesai başlatmak isteyip istemediğini bildirimle sorar.",
+    smartOtToggle: "Akıllı ek mesaiyi aç",
+    smartOtSitesLabel: "İş yerleri",
+    smartOtSiteName: "İş yeri adı (ör. Şantiye)",
+    smartOtAddSite: "Şu anki konumu ekle",
+    smartOtNoSites: "Henüz iş yeri eklenmedi. İş yerindeyken adını yazıp konumu ekle.",
+    smartOtNeedAlways: "Çalışması için konum izninde \"Her Zaman\" seçili olmalı.",
+    smartOtGrant: "İzin ver",
+    smartOtOpenSettings: "Ayarları aç",
+    smartOtIosOnly: "Bu özellik şimdilik yalnızca iPhone'da çalışır.",
+    smartOtAsk: "Ek mesai başlatılsın mı?",
+    smartOtAskBody: "Normal mesai saatleri dışında iş yerine vardın.",
+    smartOtStart: "Mesaiyi başlat",
+    smartOtLater: "Şimdi değil",
+    toastSiteAdded: "İş yeri eklendi",
+    toastSiteLocationFailed: "Konum alınamadı. Konum iznini kontrol et.",
+    widgetWeekLabel: "Bu Hafta",
+    widgetDriveLabel: "Bu Ay Km",
+    widgetProLocked: "Bu widget MESA Pro ile açılır.",
     proRestore: "Satın Alımları Geri Yükle",
     toastProThanks: "MESA Pro aktif!",
     toastProRestored: "Satın alımlar geri yüklendi.",
@@ -291,7 +333,31 @@ const TRANSLATIONS = {
   en: {
     proTitle: "MESA Pro",
     proActive: "Your Pro membership is active. Thank you!",
-    proDesc: "Support MESA's development with Pro.",
+    proDesc: "Pro gives you smart overtime, Pro widgets and unlimited history, and supports MESA's development.",
+    proTestBuild: "Pro features are free in the TestFlight build.",
+    proBadge: "PRO",
+    proFeatureLocked: "This feature is part of MESA Pro.",
+    historyLimitNote: "The free version shows the last {months} months. {n} older records are kept safe; see your full history with MESA Pro.",
+    smartOtTitle: "Smart Overtime",
+    smartOtDesc: "When you arrive at a saved work site outside normal hours (or on Sunday), MESA asks whether to start overtime.",
+    smartOtToggle: "Turn on smart overtime",
+    smartOtSitesLabel: "Work sites",
+    smartOtSiteName: "Site name (e.g. Main site)",
+    smartOtAddSite: "Add current location",
+    smartOtNoSites: "No work sites yet. While at work, type a name and add your location.",
+    smartOtNeedAlways: "Location access must be set to \"Always\" for this to work.",
+    smartOtGrant: "Allow",
+    smartOtOpenSettings: "Open Settings",
+    smartOtIosOnly: "This feature currently works on iPhone only.",
+    smartOtAsk: "Start overtime?",
+    smartOtAskBody: "You arrived at work outside normal hours.",
+    smartOtStart: "Start shift",
+    smartOtLater: "Not now",
+    toastSiteAdded: "Work site added",
+    toastSiteLocationFailed: "Couldn't get your location. Check location access.",
+    widgetWeekLabel: "This Week",
+    widgetDriveLabel: "Km This Month",
+    widgetProLocked: "This widget is part of MESA Pro.",
     proRestore: "Restore Purchases",
     toastProThanks: "MESA Pro is active!",
     toastProRestored: "Purchases restored.",
@@ -547,7 +613,31 @@ const TRANSLATIONS = {
   de: {
     proTitle: "MESA Pro",
     proActive: "Deine Pro-Mitgliedschaft ist aktiv. Danke!",
-    proDesc: "Unterstütze die Entwicklung von MESA mit Pro.",
+    proDesc: "Pro bietet intelligente Überstunden, Pro-Widgets und unbegrenzten Verlauf und unterstützt die Entwicklung von MESA.",
+    proTestBuild: "In der TestFlight-Version sind Pro-Funktionen kostenlos.",
+    proBadge: "PRO",
+    proFeatureLocked: "Diese Funktion gehört zu MESA Pro.",
+    historyLimitNote: "Die kostenlose Version zeigt die letzten {months} Monate. {n} ältere Einträge bleiben gespeichert; mit MESA Pro siehst du den gesamten Verlauf.",
+    smartOtTitle: "Intelligente Überstunden",
+    smartOtDesc: "Wenn du außerhalb der normalen Arbeitszeit (oder sonntags) an einem gespeicherten Arbeitsort ankommst, fragt MESA, ob Überstunden gestartet werden sollen.",
+    smartOtToggle: "Intelligente Überstunden aktivieren",
+    smartOtSitesLabel: "Arbeitsorte",
+    smartOtSiteName: "Name des Arbeitsorts",
+    smartOtAddSite: "Aktuellen Standort hinzufügen",
+    smartOtNoSites: "Noch keine Arbeitsorte. Gib vor Ort einen Namen ein und füge den Standort hinzu.",
+    smartOtNeedAlways: "Der Standortzugriff muss auf \"Immer\" stehen.",
+    smartOtGrant: "Erlauben",
+    smartOtOpenSettings: "Einstellungen öffnen",
+    smartOtIosOnly: "Diese Funktion läuft derzeit nur auf dem iPhone.",
+    smartOtAsk: "Überstunden starten?",
+    smartOtAskBody: "Du bist außerhalb der normalen Arbeitszeit am Arbeitsort angekommen.",
+    smartOtStart: "Schicht starten",
+    smartOtLater: "Nicht jetzt",
+    toastSiteAdded: "Arbeitsort hinzugefügt",
+    toastSiteLocationFailed: "Standort nicht verfügbar. Prüfe den Standortzugriff.",
+    widgetWeekLabel: "Diese Woche",
+    widgetDriveLabel: "Km diesen Monat",
+    widgetProLocked: "Dieses Widget gehört zu MESA Pro.",
     proRestore: "Käufe wiederherstellen",
     toastProThanks: "MESA Pro ist aktiv!",
     toastProRestored: "Käufe wiederhergestellt.",
@@ -803,7 +893,31 @@ const TRANSLATIONS = {
   fr: {
     proTitle: "MESA Pro",
     proActive: "Votre abonnement Pro est actif. Merci !",
-    proDesc: "Soutenez le développement de MESA avec Pro.",
+    proDesc: "Pro offre les heures sup intelligentes, les widgets Pro et l'historique illimité, et soutient le développement de MESA.",
+    proTestBuild: "Les fonctions Pro sont gratuites dans la version TestFlight.",
+    proBadge: "PRO",
+    proFeatureLocked: "Cette fonction fait partie de MESA Pro.",
+    historyLimitNote: "La version gratuite affiche les {months} derniers mois. {n} anciens enregistrements sont conservés ; MESA Pro affiche tout l'historique.",
+    smartOtTitle: "Heures sup intelligentes",
+    smartOtDesc: "Quand vous arrivez sur un lieu de travail enregistré en dehors des heures normales (ou le dimanche), MESA vous demande s'il faut démarrer des heures sup.",
+    smartOtToggle: "Activer les heures sup intelligentes",
+    smartOtSitesLabel: "Lieux de travail",
+    smartOtSiteName: "Nom du lieu",
+    smartOtAddSite: "Ajouter la position actuelle",
+    smartOtNoSites: "Aucun lieu pour l'instant. Sur place, saisissez un nom et ajoutez la position.",
+    smartOtNeedAlways: "L'accès à la position doit être réglé sur \"Toujours\".",
+    smartOtGrant: "Autoriser",
+    smartOtOpenSettings: "Ouvrir les réglages",
+    smartOtIosOnly: "Cette fonction ne marche pour l'instant que sur iPhone.",
+    smartOtAsk: "Démarrer des heures sup ?",
+    smartOtAskBody: "Vous êtes arrivé au travail en dehors des heures normales.",
+    smartOtStart: "Démarrer",
+    smartOtLater: "Pas maintenant",
+    toastSiteAdded: "Lieu ajouté",
+    toastSiteLocationFailed: "Position introuvable. Vérifiez l'accès à la position.",
+    widgetWeekLabel: "Cette semaine",
+    widgetDriveLabel: "Km ce mois",
+    widgetProLocked: "Ce widget fait partie de MESA Pro.",
     proRestore: "Restaurer les achats",
     toastProThanks: "MESA Pro est actif !",
     toastProRestored: "Achats restaurés.",
@@ -1059,7 +1173,31 @@ const TRANSLATIONS = {
   es: {
     proTitle: "MESA Pro",
     proActive: "Tu suscripción Pro está activa. ¡Gracias!",
-    proDesc: "Apoya el desarrollo de MESA con Pro.",
+    proDesc: "Pro incluye horas extra inteligentes, widgets Pro e historial ilimitado, y apoya el desarrollo de MESA.",
+    proTestBuild: "En la versión TestFlight las funciones Pro son gratuitas.",
+    proBadge: "PRO",
+    proFeatureLocked: "Esta función es parte de MESA Pro.",
+    historyLimitNote: "La versión gratuita muestra los últimos {months} meses. {n} registros antiguos se conservan; con MESA Pro ves todo el historial.",
+    smartOtTitle: "Horas extra inteligentes",
+    smartOtDesc: "Al llegar a un lugar de trabajo guardado fuera del horario normal (o en domingo), MESA pregunta si quieres iniciar horas extra.",
+    smartOtToggle: "Activar horas extra inteligentes",
+    smartOtSitesLabel: "Lugares de trabajo",
+    smartOtSiteName: "Nombre del lugar",
+    smartOtAddSite: "Añadir ubicación actual",
+    smartOtNoSites: "Aún no hay lugares. Estando allí, escribe un nombre y añade la ubicación.",
+    smartOtNeedAlways: "El acceso a la ubicación debe estar en \"Siempre\".",
+    smartOtGrant: "Permitir",
+    smartOtOpenSettings: "Abrir Ajustes",
+    smartOtIosOnly: "Por ahora esta función solo funciona en iPhone.",
+    smartOtAsk: "¿Iniciar horas extra?",
+    smartOtAskBody: "Llegaste al trabajo fuera del horario normal.",
+    smartOtStart: "Iniciar turno",
+    smartOtLater: "Ahora no",
+    toastSiteAdded: "Lugar añadido",
+    toastSiteLocationFailed: "No se pudo obtener la ubicación. Revisa el permiso.",
+    widgetWeekLabel: "Esta semana",
+    widgetDriveLabel: "Km este mes",
+    widgetProLocked: "Este widget es parte de MESA Pro.",
     proRestore: "Restaurar compras",
     toastProThanks: "¡MESA Pro está activo!",
     toastProRestored: "Compras restauradas.",
@@ -1315,7 +1453,31 @@ const TRANSLATIONS = {
   ru: {
     proTitle: "MESA Pro",
     proActive: "Ваша подписка Pro активна. Спасибо!",
-    proDesc: "Поддержите развитие MESA с Pro.",
+    proDesc: "Pro даёт умные сверхурочные, Pro-виджеты и неограниченную историю, а также поддерживает развитие MESA.",
+    proTestBuild: "В версии TestFlight функции Pro бесплатны.",
+    proBadge: "PRO",
+    proFeatureLocked: "Эта функция входит в MESA Pro.",
+    historyLimitNote: "Бесплатная версия показывает последние {months} мес. {n} старых записей сохранены; вся история доступна в MESA Pro.",
+    smartOtTitle: "Умные сверхурочные",
+    smartOtDesc: "Когда вы приходите на сохранённое рабочее место вне обычных часов (или в воскресенье), MESA спросит, начать ли сверхурочные.",
+    smartOtToggle: "Включить умные сверхурочные",
+    smartOtSitesLabel: "Рабочие места",
+    smartOtSiteName: "Название места",
+    smartOtAddSite: "Добавить текущее место",
+    smartOtNoSites: "Мест пока нет. На месте введите название и добавьте местоположение.",
+    smartOtNeedAlways: "Доступ к геопозиции должен быть «Всегда».",
+    smartOtGrant: "Разрешить",
+    smartOtOpenSettings: "Открыть настройки",
+    smartOtIosOnly: "Пока эта функция работает только на iPhone.",
+    smartOtAsk: "Начать сверхурочные?",
+    smartOtAskBody: "Вы пришли на работу вне обычных часов.",
+    smartOtStart: "Начать смену",
+    smartOtLater: "Не сейчас",
+    toastSiteAdded: "Место добавлено",
+    toastSiteLocationFailed: "Не удалось определить местоположение. Проверьте доступ.",
+    widgetWeekLabel: "Эта неделя",
+    widgetDriveLabel: "Км за месяц",
+    widgetProLocked: "Этот виджет входит в MESA Pro.",
     proRestore: "Восстановить покупки",
     toastProThanks: "MESA Pro активирован!",
     toastProRestored: "Покупки восстановлены.",
@@ -1608,6 +1770,8 @@ const DEFAULT_SETTINGS = {
   reminderEnd: true,
   reminderMorning: false,
   icloudBackup: true,
+  smartOvertime: false,
+  workSites: [],
   showSalary: false,
   darkMode: true,
   neonColor: '#ff2a5f',
@@ -2527,8 +2691,8 @@ export default function App() {
   // --- RAPOR OLUŞTURMA ---
   const getFilteredWorkReport = () => {
     return reportAllTime
-      ? workLogs
-      : workLogs.filter((w) => w.date.startsWith(reportMonth));
+      ? visibleWorkLogs
+      : visibleWorkLogs.filter((w) => w.date.startsWith(reportMonth));
   };
 
   const handleShareWhatsApp = async () => {
@@ -2833,13 +2997,40 @@ export default function App() {
   const [isPro, setIsPro] = useState(false);
   const [proProducts, setProProducts] = useState([]);
   const [proBusy, setProBusy] = useState(false);
+  const [proTestBuild, setProTestBuild] = useState(false);
 
   useEffect(() => {
     const refresh = () => checkPro().then(setIsPro);
     refresh();
     loadProducts().then(setProProducts);
+    isTestBuild().then(setProTestBuild);
     return onProChanged(refresh);
   }, []);
+
+  // Pro kilidi yalnızca satın alınabilir ürün varken uygulanır; ürünler App Store'da
+  // tanımlanmadan (veya Android/tarayıcıda) kullanıcıdan alınamayan bir şey kilitlenmez.
+  const proGateActive = proProducts.length > 0;
+  const hasProAccess = isPro || !proGateActive;
+  const proLocked = (feature) => isFeatureLocked(feature, hasProAccess);
+
+  // --- SINIRSIZ GEÇMİŞ (ücretsizde son FREE_HISTORY_MONTHS ay) ---
+  const historyCutoff = useMemo(() => {
+    if (!proLocked('unlimitedHistory')) return null;
+    const d = new Date();
+    d.setMonth(d.getMonth() - FREE_HISTORY_MONTHS);
+    return d.toISOString().split('T')[0];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasProAccess]);
+  const visibleWorkLogs = useMemo(
+    () => (historyCutoff ? workLogs.filter((w) => w.date >= historyCutoff) : workLogs),
+    [workLogs, historyCutoff]
+  );
+  const visibleDriveLogs = useMemo(
+    () => (historyCutoff ? driveLogs.filter((d) => d.date >= historyCutoff) : driveLogs),
+    [driveLogs, historyCutoff]
+  );
+  const hiddenHistoryCount =
+    workLogs.length - visibleWorkLogs.length + (driveLogs.length - visibleDriveLogs.length);
 
   const handleBuyPro = async (productId) => {
     if (proBusy) return;
@@ -3215,6 +3406,12 @@ export default function App() {
       } else if (action === 'startDrive') {
         setActiveTab('home');
         if (driveSession.status !== 'driving') handleStartDriving();
+      } else if (action.startsWith('askOvertime:')) {
+        const ask = parseAskOvertime(action);
+        if (ask && activeWorkShift.status !== 'working' && !proLocked('smartOvertime')) {
+          setActiveTab('home');
+          setOvertimePrompt(ask);
+        }
       }
     };
   });
@@ -3227,8 +3424,116 @@ export default function App() {
     };
     check();
     document.addEventListener('visibilitychange', check);
-    return () => document.removeEventListener('visibilitychange', check);
+    // Uygulama açıkken iş yerine girilirse soru hemen gösterilir
+    const removeGeofence = onGeofenceEvent('askOvertime', check);
+    return () => {
+      document.removeEventListener('visibilitychange', check);
+      removeGeofence();
+    };
   }, []);
+
+  // --- AKILLI EK MESAİ (Pro) ---
+  const [overtimePrompt, setOvertimePrompt] = useState(null);
+  const [siteNameInput, setSiteNameInput] = useState('');
+  const [siteBusy, setSiteBusy] = useState(false);
+  const [geoAuth, setGeoAuth] = useState('unknown');
+  const geofenceSupported = isGeofenceSupported();
+  const workSites = Array.isArray(settings.workSites) ? settings.workSites : [];
+  const smartOvertimeOn = settings.smartOvertime === true && !proLocked('smartOvertime');
+
+  useEffect(() => {
+    if (!geofenceSupported) return undefined;
+    const refresh = () => {
+      if (document.visibilityState === 'visible') geofenceStatus().then(setGeoAuth);
+    };
+    refresh();
+    document.addEventListener('visibilitychange', refresh);
+    const removeAuth = onGeofenceEvent('authorizationChanged', (e) => setGeoAuth(e?.status || 'unknown'));
+    return () => {
+      document.removeEventListener('visibilitychange', refresh);
+      removeAuth();
+    };
+  }, [geofenceSupported]);
+
+  useEffect(() => {
+    configureGeofence({
+      enabled: smartOvertimeOn && workSites.length > 0,
+      working: activeWorkShift.status === 'working',
+      normalStart: settings.normalStart,
+      normalEnd: settings.normalEnd,
+      title: 'MESA',
+      body: t.smartOtAsk,
+      sites: workSites.map((w) => ({
+        id: String(w.id),
+        name: w.name || '',
+        lat: Number(w.lat),
+        lng: Number(w.lng),
+        radius: Number(w.radius) || 200
+      }))
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [smartOvertimeOn, workSites, activeWorkShift.status, settings.normalStart, settings.normalEnd, settings.language, geoAuth]);
+
+  const toggleSmartOvertime = async () => {
+    if (proLocked('smartOvertime')) {
+      showToast(t.proFeatureLocked);
+      return;
+    }
+    const next = settings.smartOvertime !== true;
+    updateSettings({ ...settings, smartOvertime: next });
+    if (next && geofenceSupported && geoAuth !== 'always') {
+      try {
+        setGeoAuth(await requestAlwaysLocation());
+      } catch {
+        // izin istenemedi; kart üzerindeki uyarı kullanıcıyı yönlendirir
+      }
+    }
+  };
+
+  const handleGrantAlways = async () => {
+    if (geoAuth === 'denied' || geoAuth === 'whenInUse') {
+      // "Her Zaman" yükseltmesi bir kez sorulur; sonrası Ayarlar'dan yapılır
+      const status = await requestAlwaysLocation().catch(() => geoAuth);
+      setGeoAuth(status);
+      if (status !== 'always') openLocationSettings();
+    } else {
+      setGeoAuth(await requestAlwaysLocation().catch(() => geoAuth));
+    }
+  };
+
+  const handleAddWorkSite = async () => {
+    if (siteBusy) return;
+    setSiteBusy(true);
+    try {
+      const pos = await getDevicePosition();
+      const name = siteNameInput.trim() || `${t.smartOtSitesLabel} ${workSites.length + 1}`;
+      updateSettings({
+        ...settings,
+        workSites: [
+          ...workSites,
+          { id: Date.now(), name, lat: pos.latitude, lng: pos.longitude, radius: 200 }
+        ]
+      });
+      setSiteNameInput('');
+      showToast(t.toastSiteAdded);
+    } catch {
+      showToast(t.toastSiteLocationFailed);
+    } finally {
+      setSiteBusy(false);
+    }
+  };
+
+  const handleRemoveWorkSite = (id) => {
+    updateSettings({ ...settings, workSites: workSites.filter((w) => w.id !== id) });
+  };
+
+  const handleOvertimePromptStart = () => {
+    const site = overtimePrompt?.site;
+    setOvertimePrompt(null);
+    if (activeWorkShift.status === 'working') return;
+    handleStartWorkShift();
+    if (site) setWorkForm((prev) => ({ ...prev, site }));
+  };
 
   // --- TEMA & NEON STİL DEĞİŞKENLERİ ---
   const isDark = settings.darkMode;
@@ -3236,6 +3541,20 @@ export default function App() {
   const isCustomColor = !NEON_PRESETS.some((p) => p.hex.toLowerCase() === neon.toLowerCase());
 
   // --- WIDGET ---
+  // Haftanın pazartesisi (yerel)
+  const weekStartKey = (() => {
+    const d = new Date();
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return d.toISOString().split('T')[0];
+  })();
+  const totalOvertimeWeek = workLogs
+    .filter((item) => item.date >= weekStartKey)
+    .reduce((acc, item) => acc + item.overtimeMinutes, 0);
+  const monthDriveKm = driveLogs
+    .filter((d) => d.date.startsWith(currentMonthKey) && typeof d.distanceKm === 'number')
+    .reduce((acc, d) => acc + d.distanceKm, 0);
+  const proWidgetsUnlocked = !proLocked('proWidgets');
+
   useEffect(() => {
     updateWidget({
       monthLabel: t.thisMonthOvertime,
@@ -3244,10 +3563,25 @@ export default function App() {
       startTimestamp: activeWorkShift.status === 'working' ? activeWorkShift.startTimestamp : null,
       workingLabel: t.statusWorkActive,
       idleLabel: t.statusReady,
-      accentHex: neon
+      accentHex: neon,
+      isPro: proWidgetsUnlocked,
+      weekLabel: t.widgetWeekLabel,
+      weekOvertime: formatDuration(totalOvertimeWeek),
+      driveLabel: t.widgetDriveLabel,
+      monthDriveKm: formatDistanceKm(monthDriveKm) || `0 ${t.unitKm}`,
+      proLockedLabel: t.widgetProLocked
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [totalOvertimeMonth, activeWorkShift.status, activeWorkShift.startTimestamp, neon, settings.language]);
+  }, [
+    totalOvertimeMonth,
+    totalOvertimeWeek,
+    monthDriveKm,
+    proWidgetsUnlocked,
+    activeWorkShift.status,
+    activeWorkShift.startTimestamp,
+    neon,
+    settings.language
+  ]);
 
   const hasAnyClearSelected =
     clearSelection.workLogs || clearSelection.driveLogs || clearSelection.customSettings;
@@ -3258,6 +3592,30 @@ export default function App() {
       ? `0 0 14px -4px ${neon}55, inset 0 1px 0 0 ${neon}33`
       : `0 2px 12px -4px ${neon}40`
   };
+  const proBadge = (
+    <span
+      style={{ backgroundColor: `${neon}22`, color: neon }}
+      className="text-[10px] font-extrabold px-1.5 py-0.5 rounded inline-flex items-center gap-1"
+    >
+      <Crown size={10} />
+      {t.proBadge}
+    </span>
+  );
+
+  const historyLimitBanner = (
+    <div
+      style={{ borderColor: `${neon}66`, backgroundColor: `${neon}10` }}
+      className="p-3 rounded-2xl border flex items-start gap-2.5"
+    >
+      <Crown size={16} style={{ color: neon }} className="shrink-0 mt-0.5" />
+      <p className="text-[11px] font-semibold leading-snug">
+        {t.historyLimitNote
+          .replace('{months}', String(FREE_HISTORY_MONTHS))
+          .replace('{n}', String(hiddenHistoryCount))}
+      </p>
+    </div>
+  );
+
   const neonLineStyle = {
     background: `linear-gradient(90deg, transparent, ${neon}, transparent)`,
     boxShadow: `0 0 8px ${neon}`
@@ -3291,7 +3649,7 @@ export default function App() {
 
   const isPointAUnresolved = isUnresolvedLocation(driveSession.initialPointA);
 
-  const filteredVehicleDriveLogs = driveLogs.filter((d) => {
+  const filteredVehicleDriveLogs = visibleDriveLogs.filter((d) => {
     const matchesDate = showAllVehicleDates || d.date === vehicleDateFilter;
     const matchesVehicle =
       settings.vehicles.length <= 1 ||
@@ -3324,6 +3682,45 @@ export default function App() {
       )}
 
       {/* DİL SEÇİM MODALI */}
+      {overtimePrompt && (
+        <div
+          onClick={() => setOvertimePrompt(null)}
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={neonCardStyle}
+            className={`${bgCard} w-full max-w-md rounded-2xl border p-4 space-y-3.5`}
+          >
+            <div className="flex items-center gap-2">
+              <Clock size={18} style={{ color: neon }} />
+              <h3 className="text-sm font-bold">{t.smartOtAsk}</h3>
+            </div>
+            <p className={`text-xs ${textMuted}`}>
+              {overtimePrompt.site ? `${overtimePrompt.site} · ` : ''}
+              {t.smartOtAskBody}
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setOvertimePrompt(null)}
+                className={`h-11 rounded-xl border text-xs font-bold ${bgInput}`}
+              >
+                {t.smartOtLater}
+              </button>
+              <button
+                type="button"
+                onClick={handleOvertimePromptStart}
+                style={{ backgroundColor: neon, borderColor: neon }}
+                className="h-11 rounded-xl border text-xs font-bold text-white active:scale-95"
+              >
+                {t.smartOtStart}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {languageModalOpen && (
         <div
           onClick={() => setLanguageModalOpen(false)}
@@ -5099,6 +5496,8 @@ export default function App() {
                     {t.noDrivesOnDate}
                   </p>
                 )}
+
+                {driveLogs.length > visibleDriveLogs.length && historyLimitBanner}
               </div>
             </div>
           </div>
@@ -5107,6 +5506,7 @@ export default function App() {
         {/* ==================== 4. GEÇMİŞ & RAPOR (SADE LOG) ==================== */}
         {activeTab === 'log' && (
           <div className="space-y-3">
+            {hiddenHistoryCount > 0 && historyLimitBanner}
             <div style={neonCardStyle} className={`${bgCard} p-3.5 rounded-2xl border space-y-2.5`}>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold flex items-center gap-1.5">
@@ -5133,7 +5533,7 @@ export default function App() {
             </div>
 
             <div className="space-y-2.5">
-              {workLogs
+              {visibleWorkLogs
                 .filter((w) => showAllLogs || w.date === logDateFilter)
                 .map((w) => (
                   <div
@@ -5200,7 +5600,7 @@ export default function App() {
                   </div>
                 ))}
 
-              {workLogs.filter((w) => showAllLogs || w.date === logDateFilter).length === 0 && (
+              {visibleWorkLogs.filter((w) => showAllLogs || w.date === logDateFilter).length === 0 && (
                 <p className={`text-center text-xs py-10 ${textMuted}`}>
                   {t.noLogsOnDate}
                 </p>
@@ -5308,6 +5708,105 @@ export default function App() {
                   </span>
                 </button>
               ))}
+            </div>
+
+            {/* AKILLI EK MESAİ (Pro) */}
+            <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3`}>
+              <h2 className="text-sm font-bold flex items-center gap-2">
+                <MapPin size={16} style={{ color: neon }} />
+                <span>{t.smartOtTitle}</span>
+                {proBadge}
+              </h2>
+              <p className={`text-xs ${textMuted}`}>{t.smartOtDesc}</p>
+
+              {proLocked('smartOvertime') ? (
+                <p className="text-xs font-semibold" style={{ color: neon }}>
+                  {t.proFeatureLocked}
+                </p>
+              ) : !geofenceSupported ? (
+                <p className={`text-xs font-semibold ${textMuted}`}>{t.smartOtIosOnly}</p>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={toggleSmartOvertime}
+                    className="w-full flex items-center justify-between gap-3 text-left"
+                  >
+                    <span className="text-xs font-semibold">{t.smartOtToggle}</span>
+                    <span
+                      style={{ backgroundColor: smartOvertimeOn ? neon : undefined }}
+                      className={`relative w-11 h-6 rounded-full shrink-0 transition ${smartOvertimeOn ? '' : isDark ? 'bg-slate-700' : 'bg-slate-300'}`}
+                    >
+                      <span
+                        className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${smartOvertimeOn ? 'left-[22px]' : 'left-0.5'}`}
+                      />
+                    </span>
+                  </button>
+
+                  {smartOvertimeOn && geoAuth !== 'always' && (
+                    <div
+                      style={{ borderColor: `${neon}66` }}
+                      className="p-2.5 rounded-xl border flex items-center justify-between gap-2"
+                    >
+                      <span className="text-[11px] font-semibold">{t.smartOtNeedAlways}</span>
+                      <button
+                        type="button"
+                        onClick={handleGrantAlways}
+                        style={{ backgroundColor: neon }}
+                        className="h-8 px-3 rounded-lg text-[11px] font-bold text-white shrink-0"
+                      >
+                        {geoAuth === 'denied' || geoAuth === 'whenInUse' ? t.smartOtOpenSettings : t.smartOtGrant}
+                      </button>
+                    </div>
+                  )}
+
+                  {smartOvertimeOn && (
+                    <div className="space-y-2">
+                      <span className={`block text-[11px] font-semibold ${textMuted}`}>{t.smartOtSitesLabel}</span>
+                      {workSites.length === 0 && (
+                        <p className={`text-[11px] ${textMuted}`}>{t.smartOtNoSites}</p>
+                      )}
+                      {workSites.map((site) => (
+                        <div
+                          key={site.id}
+                          className={`flex items-center justify-between gap-2 px-3 h-10 rounded-xl border ${bgInput}`}
+                        >
+                          <span className="text-xs font-semibold truncate flex items-center gap-1.5">
+                            <MapPin size={12} style={{ color: neon }} />
+                            {site.name}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveWorkSite(site.id)}
+                            className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-rose-500 shrink-0"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      ))}
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={siteNameInput}
+                          onChange={(e) => setSiteNameInput(e.target.value)}
+                          placeholder={t.smartOtSiteName}
+                          className={`${inputBaseClass} flex-1 min-w-0`}
+                        />
+                        <button
+                          type="button"
+                          disabled={siteBusy || workSites.length >= 20}
+                          onClick={handleAddWorkSite}
+                          style={{ backgroundColor: neon }}
+                          className="h-11 px-3 rounded-xl text-[11px] font-bold text-white shrink-0 flex items-center gap-1 active:scale-95 disabled:opacity-60"
+                        >
+                          <Plus size={14} />
+                          <span>{t.smartOtAddSite}</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
             </div>
 
             {/* 3. MESAİ ÜCRETİ & GÖSTER/GİZLE */}
@@ -5494,6 +5993,11 @@ export default function App() {
                   <span>{t.proTitle}</span>
                 </h2>
                 <p className={`text-xs ${textMuted}`}>{isPro ? t.proActive : t.proDesc}</p>
+                {proTestBuild && (
+                  <p className="text-[11px] font-semibold" style={{ color: neon }}>
+                    {t.proTestBuild}
+                  </p>
+                )}
                 {!isPro && (
                   <div className="space-y-2">
                     {proProducts.map((p) => (

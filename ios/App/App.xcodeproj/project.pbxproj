@@ -25,6 +25,7 @@
 		B2F6D1092FF0000100B1C2D3 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B2F6D1072FF0000100B1C2D3 /* WidgetKit.framework */; };
 		B2F6D1102FF0000100B1C2D3 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B2F6D1082FF0000100B1C2D3 /* SwiftUI.framework */; };
 		A1E5C00A2FF0000100A1B2C3 /* StorePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1E5C0092FF0000100A1B2C3 /* StorePlugin.swift */; };
+		A1E5C0412FF0000100A1B2C3 /* GeofencePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1E5C0402FF0000100A1B2C3 /* GeofencePlugin.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -75,6 +76,7 @@
 		B2F6D1072FF0000100B1C2D3 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		B2F6D1082FF0000100B1C2D3 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		A1E5C0092FF0000100A1B2C3 /* StorePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorePlugin.swift; sourceTree = "<group>"; };
+		A1E5C0402FF0000100A1B2C3 /* GeofencePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeofencePlugin.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -124,6 +126,7 @@
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
 				A1E5C0002FF0000100A1B2C3 /* QuickActions.swift */,
 				A1E5C0092FF0000100A1B2C3 /* StorePlugin.swift */,
+				A1E5C0402FF0000100A1B2C3 /* GeofencePlugin.swift */,
 				A1E5C0072FF0000100A1B2C3 /* WidgetBridgePlugin.swift */,
 				A1E5C0062FF0000100A1B2C3 /* App.entitlements */,
 				A1E5C0042FF0000100A1B2C3 /* MainViewController.swift */,
@@ -275,6 +278,7 @@
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				A1E5C0012FF0000100A1B2C3 /* QuickActions.swift in Sources */,
 				A1E5C00A2FF0000100A1B2C3 /* StorePlugin.swift in Sources */,
+				A1E5C0412FF0000100A1B2C3 /* GeofencePlugin.swift in Sources */,
 				A1E5C0082FF0000100A1B2C3 /* WidgetBridgePlugin.swift in Sources */,
 				A1E5C0052FF0000100A1B2C3 /* MainViewController.swift in Sources */,
 				A1E5C0032FF0000100A1B2C3 /* CloudBackupPlugin.swift in Sources */,

@@ -12,7 +12,8 @@ public class StorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "getProducts", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "purchase", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "restore", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "getEntitlements", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "getEntitlements", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "isTestFlight", returnType: CAPPluginReturnPromise)
     ]
 
     private var updatesTask: Task<Void, Never>?
@@ -30,6 +31,13 @@ public class StorePlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     deinit { updatesTask?.cancel() }
+
+    /// TestFlight (ve geliştirme) derlemelerinde makbuz "sandboxReceipt" olur.
+    /// Bu derlemelerde Pro ücretsiz açılır; App Store sürümünü etkilemez.
+    @objc func isTestFlight(_ call: CAPPluginCall) {
+        let receipt = Bundle.main.appStoreReceiptURL?.lastPathComponent ?? ""
+        call.resolve(["value": receipt == "sandboxReceipt"])
+    }
 
     @objc func getProducts(_ call: CAPPluginCall) {
         let ids = call.getArray("ids", String.self) ?? []

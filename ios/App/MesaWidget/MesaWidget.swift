@@ -10,6 +10,13 @@ struct MesaSnapshot: Codable {
     var workingLabel: String = "Mesai Aktif"
     var idleLabel: String = "Hazır"
     var accentHex: String = "#ff2a5f"
+    // Pro widget alanları (eski kayıtlarda olmayabilir)
+    var isPro: Bool? = nil
+    var weekLabel: String? = nil
+    var weekOvertime: String? = nil
+    var driveLabel: String? = nil
+    var monthDriveKm: String? = nil
+    var proLockedLabel: String? = nil
 
     static let appGroup = "group.com.guruyar.mesa"
     static let key = "widget_snapshot"
@@ -126,7 +133,70 @@ struct MesaWidgetEntryView: View {
     }
 }
 
-@main
+// MARK: - Pro: Detay widget'ı (orta boy)
+
+struct MesaDetailView: View {
+    let entry: MesaEntry
+
+    var snap: MesaSnapshot { entry.snapshot }
+    var accent: Color { Color(hex: snap.accentHex) }
+
+    var startDate: Date? {
+        guard snap.working, let ts = snap.startTimestamp else { return nil }
+        return Date(timeIntervalSince1970: ts / 1000)
+    }
+
+    func stat(_ label: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label).font(.caption2).foregroundColor(.secondary).lineLimit(1)
+            Text(value).font(.headline).bold().lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("MESA").font(.headline).bold().foregroundColor(accent)
+                Text("PRO").font(.caption2).bold().foregroundColor(accent)
+                Spacer()
+                if let start = startDate {
+                    Circle().fill(accent).frame(width: 8, height: 8)
+                    Text(start, style: .timer).font(.subheadline).bold().monospacedDigit()
+                        .multilineTextAlignment(.trailing)
+                } else {
+                    Text(snap.idleLabel).font(.caption).foregroundColor(.secondary)
+                }
+            }
+            if snap.isPro == true {
+                HStack(alignment: .top, spacing: 8) {
+                    stat(snap.weekLabel ?? "Bu Hafta", snap.weekOvertime ?? "-")
+                    stat(snap.monthLabel, snap.monthOvertime)
+                    stat(snap.driveLabel ?? "Bu Ay Km", snap.monthDriveKm ?? "-")
+                }
+            } else {
+                Spacer(minLength: 0)
+                Text(snap.proLockedLabel ?? "Bu widget MESA Pro ile açılır.")
+                    .font(.caption).foregroundColor(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(2)
+    }
+}
+
+struct MesaDetailEntryView: View {
+    let entry: MesaEntry
+    var body: some View {
+        if #available(iOS 17.0, *) {
+            MesaDetailView(entry: entry)
+                .containerBackground(.fill.tertiary, for: .widget)
+        } else {
+            MesaDetailView(entry: entry).padding()
+        }
+    }
+}
+
 struct MesaWidget: Widget {
     let kind = "MesaWidget"
 
@@ -137,5 +207,26 @@ struct MesaWidget: Widget {
         .configurationDisplayName("MESA")
         .description("Bu ayki ek mesai ve aktif mesai süresi.")
         .supportedFamilies([.systemSmall, .accessoryRectangular, .accessoryInline])
+    }
+}
+
+struct MesaDetailWidget: Widget {
+    let kind = "MesaDetailWidget"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: MesaProvider()) { entry in
+            MesaDetailEntryView(entry: entry)
+        }
+        .configurationDisplayName("MESA Detay (Pro)")
+        .description("Haftalık ve aylık ek mesai, bu ayki km ve aktif mesai.")
+        .supportedFamilies([.systemMedium])
+    }
+}
+
+@main
+struct MesaWidgets: WidgetBundle {
+    var body: some Widget {
+        MesaWidget()
+        MesaDetailWidget()
     }
 }

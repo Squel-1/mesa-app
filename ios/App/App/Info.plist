@@ -3,7 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>MESA, sürüş kaydının başlangıç ve bitiş noktalarını (il / ilçe) ve gidilen kilometreyi otomatik bulmak için konumunuzu yalnızca siz sürüş başlatırken veya bitirirken kullanır.</string>
+	<string>MESA, sürüş kaydının başlangıç ve bitiş noktalarını (il / ilçe) ve gidilen kilometreyi otomatik bulmak için ve iş yeri eklediğinizde o yerin konumunu kaydetmek için konumunuzu kullanır.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Akıllı ek mesai açıksa MESA, kaydettiğiniz iş yerlerine normal mesai saatleri dışında vardığınızda "Ek mesai başlatılsın mı?" diye sormak için uygulama kapalıyken de iş yerine girişinizi algılar. Konumunuz cihazdan çıkmaz.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>CAPACITOR_DEBUG</key>

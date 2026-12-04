@@ -7,5 +7,6 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(CloudBackupPlugin())
         bridge?.registerPluginInstance(WidgetBridgePlugin())
         bridge?.registerPluginInstance(StorePlugin())
+        bridge?.registerPluginInstance(GeofencePlugin())
     }
 }
