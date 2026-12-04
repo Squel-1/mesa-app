@@ -6,7 +6,7 @@ import {
   Palette, Building2, ArrowRight, Pipette, Share2, FileSpreadsheet,
   AlertTriangle, ChevronDown, ChevronUp, X, RefreshCw, ChevronRight,
   Smartphone, Pencil, Check, Globe, Database, Download, Upload,
-  Filter, Route, FileText, Bell, Cloud, Crown
+  Filter, Route, FileText, Bell, Cloud
 } from 'lucide-react';
 
 import { Capacitor } from '@capacitor/core';
@@ -26,16 +26,6 @@ import { takeAutoOvertimeRecords } from './autoOvertime.js';
 import { takePendingAction } from './quickActions.js';
 import { isCloudBackupSupported, cloudStatus, cloudSave, cloudLoad } from './cloudBackup.js';
 import { updateWidget } from './widgetBridge.js';
-import {
-  loadProducts,
-  checkPro,
-  purchasePro,
-  restorePro,
-  onProChanged,
-  isTestBuild,
-  isFeatureLocked,
-  FREE_HISTORY_MONTHS
-} from './pro.js';
 import {
   isGeofenceSupported,
   geofenceStatus,
@@ -58,13 +48,6 @@ const LANGUAGES = [
 
 const TRANSLATIONS = {
   tr: {
-    proTitle: "MESA Pro",
-    proActive: "Pro üyeliğin aktif. Teşekkürler!",
-    proDesc: "Pro ile: akıllı ek mesai, Pro widget'ları ve sınırsız geçmiş. MESA'nın gelişmesine de destek olursun.",
-    proTestBuild: "TestFlight sürümünde Pro özellikleri ücretsiz açık.",
-    proBadge: "PRO",
-    proFeatureLocked: "Bu özellik MESA Pro ile açılır.",
-    historyLimitNote: "Ücretsiz sürümde son {months} ayın kayıtları görünür. {n} eski kayıt saklı duruyor; MESA Pro ile tüm geçmişi görebilirsin.",
     smartOtTitle: "Akıllı Ek Mesai",
     smartOtDesc: "Kayıtlı iş yerindeyken normal çıkış saatin geçerse ya da normal saatler dışında (veya pazar) iş yerine gelirsen MESA ek mesaiyi sorar ya da otomatik kaydeder.",
     smartOtToggle: "Akıllı ek mesaiyi aç",
@@ -84,12 +67,6 @@ const TRANSLATIONS = {
     toastSiteLocationFailed: "Konum alınamadı. Konum iznini kontrol et.",
     widgetWeekLabel: "Bu Hafta",
     widgetDriveLabel: "Bu Ay Km",
-    widgetProLocked: "Bu widget MESA Pro ile açılır.",
-    proRestore: "Satın Alımları Geri Yükle",
-    toastProThanks: "MESA Pro aktif!",
-    toastProRestored: "Satın alımlar geri yüklendi.",
-    toastProNone: "Geri yüklenecek satın alım bulunamadı.",
-    toastProError: "İşlem tamamlanamadı.",
     icloudTitle: "iCloud Yedekleme",
     icloudAuto: "Verileri otomatik olarak iCloud'a yedekle",
     icloudLast: "Son yedek",
@@ -349,13 +326,6 @@ const TRANSLATIONS = {
     csvTotal: 'TOPLAM'
   },
   en: {
-    proTitle: "MESA Pro",
-    proActive: "Your Pro membership is active. Thank you!",
-    proDesc: "Pro gives you smart overtime, Pro widgets and unlimited history, and supports MESA's development.",
-    proTestBuild: "Pro features are free in the TestFlight build.",
-    proBadge: "PRO",
-    proFeatureLocked: "This feature is part of MESA Pro.",
-    historyLimitNote: "The free version shows the last {months} months. {n} older records are kept safe; see your full history with MESA Pro.",
     smartOtTitle: "Smart Overtime",
     smartOtDesc: "If you're still at a saved work site after your normal end time, or arrive outside normal hours (or on Sunday), MESA asks about overtime or records it automatically.",
     smartOtToggle: "Turn on smart overtime",
@@ -375,12 +345,6 @@ const TRANSLATIONS = {
     toastSiteLocationFailed: "Couldn't get your location. Check location access.",
     widgetWeekLabel: "This Week",
     widgetDriveLabel: "Km This Month",
-    widgetProLocked: "This widget is part of MESA Pro.",
-    proRestore: "Restore Purchases",
-    toastProThanks: "MESA Pro is active!",
-    toastProRestored: "Purchases restored.",
-    toastProNone: "No purchases to restore.",
-    toastProError: "The operation could not be completed.",
     icloudTitle: "iCloud Backup",
     icloudAuto: "Automatically back up data to iCloud",
     icloudLast: "Last backup",
@@ -640,13 +604,6 @@ const TRANSLATIONS = {
     csvTotal: 'TOTAL'
   },
   de: {
-    proTitle: "MESA Pro",
-    proActive: "Deine Pro-Mitgliedschaft ist aktiv. Danke!",
-    proDesc: "Pro bietet intelligente Überstunden, Pro-Widgets und unbegrenzten Verlauf und unterstützt die Entwicklung von MESA.",
-    proTestBuild: "In der TestFlight-Version sind Pro-Funktionen kostenlos.",
-    proBadge: "PRO",
-    proFeatureLocked: "Diese Funktion gehört zu MESA Pro.",
-    historyLimitNote: "Die kostenlose Version zeigt die letzten {months} Monate. {n} ältere Einträge bleiben gespeichert; mit MESA Pro siehst du den gesamten Verlauf.",
     smartOtTitle: "Intelligente Überstunden",
     smartOtDesc: "Bist du nach Feierabend noch an einem gespeicherten Arbeitsort oder kommst außerhalb der Arbeitszeit (oder sonntags) an, fragt MESA nach Überstunden oder erfasst sie automatisch.",
     smartOtToggle: "Intelligente Überstunden aktivieren",
@@ -666,12 +623,6 @@ const TRANSLATIONS = {
     toastSiteLocationFailed: "Standort nicht verfügbar. Prüfe den Standortzugriff.",
     widgetWeekLabel: "Diese Woche",
     widgetDriveLabel: "Km diesen Monat",
-    widgetProLocked: "Dieses Widget gehört zu MESA Pro.",
-    proRestore: "Käufe wiederherstellen",
-    toastProThanks: "MESA Pro ist aktiv!",
-    toastProRestored: "Käufe wiederhergestellt.",
-    toastProNone: "Keine Käufe zum Wiederherstellen.",
-    toastProError: "Vorgang fehlgeschlagen.",
     icloudTitle: "iCloud-Backup",
     icloudAuto: "Daten automatisch in iCloud sichern",
     icloudLast: "Letztes Backup",
@@ -931,13 +882,6 @@ const TRANSLATIONS = {
     csvTotal: 'GESAMT'
   },
   fr: {
-    proTitle: "MESA Pro",
-    proActive: "Votre abonnement Pro est actif. Merci !",
-    proDesc: "Pro offre les heures sup intelligentes, les widgets Pro et l'historique illimité, et soutient le développement de MESA.",
-    proTestBuild: "Les fonctions Pro sont gratuites dans la version TestFlight.",
-    proBadge: "PRO",
-    proFeatureLocked: "Cette fonction fait partie de MESA Pro.",
-    historyLimitNote: "La version gratuite affiche les {months} derniers mois. {n} anciens enregistrements sont conservés ; MESA Pro affiche tout l'historique.",
     smartOtTitle: "Heures sup intelligentes",
     smartOtDesc: "Si vous êtes encore sur un lieu de travail enregistré après l'heure de fin, ou arrivez hors des heures normales (ou le dimanche), MESA propose des heures sup ou les enregistre automatiquement.",
     smartOtToggle: "Activer les heures sup intelligentes",
@@ -957,12 +901,6 @@ const TRANSLATIONS = {
     toastSiteLocationFailed: "Position introuvable. Vérifiez l'accès à la position.",
     widgetWeekLabel: "Cette semaine",
     widgetDriveLabel: "Km ce mois",
-    widgetProLocked: "Ce widget fait partie de MESA Pro.",
-    proRestore: "Restaurer les achats",
-    toastProThanks: "MESA Pro est actif !",
-    toastProRestored: "Achats restaurés.",
-    toastProNone: "Aucun achat à restaurer.",
-    toastProError: "L'opération a échoué.",
     icloudTitle: "Sauvegarde iCloud",
     icloudAuto: "Sauvegarder automatiquement sur iCloud",
     icloudLast: "Dernière sauvegarde",
@@ -1222,13 +1160,6 @@ const TRANSLATIONS = {
     csvTotal: 'TOTAL'
   },
   es: {
-    proTitle: "MESA Pro",
-    proActive: "Tu suscripción Pro está activa. ¡Gracias!",
-    proDesc: "Pro incluye horas extra inteligentes, widgets Pro e historial ilimitado, y apoya el desarrollo de MESA.",
-    proTestBuild: "En la versión TestFlight las funciones Pro son gratuitas.",
-    proBadge: "PRO",
-    proFeatureLocked: "Esta función es parte de MESA Pro.",
-    historyLimitNote: "La versión gratuita muestra los últimos {months} meses. {n} registros antiguos se conservan; con MESA Pro ves todo el historial.",
     smartOtTitle: "Horas extra inteligentes",
     smartOtDesc: "Si sigues en un lugar de trabajo guardado después de tu hora de salida, o llegas fuera del horario normal (o en domingo), MESA pregunta por horas extra o las registra automáticamente.",
     smartOtToggle: "Activar horas extra inteligentes",
@@ -1248,12 +1179,6 @@ const TRANSLATIONS = {
     toastSiteLocationFailed: "No se pudo obtener la ubicación. Revisa el permiso.",
     widgetWeekLabel: "Esta semana",
     widgetDriveLabel: "Km este mes",
-    widgetProLocked: "Este widget es parte de MESA Pro.",
-    proRestore: "Restaurar compras",
-    toastProThanks: "¡MESA Pro está activo!",
-    toastProRestored: "Compras restauradas.",
-    toastProNone: "No hay compras para restaurar.",
-    toastProError: "No se pudo completar la operación.",
     icloudTitle: "Copia en iCloud",
     icloudAuto: "Copiar datos automáticamente en iCloud",
     icloudLast: "Última copia",
@@ -1513,13 +1438,6 @@ const TRANSLATIONS = {
     csvTotal: 'TOTAL'
   },
   ru: {
-    proTitle: "MESA Pro",
-    proActive: "Ваша подписка Pro активна. Спасибо!",
-    proDesc: "Pro даёт умные сверхурочные, Pro-виджеты и неограниченную историю, а также поддерживает развитие MESA.",
-    proTestBuild: "В версии TestFlight функции Pro бесплатны.",
-    proBadge: "PRO",
-    proFeatureLocked: "Эта функция входит в MESA Pro.",
-    historyLimitNote: "Бесплатная версия показывает последние {months} мес. {n} старых записей сохранены; вся история доступна в MESA Pro.",
     smartOtTitle: "Умные сверхурочные",
     smartOtDesc: "Если после конца рабочего дня вы ещё на сохранённом рабочем месте или пришли вне обычных часов (или в воскресенье), MESA спросит о сверхурочных или запишет их автоматически.",
     smartOtToggle: "Включить умные сверхурочные",
@@ -1539,12 +1457,6 @@ const TRANSLATIONS = {
     toastSiteLocationFailed: "Не удалось определить местоположение. Проверьте доступ.",
     widgetWeekLabel: "Эта неделя",
     widgetDriveLabel: "Км за месяц",
-    widgetProLocked: "Этот виджет входит в MESA Pro.",
-    proRestore: "Восстановить покупки",
-    toastProThanks: "MESA Pro активирован!",
-    toastProRestored: "Покупки восстановлены.",
-    toastProNone: "Нет покупок для восстановления.",
-    toastProError: "Не удалось выполнить операцию.",
     icloudTitle: "Резервная копия iCloud",
     icloudAuto: "Автоматически сохранять данные в iCloud",
     icloudLast: "Последняя копия",
@@ -3053,73 +2965,9 @@ export default function App() {
     return true;
   };
 
-  // --- MESA PRO ---
-  const [isPro, setIsPro] = useState(false);
-  const [proProducts, setProProducts] = useState([]);
-  const [proBusy, setProBusy] = useState(false);
-  const [proTestBuild, setProTestBuild] = useState(false);
-
-  useEffect(() => {
-    const refresh = () => checkPro().then(setIsPro);
-    refresh();
-    loadProducts().then(setProProducts);
-    isTestBuild().then(setProTestBuild);
-    return onProChanged(refresh);
-  }, []);
-
-  // Pro kilidi yalnızca satın alınabilir ürün varken uygulanır; ürünler App Store'da
-  // tanımlanmadan (veya Android/tarayıcıda) kullanıcıdan alınamayan bir şey kilitlenmez.
-  const proGateActive = proProducts.length > 0;
-  const hasProAccess = isPro || !proGateActive;
-  const proLocked = (feature) => isFeatureLocked(feature, hasProAccess);
-
-  // --- SINIRSIZ GEÇMİŞ (ücretsizde son FREE_HISTORY_MONTHS ay) ---
-  const historyCutoff = useMemo(() => {
-    if (!proLocked('unlimitedHistory')) return null;
-    const d = new Date();
-    d.setMonth(d.getMonth() - FREE_HISTORY_MONTHS);
-    return d.toISOString().split('T')[0];
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasProAccess]);
-  const visibleWorkLogs = useMemo(
-    () => (historyCutoff ? workLogs.filter((w) => w.date >= historyCutoff) : workLogs),
-    [workLogs, historyCutoff]
-  );
-  const visibleDriveLogs = useMemo(
-    () => (historyCutoff ? driveLogs.filter((d) => d.date >= historyCutoff) : driveLogs),
-    [driveLogs, historyCutoff]
-  );
-  const hiddenHistoryCount =
-    workLogs.length - visibleWorkLogs.length + (driveLogs.length - visibleDriveLogs.length);
-
-  const handleBuyPro = async (productId) => {
-    if (proBusy) return;
-    setProBusy(true);
-    try {
-      if (await purchasePro(productId)) {
-        setIsPro(true);
-        showToast(t.toastProThanks);
-      }
-    } catch {
-      showToast(t.toastProError);
-    } finally {
-      setProBusy(false);
-    }
-  };
-
-  const handleRestorePro = async () => {
-    if (proBusy) return;
-    setProBusy(true);
-    try {
-      const ok = await restorePro();
-      setIsPro(ok);
-      showToast(ok ? t.toastProRestored : t.toastProNone);
-    } catch {
-      showToast(t.toastProError);
-    } finally {
-      setProBusy(false);
-    }
-  };
+  // Geçmiş sınırsız (tüm kayıtlar görünür)
+  const visibleWorkLogs = workLogs;
+  const visibleDriveLogs = driveLogs;
 
   // --- iCLOUD YEDEKLEME ---
   const [cloudInfo, setCloudInfo] = useState({ available: false, savedAt: null, checked: false });
@@ -3470,7 +3318,7 @@ export default function App() {
         if (driveSession.status !== 'driving') handleStartDriving();
       } else if (action.startsWith('askOvertime:')) {
         const ask = parseAskOvertime(action);
-        if (ask && activeWorkShift.status !== 'working' && !proLocked('smartOvertime')) {
+        if (ask && activeWorkShift.status !== 'working') {
           setActiveTab('home');
           setOvertimePrompt({ site: ask.site, since: ask.ts });
         }
@@ -3494,14 +3342,14 @@ export default function App() {
     };
   }, []);
 
-  // --- AKILLI EK MESAİ (Pro) ---
+  // --- AKILLI EK MESAİ ---
   const [overtimePrompt, setOvertimePrompt] = useState(null);
   const [siteNameInput, setSiteNameInput] = useState('');
   const [siteBusy, setSiteBusy] = useState(false);
   const [geoAuth, setGeoAuth] = useState('unknown');
   const geofenceSupported = isGeofenceSupported();
   const workSites = Array.isArray(settings.workSites) ? settings.workSites : [];
-  const smartOvertimeOn = settings.smartOvertime === true && !proLocked('smartOvertime');
+  const smartOvertimeOn = settings.smartOvertime === true;
 
   useEffect(() => {
     if (!geofenceSupported) return undefined;
@@ -3669,10 +3517,6 @@ export default function App() {
   }, []);
 
   const toggleSmartOvertime = async () => {
-    if (proLocked('smartOvertime')) {
-      showToast(t.proFeatureLocked);
-      return;
-    }
     const next = settings.smartOvertime !== true;
     updateSettings({ ...settings, smartOvertime: next });
     if (next && geofenceSupported && geoAuth !== 'always') {
@@ -3759,7 +3603,6 @@ export default function App() {
   const monthDriveKm = driveLogs
     .filter((d) => d.date.startsWith(currentMonthKey) && typeof d.distanceKm === 'number')
     .reduce((acc, d) => acc + d.distanceKm, 0);
-  const proWidgetsUnlocked = !proLocked('proWidgets');
 
   useEffect(() => {
     updateWidget({
@@ -3770,19 +3613,17 @@ export default function App() {
       workingLabel: t.statusWorkActive,
       idleLabel: t.statusReady,
       accentHex: neon,
-      isPro: proWidgetsUnlocked,
+      isPro: true,
       weekLabel: t.widgetWeekLabel,
       weekOvertime: formatDuration(totalOvertimeWeek),
       driveLabel: t.widgetDriveLabel,
-      monthDriveKm: formatDistanceKm(monthDriveKm) || `0 ${t.unitKm}`,
-      proLockedLabel: t.widgetProLocked
+      monthDriveKm: formatDistanceKm(monthDriveKm) || `0 ${t.unitKm}`
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     totalOvertimeMonth,
     totalOvertimeWeek,
     monthDriveKm,
-    proWidgetsUnlocked,
     activeWorkShift.status,
     activeWorkShift.startTimestamp,
     neon,
@@ -3798,30 +3639,6 @@ export default function App() {
       ? `0 0 14px -4px ${neon}55, inset 0 1px 0 0 ${neon}33`
       : `0 2px 12px -4px ${neon}40`
   };
-  const proBadge = (
-    <span
-      style={{ backgroundColor: `${neon}22`, color: neon }}
-      className="text-[10px] font-extrabold px-1.5 py-0.5 rounded inline-flex items-center gap-1"
-    >
-      <Crown size={10} />
-      {t.proBadge}
-    </span>
-  );
-
-  const historyLimitBanner = (
-    <div
-      style={{ borderColor: `${neon}66`, backgroundColor: `${neon}10` }}
-      className="p-3 rounded-2xl border flex items-start gap-2.5"
-    >
-      <Crown size={16} style={{ color: neon }} className="shrink-0 mt-0.5" />
-      <p className="text-[11px] font-semibold leading-snug">
-        {t.historyLimitNote
-          .replace('{months}', String(FREE_HISTORY_MONTHS))
-          .replace('{n}', String(hiddenHistoryCount))}
-      </p>
-    </div>
-  );
-
   const neonLineStyle = {
     background: `linear-gradient(90deg, transparent, ${neon}, transparent)`,
     boxShadow: `0 0 8px ${neon}`
@@ -5717,7 +5534,6 @@ export default function App() {
                   </p>
                 )}
 
-                {driveLogs.length > visibleDriveLogs.length && historyLimitBanner}
               </div>
             </div>
           </div>
@@ -5726,7 +5542,6 @@ export default function App() {
         {/* ==================== 4. GEÇMİŞ & RAPOR (SADE LOG) ==================== */}
         {activeTab === 'log' && (
           <div className="space-y-3">
-            {hiddenHistoryCount > 0 && historyLimitBanner}
             <div style={neonCardStyle} className={`${bgCard} p-3.5 rounded-2xl border space-y-2.5`}>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold flex items-center gap-1.5">
@@ -5951,20 +5766,15 @@ export default function App() {
               )}
             </div>
 
-            {/* AKILLI EK MESAİ (Pro) */}
+            {/* AKILLI EK MESAİ */}
             <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3`}>
               <h2 className="text-sm font-bold flex items-center gap-2">
                 <MapPin size={16} style={{ color: neon }} />
                 <span>{t.smartOtTitle}</span>
-                {proBadge}
               </h2>
               <p className={`text-xs ${textMuted}`}>{t.smartOtDesc}</p>
 
-              {proLocked('smartOvertime') ? (
-                <p className="text-xs font-semibold" style={{ color: neon }}>
-                  {t.proFeatureLocked}
-                </p>
-              ) : !geofenceSupported ? (
+              {!geofenceSupported ? (
                 <p className={`text-xs font-semibold ${textMuted}`}>{t.smartOtIosOnly}</p>
               ) : (
                 <>
@@ -6253,47 +6063,6 @@ export default function App() {
                 </div>
               )}
             </div>
-
-            {/* MESA PRO (ürünler App Store'da tanımlanınca görünür) */}
-            {(isPro || proProducts.length > 0) && (
-              <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3`}>
-                <h2 className="text-sm font-bold flex items-center gap-2">
-                  <Crown size={16} style={{ color: neon }} />
-                  <span>{t.proTitle}</span>
-                </h2>
-                <p className={`text-xs ${textMuted}`}>{isPro ? t.proActive : t.proDesc}</p>
-                {proTestBuild && (
-                  <p className="text-[11px] font-semibold" style={{ color: neon }}>
-                    {t.proTestBuild}
-                  </p>
-                )}
-                {!isPro && (
-                  <div className="space-y-2">
-                    {proProducts.map((p) => (
-                      <button
-                        key={p.id}
-                        type="button"
-                        disabled={proBusy}
-                        onClick={() => handleBuyPro(p.id)}
-                        style={{ borderColor: neon }}
-                        className="w-full h-12 px-3 rounded-xl border flex items-center justify-between text-xs font-bold active:scale-95 disabled:opacity-60"
-                      >
-                        <span>{p.title}</span>
-                        <span style={{ color: neon }}>{p.price}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <button
-                  type="button"
-                  disabled={proBusy}
-                  onClick={handleRestorePro}
-                  className={`w-full text-[11px] font-semibold underline ${textMuted}`}
-                >
-                  {t.proRestore}
-                </button>
-              </div>
-            )}
 
             {/* 6. YEDEKLEME & GERİ YÜKLE (.JSON) */}
             <div style={neonCardStyle} className={`${bgCard} rounded-2xl border overflow-hidden`}>

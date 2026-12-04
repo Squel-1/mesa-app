@@ -6,7 +6,6 @@ class MainViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(CloudBackupPlugin())
         bridge?.registerPluginInstance(WidgetBridgePlugin())
-        bridge?.registerPluginInstance(StorePlugin())
         bridge?.registerPluginInstance(GeofencePlugin())
     }
 }

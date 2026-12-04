@@ -10,7 +10,7 @@ struct MesaSnapshot: Codable {
     var workingLabel: String = "Mesai Aktif"
     var idleLabel: String = "Hazır"
     var accentHex: String = "#ff2a5f"
-    // Pro widget alanları (eski kayıtlarda olmayabilir)
+    // Detay widget alanları (eski kayıtlarda olmayabilir)
     var isPro: Bool? = nil
     var weekLabel: String? = nil
     var weekOvertime: String? = nil
@@ -133,7 +133,7 @@ struct MesaWidgetEntryView: View {
     }
 }
 
-// MARK: - Pro: Detay widget'ı (orta boy)
+// MARK: - Detay widget'ı (orta boy)
 
 struct MesaDetailView: View {
     let entry: MesaEntry
@@ -158,7 +158,6 @@ struct MesaDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("MESA").font(.headline).bold().foregroundColor(accent)
-                Text("PRO").font(.caption2).bold().foregroundColor(accent)
                 Spacer()
                 if let start = startDate {
                     Circle().fill(accent).frame(width: 8, height: 8)
@@ -168,16 +167,10 @@ struct MesaDetailView: View {
                     Text(snap.idleLabel).font(.caption).foregroundColor(.secondary)
                 }
             }
-            if snap.isPro == true {
-                HStack(alignment: .top, spacing: 8) {
-                    stat(snap.weekLabel ?? "Bu Hafta", snap.weekOvertime ?? "-")
-                    stat(snap.monthLabel, snap.monthOvertime)
-                    stat(snap.driveLabel ?? "Bu Ay Km", snap.monthDriveKm ?? "-")
-                }
-            } else {
-                Spacer(minLength: 0)
-                Text(snap.proLockedLabel ?? "Bu widget MESA Pro ile açılır.")
-                    .font(.caption).foregroundColor(.secondary)
+            HStack(alignment: .top, spacing: 8) {
+                stat(snap.weekLabel ?? "Bu Hafta", snap.weekOvertime ?? "-")
+                stat(snap.monthLabel, snap.monthOvertime)
+                stat(snap.driveLabel ?? "Bu Ay Km", snap.monthDriveKm ?? "-")
             }
             Spacer(minLength: 0)
         }
@@ -217,7 +210,7 @@ struct MesaDetailWidget: Widget {
         StaticConfiguration(kind: kind, provider: MesaProvider()) { entry in
             MesaDetailEntryView(entry: entry)
         }
-        .configurationDisplayName("MESA Detay (Pro)")
+        .configurationDisplayName("MESA Detay")
         .description("Haftalık ve aylık ek mesai, bu ayki km ve aktif mesai.")
         .supportedFamilies([.systemMedium])
     }
