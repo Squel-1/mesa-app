@@ -16,7 +16,40 @@
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
+		A1E5C0012FF0000100A1B2C3 /* QuickActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1E5C0002FF0000100A1B2C3 /* QuickActions.swift */; };
+		A1E5C0032FF0000100A1B2C3 /* CloudBackupPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1E5C0022FF0000100A1B2C3 /* CloudBackupPlugin.swift */; };
+		A1E5C0052FF0000100A1B2C3 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1E5C0042FF0000100A1B2C3 /* MainViewController.swift */; };
+		A1E5C0082FF0000100A1B2C3 /* WidgetBridgePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1E5C0072FF0000100A1B2C3 /* WidgetBridgePlugin.swift */; };
+		B2F6D1022FF0000100B1C2D3 /* MesaWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2F6D1012FF0000100B1C2D3 /* MesaWidget.swift */; };
+		B2F6D1062FF0000100B1C2D3 /* MesaWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B2F6D1052FF0000100B1C2D3 /* MesaWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B2F6D1092FF0000100B1C2D3 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B2F6D1072FF0000100B1C2D3 /* WidgetKit.framework */; };
+		B2F6D1102FF0000100B1C2D3 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B2F6D1082FF0000100B1C2D3 /* SwiftUI.framework */; };
+		A1E5C00A2FF0000100A1B2C3 /* StorePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1E5C0092FF0000100A1B2C3 /* StorePlugin.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		B2F6D1172FF0000100B1C2D3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B2F6D1122FF0000100B1C2D3;
+			remoteInfo = MesaWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		B2F6D1162FF0000100B1C2D3 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B2F6D1062FF0000100B1C2D3 /* MesaWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
@@ -29,7 +62,19 @@
 		504EC3131FED79650016851F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		A1E5C0002FF0000100A1B2C3 /* QuickActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickActions.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
+		A1E5C0022FF0000100A1B2C3 /* CloudBackupPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudBackupPlugin.swift; sourceTree = "<group>"; };
+		A1E5C0042FF0000100A1B2C3 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
+		A1E5C0062FF0000100A1B2C3 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		A1E5C0072FF0000100A1B2C3 /* WidgetBridgePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetBridgePlugin.swift; sourceTree = "<group>"; };
+		B2F6D1012FF0000100B1C2D3 /* MesaWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MesaWidget.swift; sourceTree = "<group>"; };
+		B2F6D1032FF0000100B1C2D3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B2F6D1042FF0000100B1C2D3 /* MesaWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MesaWidget.entitlements; sourceTree = "<group>"; };
+		B2F6D1052FF0000100B1C2D3 /* MesaWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MesaWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B2F6D1072FF0000100B1C2D3 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		B2F6D1082FF0000100B1C2D3 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		A1E5C0092FF0000100A1B2C3 /* StorePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorePlugin.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -41,6 +86,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B2F6D1142FF0000100B1C2D3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B2F6D1092FF0000100B1C2D3 /* WidgetKit.framework in Frameworks */,
+				B2F6D1102FF0000100B1C2D3 /* SwiftUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -49,6 +103,8 @@
 			children = (
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
+				B2F6D1112FF0000100B1C2D3 /* MesaWidget */,
+				B2F6D1222FF0000100B1C2D3 /* Frameworks */,
 				504EC3051FED79650016851F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -57,6 +113,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				B2F6D1052FF0000100B1C2D3 /* MesaWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -65,6 +122,12 @@
 			isa = PBXGroup;
 			children = (
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
+				A1E5C0002FF0000100A1B2C3 /* QuickActions.swift */,
+				A1E5C0092FF0000100A1B2C3 /* StorePlugin.swift */,
+				A1E5C0072FF0000100A1B2C3 /* WidgetBridgePlugin.swift */,
+				A1E5C0062FF0000100A1B2C3 /* App.entitlements */,
+				A1E5C0042FF0000100A1B2C3 /* MainViewController.swift */,
+				A1E5C0022FF0000100A1B2C3 /* CloudBackupPlugin.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
@@ -77,6 +140,25 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		B2F6D1112FF0000100B1C2D3 /* MesaWidget */ = {
+			isa = PBXGroup;
+			children = (
+				B2F6D1012FF0000100B1C2D3 /* MesaWidget.swift */,
+				B2F6D1032FF0000100B1C2D3 /* Info.plist */,
+				B2F6D1042FF0000100B1C2D3 /* MesaWidget.entitlements */,
+			);
+			path = MesaWidget;
+			sourceTree = "<group>";
+		};
+		B2F6D1222FF0000100B1C2D3 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				B2F6D1072FF0000100B1C2D3 /* WidgetKit.framework */,
+				B2F6D1082FF0000100B1C2D3 /* SwiftUI.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -87,10 +169,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				B2F6D1162FF0000100B1C2D3 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				B2F6D1182FF0000100B1C2D3 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -99,6 +183,23 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		B2F6D1122FF0000100B1C2D3 /* MesaWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B2F6D1192FF0000100B1C2D3 /* Build configuration list for PBXNativeTarget "MesaWidget" */;
+			buildPhases = (
+				B2F6D1132FF0000100B1C2D3 /* Sources */,
+				B2F6D1142FF0000100B1C2D3 /* Frameworks */,
+				B2F6D1152FF0000100B1C2D3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MesaWidget;
+			productName = MesaWidget;
+			productReference = B2F6D1052FF0000100B1C2D3 /* MesaWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -112,6 +213,10 @@
 					504EC3031FED79650016851F = {
 						CreatedOnToolsVersion = 9.2;
 						LastSwiftMigration = 1100;
+						ProvisioningStyle = Automatic;
+					};
+					B2F6D1122FF0000100B1C2D3 = {
+						CreatedOnToolsVersion = 15.0;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -133,6 +238,7 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				B2F6D1122FF0000100B1C2D3 /* MesaWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -151,6 +257,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B2F6D1152FF0000100B1C2D3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -160,10 +273,31 @@
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
+				A1E5C0012FF0000100A1B2C3 /* QuickActions.swift in Sources */,
+				A1E5C00A2FF0000100A1B2C3 /* StorePlugin.swift in Sources */,
+				A1E5C0082FF0000100A1B2C3 /* WidgetBridgePlugin.swift in Sources */,
+				A1E5C0052FF0000100A1B2C3 /* MainViewController.swift in Sources */,
+				A1E5C0032FF0000100A1B2C3 /* CloudBackupPlugin.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B2F6D1132FF0000100B1C2D3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B2F6D1022FF0000100B1C2D3 /* MesaWidget.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B2F6D1182FF0000100B1C2D3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B2F6D1122FF0000100B1C2D3 /* MesaWidget */;
+			targetProxy = B2F6D1172FF0000100B1C2D3 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		504EC30B1FED79650016851F /* Main.storyboard */ = {
@@ -299,6 +433,7 @@
 			baseConfigurationReference = 958DCC722DB07C7200EA8C5F /* debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = App/Info.plist;
@@ -321,6 +456,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = App/Info.plist;
@@ -333,6 +469,55 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.guruyar.mesa;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		B2F6D1202FF0000100B1C2D3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = MesaWidget/MesaWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = MesaWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.guruyar.mesa.MesaWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		B2F6D1212FF0000100B1C2D3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = MesaWidget/MesaWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = MesaWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.guruyar.mesa.MesaWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -355,6 +540,15 @@
 			buildConfigurations = (
 				504EC3171FED79650016851F /* Debug */,
 				504EC3181FED79650016851F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B2F6D1192FF0000100B1C2D3 /* Build configuration list for PBXNativeTarget "MesaWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B2F6D1202FF0000100B1C2D3 /* Debug */,
+				B2F6D1212FF0000100B1C2D3 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

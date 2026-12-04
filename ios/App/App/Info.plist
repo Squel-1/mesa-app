@@ -47,6 +47,33 @@
       </array>
     </dict>
 	</dict>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>startWork</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Mesaiyi Başlat</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>play.circle</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>finishWork</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Mesaiyi Bitir</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>stop.circle</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>startDrive</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Sürüşü Başlat</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>car</string>
+		</dict>
+	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

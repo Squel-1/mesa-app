@@ -1,5 +1,19 @@
 {
   "appId": "com.guruyar.mesa",
   "appName": "MESA",
-  "webDir": "dist"
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValue": "cover"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_mesa",
+      "iconColor": "#ff2a5f"
+    }
+  }
 }

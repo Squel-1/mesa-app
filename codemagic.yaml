@@ -74,3 +74,111 @@ workflows:
       app_store_connect:
         auth: integration
         submit_to_testflight: true
+  # main dışındaki dallar: yalnızca derlenip kontrol edilir, TestFlight'a GÖNDERİLMEZ
+  ios-dal-kontrol:
+    name: MESA Dal Derleme Kontrolu
+    max_build_duration: 45
+    instance_type: mac_mini_m2
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: 'main'
+          include: false
+          source: true
+    environment:
+      node: 22
+      xcode: latest
+    scripts:
+      - name: Paketleri Kur
+        script: |
+          npm install
+      - name: Web Derle ve iOS Esitle
+        script: |
+          npm run build
+          npx cap sync ios
+      - name: iOS Derle (imzasiz, simulator)
+        script: |
+          set -o pipefail
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            build | tee /tmp/xcodebuild.log | tail -200
+    artifacts:
+      - /tmp/xcodebuild.log
+
+  # Android: main'e her push'ta Play Store için imzalı AAB üretir
+  android-play-release:
+    name: MESA Play Store Derlemesi
+    max_build_duration: 45
+    instance_type: linux_x2
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: 'main'
+          include: true
+          source: true
+    environment:
+      android_signing:
+        - mesa_upload_key   # Codemagic > Team settings > Code signing > Android keystores
+      node: 22
+      java: 21
+    scripts:
+      - name: Paketleri Kur
+        script: |
+          npm install
+      - name: Web Derle ve Android Esitle
+        script: |
+          npm run build
+          npx cap sync android
+      - name: Android App Bundle (AAB) Olustur
+        script: |
+          export ANDROID_VERSION_CODE=$((BUILD_NUMBER + 1))
+          echo "versionCode: $ANDROID_VERSION_CODE"
+          cd android
+          chmod +x gradlew
+          ./gradlew bundleRelease
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
+    # Play Console'da uygulama oluşturulup ilk sürüm elle yüklendikten sonra
+    # otomatik yükleme için aşağıdaki bölüm açılabilir:
+    # publishing:
+    #   google_play:
+    #     credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+    #     track: internal
+
+  # Android: main dışındaki dallar yalnızca derlenip kontrol edilir (imzasız, yüklenmez)
+  android-dal-kontrol:
+    name: MESA Android Dal Derleme Kontrolu
+    max_build_duration: 30
+    instance_type: linux_x2
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: 'main'
+          include: false
+          source: true
+    environment:
+      node: 22
+      java: 21
+    scripts:
+      - name: Paketleri Kur
+        script: |
+          npm install
+      - name: Web Derle ve Android Esitle
+        script: |
+          npm run build
+          npx cap sync android
+      - name: Android Derle (debug)
+        script: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+    artifacts:
+      - android/app/build/outputs/apk/debug/*.apk

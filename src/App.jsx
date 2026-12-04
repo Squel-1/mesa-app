@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Home, Briefcase, Car, ClipboardList, Settings, Play, Square,
   MapPin, Navigation, Users, User, Eye, EyeOff,
@@ -6,14 +6,21 @@ import {
   Palette, Building2, ArrowRight, Pipette, Share2, FileSpreadsheet,
   AlertTriangle, ChevronDown, ChevronUp, X, RefreshCw, ChevronRight,
   Smartphone, Pencil, Check, Globe, Database, Download, Upload,
-  Filter, Route
+  Filter, Route, FileText, Bell, Cloud, Crown
 } from 'lucide-react';
 
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { Geolocation } from '@capacitor/geolocation';
+import { App as CapApp } from '@capacitor/app';
 import { STORAGE_KEYS, readStorage, writeStorage } from './storage.js';
+import { buildWorkReportPdf } from './pdfReport.js';
+import { syncReminders, ensureNotificationPermission } from './notifications.js';
+import { takePendingAction } from './quickActions.js';
+import { isCloudBackupSupported, cloudStatus, cloudSave, cloudLoad } from './cloudBackup.js';
+import { updateWidget } from './widgetBridge.js';
+import { loadProducts, checkPro, purchasePro, restorePro, onProChanged } from './pro.js';
 
 const LANGUAGES = [
   { code: 'tr', label: 'Türkçe', flag: '🇹🇷' },
@@ -26,6 +33,42 @@ const LANGUAGES = [
 
 const TRANSLATIONS = {
   tr: {
+    proTitle: "MESA Pro",
+    proActive: "Pro üyeliğin aktif. Teşekkürler!",
+    proDesc: "Pro ile MESA'nın gelişmesine destek ol.",
+    proRestore: "Satın Alımları Geri Yükle",
+    toastProThanks: "MESA Pro aktif!",
+    toastProRestored: "Satın alımlar geri yüklendi.",
+    toastProNone: "Geri yüklenecek satın alım bulunamadı.",
+    toastProError: "İşlem tamamlanamadı.",
+    icloudTitle: "iCloud Yedekleme",
+    icloudAuto: "Verileri otomatik olarak iCloud'a yedekle",
+    icloudLast: "Son yedek",
+    icloudNever: "Henüz yedek yok",
+    icloudUnavailable: "iCloud kullanılamıyor. iPhone Ayarlar > Apple Kimliği > iCloud'u kontrol et.",
+    icloudBackupNow: "Şimdi Yedekle",
+    icloudRestore: "iCloud'dan Yükle",
+    toastIcloudSaved: "iCloud'a yedeklendi.",
+    toastIcloudEmpty: "iCloud'da yedek bulunamadı.",
+    toastIcloudError: "iCloud yedeği alınamadı.",
+    toastNoOpenWork: "Açık bir mesai yok.",
+    remindersTitle: "Hatırlatmalar",
+    reminderEndLabel: "Mesai açık kalırsa uyar (çıkıştan 1 saat sonra)",
+    reminderMorningLabel: "Hafta içi sabah mesaiyi başlatmayı hatırlat",
+    notifEndTitle: "Mesai hâlâ açık",
+    notifEndBody: "Mesaiyi bitirmeyi unuttun mu? Dokun ve çıkış saatini kaydet.",
+    notifMorningTitle: "Günaydın!",
+    notifMorningBody: "Mesaiyi başlatmayı unutma.",
+    toastNotifDenied: "Bildirim izni kapalı. Ayarlar > MESA > Bildirimler'den açabilirsin.",
+    pdfBtn: "PDF Rapor",
+    pdfEmployee: "Çalışan",
+    pdfApprover: "Onaylayan",
+    pdfSignature: "İmza",
+    pdfCreatedAt: "Oluşturulma",
+    pdfPeriod: "Dönem",
+    pdfEstimatedPay: "Tahmini Ek Mesai Ücreti",
+    toastPdfReady: "PDF rapor hazırlandı!",
+    currencyLabel: 'Para Birimi',
     appSubtitle: 'Mesai & Sürüş Asistanı',
     welcomeUser: 'Hoş geldin',
     statusDriver: 'Şoför Modu',
@@ -185,8 +228,8 @@ const TRANSLATIONS = {
     shiftEndLabel: 'Mesai Bitiş',
     dailyStandardLabel: 'Günlük Standart Süre:',
     overtimePayTitle: 'Ekstra Mesai Ücreti',
-    hourlyRateLabel: 'Saatlik Ekstra Mesai Ücreti (₺)',
-    perHourMasked: '*** ₺ / saat',
+    hourlyRateLabel: 'Saatlik Ekstra Mesai Ücreti ({cur})',
+    perHourMasked: '*** {cur} / saat',
     neonColorTitle: 'Neon Çizgi Rengi Özelleştir',
     customColorTitle: 'Özel Renk Seç',
     reportSectionTitle: 'Rapor Oluştur & Paylaş',
@@ -246,6 +289,42 @@ const TRANSLATIONS = {
     csvTotal: 'TOPLAM'
   },
   en: {
+    proTitle: "MESA Pro",
+    proActive: "Your Pro membership is active. Thank you!",
+    proDesc: "Support MESA's development with Pro.",
+    proRestore: "Restore Purchases",
+    toastProThanks: "MESA Pro is active!",
+    toastProRestored: "Purchases restored.",
+    toastProNone: "No purchases to restore.",
+    toastProError: "The operation could not be completed.",
+    icloudTitle: "iCloud Backup",
+    icloudAuto: "Automatically back up data to iCloud",
+    icloudLast: "Last backup",
+    icloudNever: "No backup yet",
+    icloudUnavailable: "iCloud is unavailable. Check iPhone Settings > Apple ID > iCloud.",
+    icloudBackupNow: "Back Up Now",
+    icloudRestore: "Restore from iCloud",
+    toastIcloudSaved: "Backed up to iCloud.",
+    toastIcloudEmpty: "No backup found in iCloud.",
+    toastIcloudError: "iCloud backup failed.",
+    toastNoOpenWork: "There is no open shift.",
+    remindersTitle: "Reminders",
+    reminderEndLabel: "Warn if shift is still open (1 hour after end)",
+    reminderMorningLabel: "Remind me to start my shift on weekday mornings",
+    notifEndTitle: "Shift still open",
+    notifEndBody: "Did you forget to end your shift? Tap to record your clock-out time.",
+    notifMorningTitle: "Good morning!",
+    notifMorningBody: "Don't forget to start your shift.",
+    toastNotifDenied: "Notifications are off. Enable them in Settings > MESA > Notifications.",
+    pdfBtn: "PDF Report",
+    pdfEmployee: "Employee",
+    pdfApprover: "Approved by",
+    pdfSignature: "Signature",
+    pdfCreatedAt: "Created",
+    pdfPeriod: "Period",
+    pdfEstimatedPay: "Estimated Overtime Pay",
+    toastPdfReady: "PDF report ready!",
+    currencyLabel: 'Currency',
     appSubtitle: 'Overtime & Driving Assistant',
     welcomeUser: 'Welcome',
     statusDriver: 'Driver Mode',
@@ -405,8 +484,8 @@ const TRANSLATIONS = {
     shiftEndLabel: 'Shift End',
     dailyStandardLabel: 'Daily Standard Duration:',
     overtimePayTitle: 'Overtime Pay Rate',
-    hourlyRateLabel: 'Hourly Overtime Rate (₺)',
-    perHourMasked: '*** ₺ / hr',
+    hourlyRateLabel: 'Hourly Overtime Rate ({cur})',
+    perHourMasked: '*** {cur} / hr',
     neonColorTitle: 'Customize Neon Accent Color',
     customColorTitle: 'Pick Custom Color',
     reportSectionTitle: 'Generate & Share Report',
@@ -466,6 +545,42 @@ const TRANSLATIONS = {
     csvTotal: 'TOTAL'
   },
   de: {
+    proTitle: "MESA Pro",
+    proActive: "Deine Pro-Mitgliedschaft ist aktiv. Danke!",
+    proDesc: "Unterstütze die Entwicklung von MESA mit Pro.",
+    proRestore: "Käufe wiederherstellen",
+    toastProThanks: "MESA Pro ist aktiv!",
+    toastProRestored: "Käufe wiederhergestellt.",
+    toastProNone: "Keine Käufe zum Wiederherstellen.",
+    toastProError: "Vorgang fehlgeschlagen.",
+    icloudTitle: "iCloud-Backup",
+    icloudAuto: "Daten automatisch in iCloud sichern",
+    icloudLast: "Letztes Backup",
+    icloudNever: "Noch kein Backup",
+    icloudUnavailable: "iCloud nicht verfügbar. Prüfe Einstellungen > Apple-ID > iCloud.",
+    icloudBackupNow: "Jetzt sichern",
+    icloudRestore: "Aus iCloud laden",
+    toastIcloudSaved: "In iCloud gesichert.",
+    toastIcloudEmpty: "Kein Backup in iCloud gefunden.",
+    toastIcloudError: "iCloud-Backup fehlgeschlagen.",
+    toastNoOpenWork: "Keine offene Schicht.",
+    remindersTitle: "Erinnerungen",
+    reminderEndLabel: "Warnen, wenn die Schicht noch offen ist (1 Std. nach Ende)",
+    reminderMorningLabel: "Werktags morgens an Schichtbeginn erinnern",
+    notifEndTitle: "Schicht noch offen",
+    notifEndBody: "Schicht vergessen zu beenden? Tippen, um die Endzeit zu speichern.",
+    notifMorningTitle: "Guten Morgen!",
+    notifMorningBody: "Vergiss nicht, deine Schicht zu starten.",
+    toastNotifDenied: "Mitteilungen sind aus. Aktiviere sie unter Einstellungen > MESA > Mitteilungen.",
+    pdfBtn: "PDF-Bericht",
+    pdfEmployee: "Mitarbeiter",
+    pdfApprover: "Genehmigt von",
+    pdfSignature: "Unterschrift",
+    pdfCreatedAt: "Erstellt",
+    pdfPeriod: "Zeitraum",
+    pdfEstimatedPay: "Geschätzte Überstundenvergütung",
+    toastPdfReady: "PDF-Bericht erstellt!",
+    currencyLabel: 'Währung',
     appSubtitle: 'Überstunden- & Fahrtenassistent',
     welcomeUser: 'Willkommen',
     statusDriver: 'Fahrermodus',
@@ -625,8 +740,8 @@ const TRANSLATIONS = {
     shiftEndLabel: 'Schichtende',
     dailyStandardLabel: 'Tägliche Regelarbeitszeit:',
     overtimePayTitle: 'Überstundenvergütung',
-    hourlyRateLabel: 'Stundensatz Überstunden (₺)',
-    perHourMasked: '*** ₺ / Std',
+    hourlyRateLabel: 'Stundensatz Überstunden ({cur})',
+    perHourMasked: '*** {cur} / Std',
     neonColorTitle: 'Neon-Akzentfarbe anpassen',
     customColorTitle: 'Eigene Farbe wählen',
     reportSectionTitle: 'Bericht erstellen & teilen',
@@ -686,6 +801,42 @@ const TRANSLATIONS = {
     csvTotal: 'GESAMT'
   },
   fr: {
+    proTitle: "MESA Pro",
+    proActive: "Votre abonnement Pro est actif. Merci !",
+    proDesc: "Soutenez le développement de MESA avec Pro.",
+    proRestore: "Restaurer les achats",
+    toastProThanks: "MESA Pro est actif !",
+    toastProRestored: "Achats restaurés.",
+    toastProNone: "Aucun achat à restaurer.",
+    toastProError: "L'opération a échoué.",
+    icloudTitle: "Sauvegarde iCloud",
+    icloudAuto: "Sauvegarder automatiquement sur iCloud",
+    icloudLast: "Dernière sauvegarde",
+    icloudNever: "Aucune sauvegarde",
+    icloudUnavailable: "iCloud indisponible. Vérifiez Réglages > identifiant Apple > iCloud.",
+    icloudBackupNow: "Sauvegarder",
+    icloudRestore: "Restaurer depuis iCloud",
+    toastIcloudSaved: "Sauvegardé sur iCloud.",
+    toastIcloudEmpty: "Aucune sauvegarde sur iCloud.",
+    toastIcloudError: "Échec de la sauvegarde iCloud.",
+    toastNoOpenWork: "Aucun service en cours.",
+    remindersTitle: "Rappels",
+    reminderEndLabel: "Avertir si le service est encore ouvert (1 h après la fin)",
+    reminderMorningLabel: "Rappeler de démarrer le service en semaine le matin",
+    notifEndTitle: "Service toujours ouvert",
+    notifEndBody: "Avez-vous oublié de terminer votre service ? Touchez pour enregistrer l'heure de sortie.",
+    notifMorningTitle: "Bonjour !",
+    notifMorningBody: "N'oubliez pas de démarrer votre service.",
+    toastNotifDenied: "Notifications désactivées. Activez-les dans Réglages > MESA > Notifications.",
+    pdfBtn: "Rapport PDF",
+    pdfEmployee: "Employé",
+    pdfApprover: "Approuvé par",
+    pdfSignature: "Signature",
+    pdfCreatedAt: "Créé le",
+    pdfPeriod: "Période",
+    pdfEstimatedPay: "Rémunération estimée",
+    toastPdfReady: "Rapport PDF prêt !",
+    currencyLabel: 'Devise',
     appSubtitle: 'Assistant Heures Sup & Conduite',
     welcomeUser: 'Bienvenue',
     statusDriver: 'Mode Conducteur',
@@ -845,8 +996,8 @@ const TRANSLATIONS = {
     shiftEndLabel: 'Fin',
     dailyStandardLabel: 'Durée quotidienne standard :',
     overtimePayTitle: 'Taux Horaire Sup',
-    hourlyRateLabel: 'Taux horaire supplémentaire (₺)',
-    perHourMasked: '*** ₺ / h',
+    hourlyRateLabel: 'Taux horaire supplémentaire ({cur})',
+    perHourMasked: '*** {cur} / h',
     neonColorTitle: 'Couleur Néon Personnalisée',
     customColorTitle: 'Choisir une couleur',
     reportSectionTitle: 'Générer & Partager un Rapport',
@@ -906,6 +1057,42 @@ const TRANSLATIONS = {
     csvTotal: 'TOTAL'
   },
   es: {
+    proTitle: "MESA Pro",
+    proActive: "Tu suscripción Pro está activa. ¡Gracias!",
+    proDesc: "Apoya el desarrollo de MESA con Pro.",
+    proRestore: "Restaurar compras",
+    toastProThanks: "¡MESA Pro está activo!",
+    toastProRestored: "Compras restauradas.",
+    toastProNone: "No hay compras para restaurar.",
+    toastProError: "No se pudo completar la operación.",
+    icloudTitle: "Copia en iCloud",
+    icloudAuto: "Copiar datos automáticamente en iCloud",
+    icloudLast: "Última copia",
+    icloudNever: "Sin copias todavía",
+    icloudUnavailable: "iCloud no disponible. Revisa Ajustes > ID de Apple > iCloud.",
+    icloudBackupNow: "Copiar ahora",
+    icloudRestore: "Restaurar de iCloud",
+    toastIcloudSaved: "Copia guardada en iCloud.",
+    toastIcloudEmpty: "No hay copia en iCloud.",
+    toastIcloudError: "Error en la copia de iCloud.",
+    toastNoOpenWork: "No hay ningún turno abierto.",
+    remindersTitle: "Recordatorios",
+    reminderEndLabel: "Avisar si el turno sigue abierto (1 h después del fin)",
+    reminderMorningLabel: "Recordar iniciar el turno las mañanas laborables",
+    notifEndTitle: "Turno aún abierto",
+    notifEndBody: "¿Olvidaste terminar tu turno? Toca para registrar la hora de salida.",
+    notifMorningTitle: "¡Buenos días!",
+    notifMorningBody: "No olvides iniciar tu turno.",
+    toastNotifDenied: "Notificaciones desactivadas. Actívalas en Ajustes > MESA > Notificaciones.",
+    pdfBtn: "Informe PDF",
+    pdfEmployee: "Empleado",
+    pdfApprover: "Aprobado por",
+    pdfSignature: "Firma",
+    pdfCreatedAt: "Creado",
+    pdfPeriod: "Periodo",
+    pdfEstimatedPay: "Pago estimado de horas extra",
+    toastPdfReady: "¡Informe PDF listo!",
+    currencyLabel: 'Moneda',
     appSubtitle: 'Asistente de Horas Extra y Conducción',
     welcomeUser: 'Bienvenido',
     statusDriver: 'Modo Conductor',
@@ -1065,8 +1252,8 @@ const TRANSLATIONS = {
     shiftEndLabel: 'Fin',
     dailyStandardLabel: 'Duración estándar diaria:',
     overtimePayTitle: 'Tarifa Hora Extra',
-    hourlyRateLabel: 'Tarifa por hora extra (₺)',
-    perHourMasked: '*** ₺ / h',
+    hourlyRateLabel: 'Tarifa por hora extra ({cur})',
+    perHourMasked: '*** {cur} / h',
     neonColorTitle: 'Color Neón Personalizado',
     customColorTitle: 'Elegir color',
     reportSectionTitle: 'Generar y Compartir Informe',
@@ -1126,6 +1313,42 @@ const TRANSLATIONS = {
     csvTotal: 'TOTAL'
   },
   ru: {
+    proTitle: "MESA Pro",
+    proActive: "Ваша подписка Pro активна. Спасибо!",
+    proDesc: "Поддержите развитие MESA с Pro.",
+    proRestore: "Восстановить покупки",
+    toastProThanks: "MESA Pro активирован!",
+    toastProRestored: "Покупки восстановлены.",
+    toastProNone: "Нет покупок для восстановления.",
+    toastProError: "Не удалось выполнить операцию.",
+    icloudTitle: "Резервная копия iCloud",
+    icloudAuto: "Автоматически сохранять данные в iCloud",
+    icloudLast: "Последняя копия",
+    icloudNever: "Копий пока нет",
+    icloudUnavailable: "iCloud недоступен. Проверьте Настройки > Apple ID > iCloud.",
+    icloudBackupNow: "Сохранить сейчас",
+    icloudRestore: "Восстановить из iCloud",
+    toastIcloudSaved: "Сохранено в iCloud.",
+    toastIcloudEmpty: "В iCloud нет копии.",
+    toastIcloudError: "Ошибка резервного копирования iCloud.",
+    toastNoOpenWork: "Нет открытой смены.",
+    remindersTitle: "Напоминания",
+    reminderEndLabel: "Предупредить, если смена не закрыта (через 1 час после конца)",
+    reminderMorningLabel: "Напоминать начать смену утром в будни",
+    notifEndTitle: "Смена всё ещё открыта",
+    notifEndBody: "Забыли завершить смену? Нажмите, чтобы записать время ухода.",
+    notifMorningTitle: "Доброе утро!",
+    notifMorningBody: "Не забудьте начать смену.",
+    toastNotifDenied: "Уведомления выключены. Включите их в Настройки > MESA > Уведомления.",
+    pdfBtn: "PDF отчёт",
+    pdfEmployee: "Сотрудник",
+    pdfApprover: "Утвердил",
+    pdfSignature: "Подпись",
+    pdfCreatedAt: "Создано",
+    pdfPeriod: "Период",
+    pdfEstimatedPay: "Оценочная оплата переработки",
+    toastPdfReady: "PDF отчёт готов!",
+    currencyLabel: 'Валюта',
     appSubtitle: 'Помощник по переработкам и поездкам',
     welcomeUser: 'Добро пожаловать',
     statusDriver: 'Режим водителя',
@@ -1285,8 +1508,8 @@ const TRANSLATIONS = {
     shiftEndLabel: 'Конец смены',
     dailyStandardLabel: 'Стандартная длительность:',
     overtimePayTitle: 'Ставка переработки',
-    hourlyRateLabel: 'Почасовая ставка переработки (₺)',
-    perHourMasked: '*** ₺ / ч',
+    hourlyRateLabel: 'Почасовая ставка переработки ({cur})',
+    perHourMasked: '*** {cur} / ч',
     neonColorTitle: 'Неоновый цвет акцента',
     customColorTitle: 'Выбрать свой цвет',
     reportSectionTitle: 'Создать и отправить отчёт',
@@ -1355,12 +1578,36 @@ const NEON_PRESETS = [
   { name: 'Turuncu Neon', hex: '#f97316' }
 ];
 
+// Para birimleri
+const CURRENCIES = [
+  { code: 'TRY', symbol: '₺' },
+  { code: 'EUR', symbol: '€' },
+  { code: 'USD', symbol: '$' },
+  { code: 'GBP', symbol: '£' },
+  { code: 'CHF', symbol: 'CHF' },
+  { code: 'RUB', symbol: '₽' }
+];
+
+const LOCALE_BY_LANG = { tr: 'tr-TR', en: 'en-GB', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', ru: 'ru-RU' };
+
+const formatMoney = (amount, currencyCode, lang) => {
+  const cur = CURRENCIES.find((c) => c.code === currencyCode) || CURRENCIES[0];
+  const num = (Number(amount) || 0).toLocaleString(LOCALE_BY_LANG[lang] || 'tr-TR', {
+    maximumFractionDigits: 0
+  });
+  return `${num} ${cur.symbol}`;
+};
+
 const DEFAULT_SETTINGS = {
   language: 'tr',
   userName: '',
   normalStart: '08:30',
   normalEnd: '18:00',
   hourlyRate: 230,
+  currency: 'TRY',
+  reminderEnd: true,
+  reminderMorning: false,
+  icloudBackup: true,
   showSalary: false,
   darkMode: true,
   neonColor: '#ff2a5f',
@@ -1474,7 +1721,14 @@ export default function App() {
     return saved ? { ...DEFAULT_SETTINGS, ...saved } : DEFAULT_SETTINGS;
   });
 
-  const t = TRANSLATIONS[settings.language] || TRANSLATIONS.tr;
+  const baseT = TRANSLATIONS[settings.language] || TRANSLATIONS.tr;
+  const currencySymbol =
+    (CURRENCIES.find((c) => c.code === settings.currency) || CURRENCIES[0]).symbol;
+  const t = {
+    ...baseT,
+    hourlyRateLabel: baseT.hourlyRateLabel.replace('{cur}', currencySymbol),
+    perHourMasked: baseT.perHourMasked.replace('{cur}', currencySymbol)
+  };
 
   // Aktif Mesai Oturumu
   const [activeWorkShift, setActiveWorkShift] = useState(() => {
@@ -1598,6 +1852,32 @@ export default function App() {
   useEffect(() => {
     writeStorage(STORAGE_KEYS.ACTIVE_DRIVE, driveSession);
   }, [driveSession]);
+
+  // Hatırlatma bildirimlerini ayarlara ve aktif mesaiye göre güncel tut
+  useEffect(() => {
+    syncReminders({ settings, activeWorkShift, t });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    settings.reminderEnd,
+    settings.reminderMorning,
+    settings.normalStart,
+    settings.normalEnd,
+    settings.language,
+    activeWorkShift.status,
+    activeWorkShift.startTimestamp
+  ]);
+
+  const toggleReminder = async (key) => {
+    const next = !(key === 'reminderEnd' ? settings.reminderEnd !== false : settings.reminderMorning === true);
+    if (next && Capacitor.isNativePlatform()) {
+      const ok = await ensureNotificationPermission();
+      if (!ok) {
+        showToast(t.toastNotifDenied);
+        return;
+      }
+    }
+    updateSettings({ ...settings, [key]: next });
+  };
 
   const updateSettings = (nextSettings) => {
     setSettings(nextSettings);
@@ -2286,6 +2566,82 @@ export default function App() {
     window.open(`https://wa.me/?text=${encodeURIComponent(reportText)}`, '_blank');
   };
 
+  // Dosyayı telefonda paylaşım menüsüyle, tarayıcıda indirme olarak sunar
+  const shareGeneratedFile = async ({ fileName, base64, mime }) => {
+    if (Capacitor.isNativePlatform()) {
+      const result = await Filesystem.writeFile({
+        path: fileName,
+        data: base64,
+        directory: Directory.Cache
+      });
+      await Share.share({ title: fileName, files: [result.uri], dialogTitle: fileName });
+      return;
+    }
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const blob = new Blob([bytes], { type: mime });
+    if (typeof File !== 'undefined' && navigator.canShare) {
+      const file = new File([blob], fileName, { type: mime });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: fileName, files: [file] });
+        return;
+      }
+    }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const [pdfBusy, setPdfBusy] = useState(false);
+
+  const handleExportPdf = async () => {
+    const filteredWork = getFilteredWorkReport();
+    if (filteredWork.length === 0) {
+      showToast(t.toastNoExportInPeriod);
+      return;
+    }
+    if (pdfBusy) return;
+    setPdfBusy(true);
+    try {
+      const totalOt = filteredWork.reduce((a, b) => a + b.overtimeMinutes, 0);
+      const rows = filteredWork.map((w) => [
+        w.date,
+        w.site,
+        `${w.startTime} - ${w.endTime}`,
+        formatDuration(w.overtimeMinutes),
+        w.vehicle || t.noVehicleUsed,
+        w.note || '-'
+      ]);
+      const payText = settings.showSalary
+        ? formatMoney((totalOt / 60) * settings.hourlyRate, settings.currency, settings.language)
+        : '';
+      const base64 = await buildWorkReportPdf({
+        t,
+        rows,
+        totalText: formatDuration(totalOt),
+        periodLabel: reportAllTime ? t.allRecordsBtn : reportMonth,
+        userName: settings.userName,
+        payText,
+        accentHex: neon,
+        locale: LOCALE_BY_LANG[settings.language] || 'tr-TR'
+      });
+      const fileName = `mesa-rapor-${reportAllTime ? 'tum' : reportMonth}.pdf`;
+      await shareGeneratedFile({ fileName, base64, mime: 'application/pdf' });
+      showToast(t.toastPdfReady);
+    } catch (err) {
+      const msg = String(err?.message || '').toLowerCase();
+      if (!(err?.name === 'AbortError' || msg.includes('cancel') || msg.includes('dismiss'))) {
+        console.error(err);
+      }
+    } finally {
+      setPdfBusy(false);
+    }
+  };
+
   const handleExportExcelCSV = async () => {
     const filteredWork = getFilteredWorkReport();
     if (filteredWork.length === 0) {
@@ -2448,24 +2804,124 @@ export default function App() {
     try {
       const text = await file.text();
       const parsed = JSON.parse(text);
-
-      const hasWork = Array.isArray(parsed?.workLogs);
-      const hasDrive = Array.isArray(parsed?.driveLogs);
-      const hasSettings = parsed?.settings && typeof parsed.settings === 'object';
-
-      if (!parsed || typeof parsed !== 'object' || (!hasWork && !hasDrive && !hasSettings)) {
-        showToast(t.toastBackupInvalid);
-        return;
-      }
-
-      setPendingBackupData({
-        workLogs: hasWork ? parsed.workLogs : workLogs,
-        driveLogs: hasDrive ? parsed.driveLogs : driveLogs,
-        settings: hasSettings ? { ...DEFAULT_SETTINGS, ...parsed.settings } : settings,
-        exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt.split('T')[0] : ''
-      });
+      if (!preparePendingBackup(parsed)) showToast(t.toastBackupInvalid);
     } catch {
       showToast(t.toastBackupInvalid);
+    }
+  };
+
+  // Yedek dosyasını doğrulayıp onay ekranına hazırlar
+  const preparePendingBackup = (parsed) => {
+    const hasWork = Array.isArray(parsed?.workLogs);
+    const hasDrive = Array.isArray(parsed?.driveLogs);
+    const hasSettings = parsed?.settings && typeof parsed.settings === 'object';
+
+    if (!parsed || typeof parsed !== 'object' || (!hasWork && !hasDrive && !hasSettings)) {
+      return false;
+    }
+
+    setPendingBackupData({
+      workLogs: hasWork ? parsed.workLogs : workLogs,
+      driveLogs: hasDrive ? parsed.driveLogs : driveLogs,
+      settings: hasSettings ? { ...DEFAULT_SETTINGS, ...parsed.settings } : settings,
+      exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt.split('T')[0] : ''
+    });
+    return true;
+  };
+
+  // --- MESA PRO ---
+  const [isPro, setIsPro] = useState(false);
+  const [proProducts, setProProducts] = useState([]);
+  const [proBusy, setProBusy] = useState(false);
+
+  useEffect(() => {
+    const refresh = () => checkPro().then(setIsPro);
+    refresh();
+    loadProducts().then(setProProducts);
+    return onProChanged(refresh);
+  }, []);
+
+  const handleBuyPro = async (productId) => {
+    if (proBusy) return;
+    setProBusy(true);
+    try {
+      if (await purchasePro(productId)) {
+        setIsPro(true);
+        showToast(t.toastProThanks);
+      }
+    } catch {
+      showToast(t.toastProError);
+    } finally {
+      setProBusy(false);
+    }
+  };
+
+  const handleRestorePro = async () => {
+    if (proBusy) return;
+    setProBusy(true);
+    try {
+      const ok = await restorePro();
+      setIsPro(ok);
+      showToast(ok ? t.toastProRestored : t.toastProNone);
+    } catch {
+      showToast(t.toastProError);
+    } finally {
+      setProBusy(false);
+    }
+  };
+
+  // --- iCLOUD YEDEKLEME ---
+  const [cloudInfo, setCloudInfo] = useState({ available: false, savedAt: null, checked: false });
+  const cloudSupported = isCloudBackupSupported();
+
+  const buildBackupPayload = () => ({
+    app: 'MESA',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    workLogs,
+    driveLogs,
+    settings
+  });
+
+  useEffect(() => {
+    if (!cloudSupported) return;
+    cloudStatus().then((st) =>
+      setCloudInfo({ available: !!st.available, savedAt: st.savedAt || null, checked: true })
+    );
+  }, [cloudSupported]);
+
+  // Veriler değiştikten 15 sn sonra otomatik iCloud yedeği
+  useEffect(() => {
+    if (!cloudSupported || settings.icloudBackup === false || !cloudInfo.available) return;
+    const timer = setTimeout(() => {
+      cloudSave(buildBackupPayload())
+        .then((res) => setCloudInfo((prev) => ({ ...prev, savedAt: res?.savedAt || Date.now() })))
+        .catch(() => {});
+    }, 15000);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [workLogs, driveLogs, settings, cloudInfo.available, cloudSupported]);
+
+  const handleCloudBackupNow = async () => {
+    try {
+      const res = await cloudSave(buildBackupPayload());
+      setCloudInfo((prev) => ({ ...prev, savedAt: res?.savedAt || Date.now() }));
+      showToast(t.toastIcloudSaved);
+    } catch {
+      showToast(t.toastIcloudError);
+    }
+  };
+
+  const handleCloudRestore = async () => {
+    try {
+      const res = await cloudLoad();
+      if (!res) {
+        showToast(t.toastIcloudEmpty);
+        return;
+      }
+      if (!preparePendingBackup(res.payload)) showToast(t.toastBackupInvalid);
+    } catch {
+      showToast(t.toastIcloudError);
     }
   };
 
@@ -2712,10 +3168,87 @@ export default function App() {
   const lastWorkLog = workLogs.length > 0 ? workLogs[0] : null;
   const estimatedOvertimePay = (totalOvertimeMonth / 60) * settings.hourlyRate;
 
+  // --- ANDROID GERİ TUŞU ---
+  // Açık pencereyi kapatır, değilse ana sayfaya döner, ana sayfadaysa uygulamadan çıkar
+  const backStateRef = useRef({});
+  useEffect(() => {
+    backStateRef.current = { detailModal, languageModalOpen, activeTab };
+  });
+  useEffect(() => {
+    if (Capacitor.getPlatform() !== 'android') return;
+    const handle = CapApp.addListener('backButton', () => {
+      const st = backStateRef.current;
+      if (st.detailModal) {
+        setDetailModal(null);
+      } else if (st.languageModalOpen) {
+        setLanguageModalOpen(false);
+      } else if (st.activeTab !== 'home') {
+        setActiveTab('home');
+      } else {
+        CapApp.exitApp();
+      }
+    });
+    return () => {
+      handle.then((h) => h.remove()).catch(() => {});
+    };
+  }, []);
+
+  // --- SİMGE KISAYOLLARI & SİRİ ---
+  // Kısayoldan gelen işlem, o anki güncel durumla çalışsın diye ref üzerinden çağrılır
+  const quickActionRef = useRef(null);
+  useEffect(() => {
+    quickActionRef.current = (action) => {
+      if (action === 'startWork') {
+        setActiveTab('home');
+        if (activeWorkShift.status === 'working') {
+          showToast(t.statusWorkActive);
+        } else {
+          handleStartWorkShift();
+        }
+      } else if (action === 'finishWork') {
+        setActiveTab('home');
+        if (activeWorkShift.status === 'working') {
+          handleFinishWorkShift();
+        } else {
+          showToast(t.toastNoOpenWork);
+        }
+      } else if (action === 'startDrive') {
+        setActiveTab('home');
+        if (driveSession.status !== 'driving') handleStartDriving();
+      }
+    };
+  });
+
+  useEffect(() => {
+    const check = async () => {
+      if (document.visibilityState !== 'visible') return;
+      const action = await takePendingAction();
+      if (action && quickActionRef.current) quickActionRef.current(action);
+    };
+    check();
+    document.addEventListener('visibilitychange', check);
+    return () => document.removeEventListener('visibilitychange', check);
+  }, []);
+
   // --- TEMA & NEON STİL DEĞİŞKENLERİ ---
   const isDark = settings.darkMode;
   const neon = settings.neonColor;
   const isCustomColor = !NEON_PRESETS.some((p) => p.hex.toLowerCase() === neon.toLowerCase());
+
+  // --- WIDGET ---
+  useEffect(() => {
+    updateWidget({
+      monthLabel: t.thisMonthOvertime,
+      monthOvertime: formatDuration(totalOvertimeMonth),
+      working: activeWorkShift.status === 'working',
+      startTimestamp: activeWorkShift.status === 'working' ? activeWorkShift.startTimestamp : null,
+      workingLabel: t.statusWorkActive,
+      idleLabel: t.statusReady,
+      accentHex: neon
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [totalOvertimeMonth, activeWorkShift.status, activeWorkShift.startTimestamp, neon, settings.language]);
+
   const hasAnyClearSelected =
     clearSelection.workLogs || clearSelection.driveLogs || clearSelection.customSettings;
 
@@ -3194,8 +3727,8 @@ export default function App() {
                 <div className="flex items-center justify-between gap-1.5">
                   <span className="text-[11px] font-bold truncate" style={{ color: neon }}>
                     {settings.showSalary
-                      ? `≈ ${estimatedOvertimePay.toLocaleString('tr-TR', { maximumFractionDigits: 0 })} ₺`
-                      : '*** ₺'}
+                      ? `≈ ${formatMoney(estimatedOvertimePay, settings.currency, settings.language)}`
+                      : `*** ${currencySymbol}`}
                   </span>
                   <button
                     type="button"
@@ -4748,6 +5281,35 @@ export default function App() {
               </div>
             </div>
 
+            {/* HATIRLATMALAR */}
+            <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3`}>
+              <h2 className="text-sm font-bold flex items-center gap-2">
+                <Bell size={16} style={{ color: neon }} />
+                <span>{t.remindersTitle}</span>
+              </h2>
+              {[
+                { key: 'reminderEnd', label: t.reminderEndLabel, on: settings.reminderEnd !== false },
+                { key: 'reminderMorning', label: t.reminderMorningLabel, on: settings.reminderMorning === true }
+              ].map((r) => (
+                <button
+                  key={r.key}
+                  type="button"
+                  onClick={() => toggleReminder(r.key)}
+                  className="w-full flex items-center justify-between gap-3 text-left"
+                >
+                  <span className="text-xs font-semibold">{r.label}</span>
+                  <span
+                    style={{ backgroundColor: r.on ? neon : undefined }}
+                    className={`relative w-11 h-6 rounded-full shrink-0 transition ${r.on ? '' : isDark ? 'bg-slate-700' : 'bg-slate-300'}`}
+                  >
+                    <span
+                      className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${r.on ? 'left-[22px]' : 'left-0.5'}`}
+                    />
+                  </span>
+                </button>
+              ))}
+            </div>
+
             {/* 3. MESAİ ÜCRETİ & GÖSTER/GİZLE */}
             <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3.5`}>
               <div className="flex items-center justify-between">
@@ -4761,6 +5323,29 @@ export default function App() {
                   {settings.showSalary ? <Eye size={14} /> : <EyeOff size={14} />}
                   <span>{settings.showSalary ? t.hide : t.show}</span>
                 </button>
+              </div>
+
+              <div>
+                <label className={`block text-[11px] font-semibold ${textMuted} mb-1`}>{t.currencyLabel}</label>
+                <div className="grid grid-cols-6 gap-1.5">
+                  {CURRENCIES.map((c) => {
+                    const selected = (settings.currency || 'TRY') === c.code;
+                    return (
+                      <button
+                        key={c.code}
+                        type="button"
+                        onClick={() => updateSettings({ ...settings, currency: c.code })}
+                        style={selected ? { backgroundColor: neon, borderColor: neon } : undefined}
+                        className={`h-10 rounded-xl border text-[11px] font-bold flex flex-col items-center justify-center leading-tight transition active:scale-95 ${
+                          selected ? 'text-white' : bgInput
+                        }`}
+                      >
+                        <span>{c.symbol}</span>
+                        <span className="text-[9px] opacity-70">{c.code}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <div>
@@ -4866,6 +5451,17 @@ export default function App() {
                     />
                   )}
 
+                  <button
+                    type="button"
+                    onClick={handleExportPdf}
+                    disabled={pdfBusy}
+                    style={{ backgroundColor: neon }}
+                    className="w-full h-11 px-3 rounded-xl font-bold text-xs text-white flex items-center justify-center gap-1.5 transition active:scale-95 disabled:opacity-60"
+                  >
+                    <FileText size={15} className="shrink-0" />
+                    <span className="truncate">{pdfBusy ? '...' : t.pdfBtn}</span>
+                  </button>
+
                   <div className="grid grid-cols-2 gap-2.5 pt-1">
                     <button
                       type="button"
@@ -4889,6 +5485,42 @@ export default function App() {
                 </div>
               )}
             </div>
+
+            {/* MESA PRO (ürünler App Store'da tanımlanınca görünür) */}
+            {(isPro || proProducts.length > 0) && (
+              <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3`}>
+                <h2 className="text-sm font-bold flex items-center gap-2">
+                  <Crown size={16} style={{ color: neon }} />
+                  <span>{t.proTitle}</span>
+                </h2>
+                <p className={`text-xs ${textMuted}`}>{isPro ? t.proActive : t.proDesc}</p>
+                {!isPro && (
+                  <div className="space-y-2">
+                    {proProducts.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        disabled={proBusy}
+                        onClick={() => handleBuyPro(p.id)}
+                        style={{ borderColor: neon }}
+                        className="w-full h-12 px-3 rounded-xl border flex items-center justify-between text-xs font-bold active:scale-95 disabled:opacity-60"
+                      >
+                        <span>{p.title}</span>
+                        <span style={{ color: neon }}>{p.price}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  disabled={proBusy}
+                  onClick={handleRestorePro}
+                  className={`w-full text-[11px] font-semibold underline ${textMuted}`}
+                >
+                  {t.proRestore}
+                </button>
+              </div>
+            )}
 
             {/* 6. YEDEKLEME & GERİ YÜKLE (.JSON) */}
             <div style={neonCardStyle} className={`${bgCard} rounded-2xl border overflow-hidden`}>
@@ -4940,6 +5572,66 @@ export default function App() {
                       />
                     </label>
                   </div>
+
+                  {cloudSupported && (
+                    <div className={`p-3 rounded-xl border space-y-2.5 ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
+                      <div className="flex items-center gap-2 text-xs font-bold">
+                        <Cloud size={15} style={{ color: neon }} className="shrink-0" />
+                        <span>{t.icloudTitle}</span>
+                      </div>
+                      {cloudInfo.checked && !cloudInfo.available ? (
+                        <p className={`text-[11px] ${textMuted}`}>{t.icloudUnavailable}</p>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateSettings({ ...settings, icloudBackup: settings.icloudBackup === false })
+                            }
+                            className="w-full flex items-center justify-between gap-3 text-left"
+                          >
+                            <span className="text-[11px] font-semibold">{t.icloudAuto}</span>
+                            <span
+                              style={{ backgroundColor: settings.icloudBackup !== false ? neon : undefined }}
+                              className={`relative w-11 h-6 rounded-full shrink-0 transition ${
+                                settings.icloudBackup !== false ? '' : isDark ? 'bg-slate-700' : 'bg-slate-300'
+                              }`}
+                            >
+                              <span
+                                className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${
+                                  settings.icloudBackup !== false ? 'left-[22px]' : 'left-0.5'
+                                }`}
+                              />
+                            </span>
+                          </button>
+                          <div className={`text-[11px] ${textMuted}`}>
+                            {t.icloudLast}:{' '}
+                            {cloudInfo.savedAt
+                              ? new Date(cloudInfo.savedAt).toLocaleString(LOCALE_BY_LANG[settings.language] || 'tr-TR')
+                              : t.icloudNever}
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            <button
+                              type="button"
+                              onClick={handleCloudBackupNow}
+                              style={{ borderColor: neon, color: neon }}
+                              className="h-10 rounded-xl text-xs font-bold border active:scale-95"
+                            >
+                              {t.icloudBackupNow}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleCloudRestore}
+                              style={{ borderColor: neon, color: neon }}
+                              className="h-10 rounded-xl text-xs font-bold border active:scale-95"
+                            >
+                              {t.icloudRestore}
+                            </button>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  )}
 
                   {pendingBackupData && (
                     <div
