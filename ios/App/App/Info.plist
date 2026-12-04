@@ -4,6 +4,8 @@
 <dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>MESA, sürüş kaydının başlangıç ve bitiş noktalarını (il / ilçe) ve gidilen kilometreyi otomatik bulmak için konumunuzu yalnızca siz sürüş başlatırken veya bitirirken kullanır.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>MESA, sürüş kaydının başlangıç ve bitiş noktalarını (il / ilçe) ve gidilen kilometreyi bulmak için konumunuzu kullanır. Konumunuz yalnızca bu amaçla kullanılır.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>CAPACITOR_DEBUG</key>
