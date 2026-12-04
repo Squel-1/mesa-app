@@ -73,7 +73,7 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
-        submit_to_testflight: true
+        submit_to_testflight: false  # dahili test için Apple beta incelemesi gerekmez
   # main dışındaki dallar: yalnızca derlenip kontrol edilir, TestFlight'a GÖNDERİLMEZ
   ios-dal-kontrol:
     name: MESA Dal Derleme Kontrolu
