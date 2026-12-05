@@ -80,7 +80,7 @@ const TRANSLATIONS = {
     toastNoOpenWork: "Açık bir mesai yok.",
     remindersTitle: "Hatırlatmalar",
     reminderEndLabel: "Çıkış saatinden sonra ek mesai sor",
-    remindersDesc: "Normal çıkış saatin geçtikten sonra \"Hâlâ iş yerindeysen ek mesai başlatılsın mı?\" bildirimi gelir (pazartesi-cumartesi). Mesai açıksa sorulmaz.",
+    remindersDesc: "Normal çıkış saatin geçtikten sonra \"Hâlâ iş yerindeysen ek mesai başlatılsın mı?\" bildirimi gelir (yalnızca çalıştığın günlerde). Mesai açıksa sorulmaz.",
     endCheckDelayLabel: "Çıkış saatinden ne kadar sonra?",
     minutesShort: "dk",
     notifEndCheckTitle: "Ek mesai?",
@@ -358,7 +358,7 @@ const TRANSLATIONS = {
     toastNoOpenWork: "There is no open shift.",
     remindersTitle: "Reminders",
     reminderEndLabel: "Ask about overtime after my end time",
-    remindersDesc: "After your normal end time you get \"Still at work? Start overtime?\" (Monday-Saturday). Not sent if a shift is already running.",
+    remindersDesc: "After your normal end time you get \"Still at work? Start overtime?\" (only on your working days). Not sent if a shift is already running.",
     endCheckDelayLabel: "How long after the end time?",
     minutesShort: "min",
     notifEndCheckTitle: "Overtime?",
@@ -636,7 +636,7 @@ const TRANSLATIONS = {
     toastNoOpenWork: "Keine offene Schicht.",
     remindersTitle: "Erinnerungen",
     reminderEndLabel: "Nach Feierabend nach Überstunden fragen",
-    remindersDesc: "Nach dem normalen Arbeitsende kommt \"Noch bei der Arbeit? Überstunden starten?\" (Montag-Samstag). Nicht, wenn bereits eine Schicht läuft.",
+    remindersDesc: "Nach dem normalen Arbeitsende kommt \"Noch bei der Arbeit? Überstunden starten?\" (nur an deinen Arbeitstagen). Nicht, wenn bereits eine Schicht läuft.",
     endCheckDelayLabel: "Wie lange nach Arbeitsende?",
     minutesShort: "Min.",
     notifEndCheckTitle: "Überstunden?",
@@ -914,7 +914,7 @@ const TRANSLATIONS = {
     toastNoOpenWork: "Aucun service en cours.",
     remindersTitle: "Rappels",
     reminderEndLabel: "Proposer des heures sup après l'heure de fin",
-    remindersDesc: "Après votre heure de fin normale, vous recevez « Encore au travail ? Démarrer des heures sup ? » (lundi-samedi). Pas d'envoi si un service est en cours.",
+    remindersDesc: "Après votre heure de fin normale, vous recevez « Encore au travail ? Démarrer des heures sup ? » (uniquement vos jours travaillés). Pas d'envoi si un service est en cours.",
     endCheckDelayLabel: "Combien de temps après la fin ?",
     minutesShort: "min",
     notifEndCheckTitle: "Heures sup ?",
@@ -1192,7 +1192,7 @@ const TRANSLATIONS = {
     toastNoOpenWork: "No hay ningún turno abierto.",
     remindersTitle: "Recordatorios",
     reminderEndLabel: "Preguntar por horas extra tras mi hora de salida",
-    remindersDesc: "Tras tu hora de salida normal recibes «¿Sigues en el trabajo? ¿Iniciar horas extra?» (lunes-sábado). No se envía si ya hay un turno abierto.",
+    remindersDesc: "Tras tu hora de salida normal recibes «¿Sigues en el trabajo? ¿Iniciar horas extra?» (solo en tus días laborables). No se envía si ya hay un turno abierto.",
     endCheckDelayLabel: "¿Cuánto después de la salida?",
     minutesShort: "min",
     notifEndCheckTitle: "¿Horas extra?",
@@ -1470,7 +1470,7 @@ const TRANSLATIONS = {
     toastNoOpenWork: "Нет открытой смены.",
     remindersTitle: "Напоминания",
     reminderEndLabel: "Спрашивать о сверхурочных после конца дня",
-    remindersDesc: "После обычного конца рабочего дня придёт «Всё ещё на работе? Начать сверхурочные?» (пн-сб). Не придёт, если смена уже идёт.",
+    remindersDesc: "После обычного конца рабочего дня придёт «Всё ещё на работе? Начать сверхурочные?» (только в рабочие дни). Не придёт, если смена уже идёт.",
     endCheckDelayLabel: "Через сколько после конца дня?",
     minutesShort: "мин",
     notifEndCheckTitle: "Сверхурочные?",
@@ -1754,6 +1754,11 @@ const DEFAULT_SETTINGS = {
   currency: 'TRY',
   reminderEnd: true,
   endCheckDelay: 30,
+  workDays: DEFAULT_WORK_DAYS,
+  shift2Enabled: false,
+  shift2Start: '20:00',
+  shift2End: '06:00',
+  activeShift: 1,
   overtimeMode: 'ask',
   icloudBackup: true,
   smartOvertime: false,
@@ -1790,11 +1795,24 @@ const DEFAULT_ACTIVE_WORK = {
   endTime: ''
 };
 
-const isSundayDate = (dateStr) => {
+// Çalışma günleri, 2. çalışma saati ve sürüş saati düzenleme metinleri
+const EXTRA_T = {
+  tr: { workDaysLabel: 'Çalıştığım Günler', workDaysHint: 'Seçmediğin günlerde yapılan çalışmanın tamamı ek mesai sayılır.', dayNames: ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'], shift2Toggle: '2. çalışma saati ekle (vardiya)', shift1Name: '1. Çalışma Saati', shift2Name: '2. Çalışma Saati', shiftPickLabel: 'Hangi çalışma saatindesin?', editTimesBtn: 'Saati Düzenle', toastTimesUpdated: 'Sürüş saatleri güncellendi', toastDriveTooShort: 'Sürüş çok kısa olduğu için kaydedilmedi' },
+  en: { workDaysLabel: 'My Working Days', workDaysHint: 'All work on unselected days counts as overtime.', dayNames: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], shift2Toggle: 'Add 2nd working hours (shift)', shift1Name: '1st Working Hours', shift2Name: '2nd Working Hours', shiftPickLabel: 'Which working hours are you on?', editTimesBtn: 'Edit Times', toastTimesUpdated: 'Drive times updated', toastDriveTooShort: 'Drive was too short and was not saved' },
+  de: { workDaysLabel: 'Meine Arbeitstage', workDaysHint: 'Arbeit an nicht gewählten Tagen zählt komplett als Überstunden.', dayNames: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], shift2Toggle: '2. Arbeitszeit hinzufügen (Schicht)', shift1Name: '1. Arbeitszeit', shift2Name: '2. Arbeitszeit', shiftPickLabel: 'Welche Arbeitszeit hast du?', editTimesBtn: 'Zeiten bearbeiten', toastTimesUpdated: 'Fahrtzeiten aktualisiert', toastDriveTooShort: 'Fahrt war zu kurz und wurde nicht gespeichert' },
+  fr: { workDaysLabel: 'Mes jours travaillés', workDaysHint: 'Tout travail les jours non sélectionnés compte en heures sup.', dayNames: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'], shift2Toggle: 'Ajouter un 2e horaire (équipe)', shift1Name: '1er horaire', shift2Name: '2e horaire', shiftPickLabel: 'Quel horaire faites-vous ?', editTimesBtn: 'Modifier les heures', toastTimesUpdated: 'Heures du trajet mises à jour', toastDriveTooShort: 'Trajet trop court, non enregistré' },
+  es: { workDaysLabel: 'Mis días laborables', workDaysHint: 'Todo el trabajo en días no seleccionados cuenta como horas extra.', dayNames: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], shift2Toggle: 'Añadir 2º horario (turno)', shift1Name: '1er horario', shift2Name: '2º horario', shiftPickLabel: '¿En qué horario estás?', editTimesBtn: 'Editar horas', toastTimesUpdated: 'Horas del viaje actualizadas', toastDriveTooShort: 'El viaje fue demasiado corto y no se guardó' },
+  ru: { workDaysLabel: 'Мои рабочие дни', workDaysHint: 'Работа в невыбранные дни полностью считается сверхурочной.', dayNames: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'], shift2Toggle: 'Добавить 2-й график (смена)', shift1Name: '1-й график', shift2Name: '2-й график', shiftPickLabel: 'Какой у вас график?', editTimesBtn: 'Изменить время', toastTimesUpdated: 'Время поездки обновлено', toastDriveTooShort: 'Поездка слишком короткая и не сохранена' }
+};
+
+// Çalışılan günler (0 = pazar ... 6 = cumartesi). Seçilmeyen günlerdeki çalışmanın tamamı ek mesaidir.
+const DEFAULT_WORK_DAYS = [1, 2, 3, 4, 5, 6];
+const isOffDayFor = (dateStr, workDays) => {
   if (!dateStr) return false;
   const [y, m, d] = dateStr.split('-').map(Number);
   if (!y || !m || !d) return false;
-  return new Date(y, m - 1, d).getDay() === 0;
+  const days = Array.isArray(workDays) ? workDays : DEFAULT_WORK_DAYS;
+  return !days.includes(new Date(y, m - 1, d).getDay());
 };
 
 // İki GPS koordinatı arası mesafe (Haversine KM)
@@ -1871,13 +1889,55 @@ export default function App() {
     return saved ? { ...DEFAULT_SETTINGS, ...saved } : DEFAULT_SETTINGS;
   });
 
-  const baseT = TRANSLATIONS[settings.language] || TRANSLATIONS.tr;
+  const baseT = {
+    ...(TRANSLATIONS[settings.language] || TRANSLATIONS.tr),
+    ...(EXTRA_T[settings.language] || EXTRA_T.tr)
+  };
   const currencySymbol =
     (CURRENCIES.find((c) => c.code === settings.currency) || CURRENCIES[0]).symbol;
   const t = {
     ...baseT,
     hourlyRateLabel: baseT.hourlyRateLabel.replace('{cur}', currencySymbol),
     perHourMasked: baseT.perHourMasked.replace('{cur}', currencySymbol)
+  };
+
+  // Seçili çalışma saati: 1. (normal) veya isteğe bağlı 2. çalışma saati (vardiya)
+  const useShift2 = settings.shift2Enabled === true && Number(settings.activeShift) === 2;
+  const activeHours = useShift2
+    ? { start: settings.shift2Start || '20:00', end: settings.shift2End || '06:00' }
+    : { start: settings.normalStart, end: settings.normalEnd };
+  const workDays = Array.isArray(settings.workDays) ? settings.workDays : DEFAULT_WORK_DAYS;
+  const isOffDay = (dateStr) => isOffDayFor(dateStr, workDays);
+  const shiftPicker = (extraClass = '') =>
+    settings.shift2Enabled === true ? (
+      <div className={`grid grid-cols-2 gap-1.5 ${extraClass}`}>
+        {[1, 2].map((n) => {
+          const on = (useShift2 ? 2 : 1) === n;
+          const hrs = n === 2
+            ? `${settings.shift2Start || '20:00'}-${settings.shift2End || '06:00'}`
+            : `${settings.normalStart}-${settings.normalEnd}`;
+          return (
+            <button
+              key={n}
+              type="button"
+              onClick={() => updateSettings({ ...settings, activeShift: n })}
+              style={on ? { backgroundColor: neon, borderColor: neon, color: '#fff' } : {}}
+              className={`h-10 rounded-xl border text-[11px] font-bold leading-tight transition active:scale-95 ${
+                on ? '' : settings.darkMode !== false ? 'border-slate-800 text-slate-300' : 'border-slate-200 text-slate-600'
+              }`}
+            >
+              <span className="block">{n === 1 ? baseT.shift1Name : baseT.shift2Name}</span>
+              <span className="block text-[10px] font-semibold opacity-80">{hrs}</span>
+            </button>
+          );
+        })}
+      </div>
+    ) : null;
+  const hoursSettings = {
+    ...settings,
+    normalStart: activeHours.start,
+    normalEnd: activeHours.end,
+    workDays
   };
 
   // Aktif Mesai Oturumu
@@ -1929,6 +1989,7 @@ export default function App() {
   const [detailModal, setDetailModal] = useState(null);
   const [editingKmMode, setEditingKmMode] = useState(false);
   const [kmEditInput, setKmEditInput] = useState('');
+  const [timeEdit, setTimeEdit] = useState({ start: '', end: '' });
   const [languageModalOpen, setLanguageModalOpen] = useState(false);
 
   // İş Bilgisi Formu
@@ -1946,7 +2007,7 @@ export default function App() {
       site: '',
       startTime: isShiftActive ? savedShift.startTime : savedSettings.normalStart,
       endTime: isShiftActive ? (savedShift.endTime || '') : savedSettings.normalEnd,
-      isFullOvertime: isSundayDate(initialDate),
+      isFullOvertime: isOffDayFor(initialDate, savedSettings.workDays),
       vehicle: savedSettings.vehicles[0] || '',
       note: '',
       attachDrive1: false,
@@ -1969,6 +2030,7 @@ export default function App() {
   const [newCoDriverInput, setNewCoDriverInput] = useState('');
 
   const [reportSectionOpen, setReportSectionOpen] = useState(false);
+  const [attachDriveOpen, setAttachDriveOpen] = useState(false);
   const [backupSectionOpen, setBackupSectionOpen] = useState(false);
   const [pendingBackupData, setPendingBackupData] = useState(null);
   const [clearSectionOpen, setClearSectionOpen] = useState(false);
@@ -2044,10 +2106,10 @@ export default function App() {
     if (activeWorkShift.status !== 'idle') return;
     setWorkForm((prev) => ({
       ...prev,
-      startTime: settings.normalStart,
-      endTime: settings.normalEnd
+      startTime: activeHours.start,
+      endTime: activeHours.end
     }));
-  }, [settings.normalStart, settings.normalEnd, activeWorkShift.status]);
+  }, [activeHours.start, activeHours.end, activeWorkShift.status]);
 
   // Seçili tarihe veya sürüş listesine göre 1. ve 2. sürüş varsayılanlarını güncelle
   useEffect(() => {
@@ -2551,6 +2613,11 @@ export default function App() {
       );
     }
 
+    // Hiç yol yapılmamış (0 dk veya yerinden kıpırdamamış) sürüş kaydedilmez
+    const tooShort =
+      netDriveMinutes < 1 ||
+      (typeof totalDistanceKm === 'number' && totalDistanceKm < 0.1 && netDriveMinutes < 5);
+
     const newDriveRecord = {
       id: Date.now(),
       date: new Date().toISOString().split('T')[0],
@@ -2566,7 +2633,7 @@ export default function App() {
       legs: allLegs
     };
 
-    setDriveLogs((prev) => [newDriveRecord, ...prev]);
+    if (!tooShort) setDriveLogs((prev) => [newDriveRecord, ...prev]);
 
     setDriveSession({
       status: 'idle',
@@ -2586,8 +2653,51 @@ export default function App() {
     setEditingLocationField(null);
     setEditingKmMode(false);
     setKmEditInput('');
+    if (tooShort) {
+      showToast(t.toastDriveTooShort);
+      return;
+    }
     setDetailModal({ type: 'drive', data: newDriveRecord, isSummary: true });
     showToast(t.toastDriveFinished);
+  };
+
+  // Sürüş başlangıç / bitiş saatini elle düzelt (başlatmayı unutma vb.)
+  const handleSaveDriveTimes = (e) => {
+    if (e) e.preventDefault();
+    if (!detailModal || detailModal.type !== 'drive') return;
+    const { start, end } = timeEdit;
+    if (!start || !end) return;
+    const targetId = detailModal.data.id;
+    const apply = (d) => {
+      const legs =
+        Array.isArray(d.legs) && d.legs.length
+          ? d.legs.map((l, i, arr) => {
+              const nl = { ...l };
+              const changed =
+                (i === 0 && l.startTime !== start) || (i === arr.length - 1 && l.endTime !== end);
+              if (i === 0) nl.startTime = start;
+              if (i === arr.length - 1) nl.endTime = end;
+              if (changed) nl.netMinutes = diffMinutes(nl.startTime, nl.endTime);
+              return nl;
+            })
+          : d.legs;
+      const net =
+        Array.isArray(legs) && legs.length
+          ? legs.reduce((acc, l) => acc + (Number(l.netMinutes) || 0), 0)
+          : diffMinutes(start, end);
+      return { ...d, startTime: start, endTime: end, legs, netDriveMinutes: net };
+    };
+    setDriveLogs((prev) => prev.map((d) => (d.id === targetId ? apply(d) : d)));
+    setWorkLogs((prev) =>
+      prev.map((w) =>
+        Array.isArray(w.attachedDrives)
+          ? { ...w, attachedDrives: w.attachedDrives.map((ad) => (ad.id === targetId ? apply(ad) : ad)) }
+          : w
+      )
+    );
+    setDetailModal((prev) => (prev ? { ...prev, data: apply(prev.data) } : null));
+    setEditingKmMode(false);
+    showToast(t.toastTimesUpdated);
   };
 
   const handleSaveManualKm = (e) => {
@@ -3075,8 +3185,8 @@ export default function App() {
       setActiveWorkShift(DEFAULT_ACTIVE_WORK);
       setWorkForm((prev) => ({
         ...prev,
-        startTime: settings.normalStart,
-        endTime: settings.normalEnd
+        startTime: activeHours.start,
+        endTime: activeHours.end
       }));
     }
     if (clearSelection.driveLogs) {
@@ -3109,14 +3219,14 @@ export default function App() {
   };
 
   // --- OTOMATİK MESAİ BAŞLAT / BİTİR / İPTAL ET ---
-  const normalShiftMinutes = diffMinutes(settings.normalStart, settings.normalEnd);
+  const normalShiftMinutes = diffMinutes(activeHours.start, activeHours.end);
   const formWorkedMinutes = diffMinutes(workForm.startTime, workForm.endTime);
   const formOvertimeMinutes = calculateOvertimeMinutes(
     workForm.startTime,
     workForm.endTime,
-    settings.normalStart,
-    settings.normalEnd,
-    workForm.isFullOvertime
+    activeHours.start,
+    activeHours.end,
+    isOffDay(workForm.date)
   );
 
   const handleStartWorkShift = (startMs) => {
@@ -3138,7 +3248,7 @@ export default function App() {
     setWorkForm((prev) => ({
       ...prev,
       date: todayStr,
-      isFullOvertime: isSundayDate(todayStr),
+      isFullOvertime: isOffDay(todayStr),
       startTime: timeNow,
       endTime: ''
     }));
@@ -3152,9 +3262,9 @@ export default function App() {
     const otMins = calculateOvertimeMinutes(
       startT,
       timeNow,
-      settings.normalStart,
-      settings.normalEnd,
-      workForm.isFullOvertime || isSundayDate(shiftDate)
+      activeHours.start,
+      activeHours.end,
+      isOffDay(shiftDate)
     );
 
     setConfirmCancelWork(false);
@@ -3177,8 +3287,8 @@ export default function App() {
     setConfirmCancelWork(false);
     setWorkForm((prev) => ({
       ...prev,
-      startTime: settings.normalStart,
-      endTime: settings.normalEnd
+      startTime: activeHours.start,
+      endTime: activeHours.end
     }));
     showToast(t.toastWorkCancelled);
   };
@@ -3200,6 +3310,8 @@ export default function App() {
     sortedDrivesForSelect[1] ||
     sortedDrivesForSelect[0] ||
     null;
+
+  const attachDriveSectionOpen = attachDriveOpen || workForm.attachDrive1 || workForm.attachDrive2;
 
   const handleSaveWorkLog = (e) => {
     e.preventDefault();
@@ -3228,8 +3340,9 @@ export default function App() {
       site: workForm.site.trim() || t.defaultSiteName,
       startTime: workForm.startTime,
       endTime: workForm.endTime,
-      normalMinutes: normalShiftMinutes,
+      normalMinutes: isOffDay(workForm.date) ? 0 : normalShiftMinutes,
       overtimeMinutes: formOvertimeMinutes,
+      shift: useShift2 ? 2 : 1,
       vehicle: workForm.vehicle || '',
       note: workForm.note.trim(),
       attachedDrives: attachedList
@@ -3241,9 +3354,9 @@ export default function App() {
     setWorkForm((prev) => ({
       ...prev,
       site: '',
-      isFullOvertime: isSundayDate(prev.date),
-      startTime: settings.normalStart,
-      endTime: settings.normalEnd,
+      isFullOvertime: isOffDay(prev.date),
+      startTime: activeHours.start,
+      endTime: activeHours.end,
       note: '',
       attachDrive1: false,
       attachDrive2: false
@@ -3369,8 +3482,8 @@ export default function App() {
     configureGeofence({
       enabled: smartOvertimeOn && workSites.length > 0,
       working: activeWorkShift.status === 'working',
-      normalStart: settings.normalStart,
-      normalEnd: settings.normalEnd,
+      normalStart: activeHours.start,
+      normalEnd: activeHours.end,
       title: 'MESA',
       body: t.smartOtAsk,
       mode: settings.overtimeMode === 'auto' ? 'auto' : 'ask',
@@ -3391,8 +3504,9 @@ export default function App() {
     smartOvertimeOn,
     workSites,
     activeWorkShift.status,
-    settings.normalStart,
-    settings.normalEnd,
+    activeHours.start,
+    activeHours.end,
+    workDays.join(','),
     settings.language,
     settings.overtimeMode,
     settings.reminderEnd,
@@ -3406,13 +3520,14 @@ export default function App() {
 
   // Hatırlatma bildirimlerini ayarlara ve aktif mesaiye göre güncel tut
   useEffect(() => {
-    syncReminders({ settings, activeWorkShift, t, locationManaged: locationManagedReminder });
+    syncReminders({ settings: hoursSettings, activeWorkShift, t, locationManaged: locationManagedReminder });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     settings.reminderEnd,
     settings.endCheckDelay,
-    settings.normalStart,
-    settings.normalEnd,
+    activeHours.start,
+    activeHours.end,
+    workDays.join(','),
     settings.language,
     activeWorkShift.status,
     locationManagedReminder
@@ -3420,7 +3535,7 @@ export default function App() {
 
   // Normal çıkış saatinin bugünkü zaman damgası
   const normalEndTodayMs = () => {
-    const [h, m] = String(settings.normalEnd || '').split(':').map(Number);
+    const [h, m] = String(activeHours.end || '').split(':').map(Number);
     const d = new Date();
     d.setHours(h || 0, m || 0, 0, 0);
     return d.getTime();
@@ -3461,9 +3576,9 @@ export default function App() {
             overtimeMinutes: calculateOvertimeMinutes(
               r.startTime,
               r.endTime,
-              settings.normalStart,
-              settings.normalEnd,
-              isSundayDate(r.date)
+              activeHours.start,
+              activeHours.end,
+              isOffDay(r.date)
             ),
             vehicle: '',
             note: t.autoRecordNote,
@@ -3484,8 +3599,8 @@ export default function App() {
       ) {
         return;
       }
-      const checkAt = endCheckTime(settings);
-      if (!checkAt || Date.now() < checkAt.getTime() || new Date().getDay() === 0) return;
+      const checkAt = endCheckTime(hoursSettings);
+      if (!checkAt || Date.now() < checkAt.getTime() || !workDays.includes(new Date().getDay())) return;
       const state = await getGeofenceState();
       if (!state?.inside) return;
       setActiveTab('home');
@@ -3722,7 +3837,7 @@ export default function App() {
             <p className={`text-xs ${textMuted}`}>
               {overtimePrompt.site ? `${overtimePrompt.site} · ` : ''}
               {overtimePrompt.afterEnd
-                ? t.endCheckPromptBody.replace('{time}', settings.normalEnd)
+                ? t.endCheckPromptBody.replace('{time}', activeHours.end)
                 : t.smartOtAskBody}
             </p>
             <div className="space-y-2">
@@ -3953,53 +4068,12 @@ export default function App() {
 
                 <div className="grid grid-cols-2 gap-2">
                   <div className={`p-2.5 rounded-xl ${isDark ? 'bg-[#0b0d12]' : 'bg-slate-50 border border-slate-200'}`}>
-                      <div className="flex items-center justify-between gap-1">
-                        <span className={`block text-[11px] font-semibold ${textMuted}`}>
-                          {t.modalTotalDistance}
-                        </span>
-                        {!editingKmMode && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setKmEditInput(
-                                typeof detailModal.data.distanceKm === 'number'
-                                  ? String(detailModal.data.distanceKm)
-                                  : ''
-                              );
-                              setEditingKmMode(true);
-                            }}
-                            className="text-slate-400 hover:text-white"
-                          >
-                            <Pencil size={11} style={{ color: neon }} />
-                          </button>
-                        )}
-                      </div>
-
-                      {!editingKmMode ? (
-                        <span className="text-lg font-extrabold">
-                          {formatDistanceKm(detailModal.data.distanceKm) || t.distanceUnavailable}
-                        </span>
-                      ) : (
-                        <form onSubmit={handleSaveManualKm} className="flex items-center gap-1 mt-0.5">
-                          <input
-                            type="number"
-                            step="0.1"
-                            min="0"
-                            autoFocus
-                            placeholder={t.editKmPlaceholder}
-                            value={kmEditInput}
-                            onChange={(e) => setKmEditInput(e.target.value)}
-                            className={`w-full min-w-0 h-7 rounded px-1.5 text-xs font-bold border focus:outline-none ${bgInput}`}
-                          />
-                          <button
-                            type="submit"
-                            style={{ backgroundColor: neon }}
-                            className="h-7 w-7 rounded text-white flex items-center justify-center shrink-0"
-                          >
-                            <Check size={13} />
-                          </button>
-                        </form>
-                      )}
+                      <span className={`block text-[11px] font-semibold ${textMuted}`}>
+                        {t.modalTotalDistance}
+                      </span>
+                      <span className="text-lg font-extrabold">
+                        {formatDistanceKm(detailModal.data.distanceKm) || t.distanceUnavailable}
+                      </span>
                   </div>
                   <div className={`p-2.5 rounded-xl ${isDark ? 'bg-[#0b0d12]' : 'bg-slate-50 border border-slate-200'}`}>
                     <span className={`block text-[11px] font-semibold ${textMuted}`}>
@@ -4063,10 +4137,57 @@ export default function App() {
                 <div className="space-y-1.5 pt-1">
                   <div className="flex justify-between">
                     <span className={textMuted}>{t.modalStartEnd}</span>
-                    <span className="font-bold">
-                      {detailModal.data.startTime} - {detailModal.data.endTime}
-                    </span>
+                    {!editingKmMode && (
+                      <span className="font-bold flex items-center gap-2">
+                        {detailModal.data.startTime} - {detailModal.data.endTime}
+                        <button
+                          type="button"
+                          aria-label={t.editTimesBtn}
+                          onClick={() => {
+                            setTimeEdit({ start: detailModal.data.startTime || '', end: detailModal.data.endTime || '' });
+                            setEditingKmMode(true);
+                          }}
+                          className="w-6 h-6 rounded-full flex items-center justify-center"
+                          style={{ backgroundColor: `${neon}1f` }}
+                        >
+                          <Pencil size={11} style={{ color: neon }} />
+                        </button>
+                      </span>
+                    )}
                   </div>
+                  {editingKmMode && (
+                    <form onSubmit={handleSaveDriveTimes} className="flex items-center gap-1.5">
+                      <input
+                        type="time"
+                        required
+                        value={timeEdit.start}
+                        onChange={(e) => setTimeEdit((p) => ({ ...p, start: e.target.value }))}
+                        className={`flex-1 min-w-0 h-9 rounded-lg px-2 text-xs font-bold border focus:outline-none ${bgInput}`}
+                      />
+                      <span className={textMuted}>-</span>
+                      <input
+                        type="time"
+                        required
+                        value={timeEdit.end}
+                        onChange={(e) => setTimeEdit((p) => ({ ...p, end: e.target.value }))}
+                        className={`flex-1 min-w-0 h-9 rounded-lg px-2 text-xs font-bold border focus:outline-none ${bgInput}`}
+                      />
+                      <button
+                        type="submit"
+                        style={{ backgroundColor: neon }}
+                        className="h-9 w-9 rounded-lg text-white flex items-center justify-center shrink-0"
+                      >
+                        <Check size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingKmMode(false)}
+                        className={`h-9 w-9 rounded-lg border flex items-center justify-center shrink-0 ${isDark ? 'border-slate-700 text-slate-400' : 'border-slate-200 text-slate-500'}`}
+                      >
+                        <X size={15} />
+                      </button>
+                    </form>
+                  )}
                 </div>
 
                 {detailModal.data.legs && detailModal.data.legs.length > 0 && (
@@ -4251,9 +4372,10 @@ export default function App() {
                   <span>{t.workControl}</span>
                 </h2>
                 <span className={`text-[11px] font-semibold ${textMuted}`}>
-                  {t.normalShort}: {settings.normalStart}-{settings.normalEnd}
+                  {t.normalShort}: {activeHours.start}-{activeHours.end}
                 </span>
               </div>
+              {activeWorkShift.status === 'idle' && shiftPicker()}
 
               {activeWorkShift.status === 'idle' && (
                 <button
@@ -4295,7 +4417,7 @@ export default function App() {
                     </div>
                     <div className="flex justify-between">
                       <span className={textMuted}>{t.standardClockOut}</span>
-                      <span className="font-semibold">{settings.normalEnd}</span>
+                      <span className="font-semibold">{activeHours.end}</span>
                     </div>
                   </div>
 
@@ -4779,9 +4901,10 @@ export default function App() {
                   <span>{t.addWorkTitle}</span>
                 </h2>
                 <span className={`text-[11px] font-semibold ${textMuted}`}>
-                  {t.shiftShort}: {settings.normalStart}-{settings.normalEnd}
+                  {t.shiftShort}: {activeHours.start}-{activeHours.end}
                 </span>
               </div>
+              {shiftPicker()}
 
               <div>
                 <label className={`block text-[11px] font-semibold ${textMuted} mb-1`}>{t.dateLabel}</label>
@@ -4794,7 +4917,7 @@ export default function App() {
                     setWorkForm({
                       ...workForm,
                       date: nextDate,
-                      isFullOvertime: isSundayDate(nextDate)
+                      isFullOvertime: isOffDay(nextDate)
                     });
                   }}
                   className={inputBaseClass}
@@ -4965,27 +5088,6 @@ export default function App() {
                   </div>
                 )}
 
-                <label
-                  className={`flex items-center justify-between gap-2 pt-2 border-t cursor-pointer ${
-                    isDark ? 'border-slate-800/80' : 'border-slate-200'
-                  }`}
-                >
-                  <span
-                    className={`text-[11px] font-semibold ${workForm.isFullOvertime ? '' : textMuted}`}
-                    style={workForm.isFullOvertime ? { color: neon } : {}}
-                  >
-                    {t.sundayHolidayLabel}
-                  </span>
-                  <input
-                    type="checkbox"
-                    checked={Boolean(workForm.isFullOvertime)}
-                    onChange={(e) =>
-                      setWorkForm({ ...workForm, isFullOvertime: e.target.checked })
-                    }
-                    style={{ accentColor: neon }}
-                    className="w-4 h-4 rounded shrink-0"
-                  />
-                </label>
               </div>
 
               <div>
@@ -5014,14 +5116,23 @@ export default function App() {
                   isDark ? 'bg-[#0b0d12] border-slate-800' : 'bg-slate-50 border-slate-200'
                 }`}
               >
-                <div className="flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => setAttachDriveOpen(!attachDriveSectionOpen)}
+                  className="w-full flex items-center justify-between text-left"
+                >
                   <span className="text-xs font-bold flex items-center gap-1.5">
                     <Navigation size={14} style={{ color: neon }} />
                     <span>{t.attachDriveTitle}</span>
                   </span>
-                </div>
+                  {attachDriveSectionOpen ? (
+                    <ChevronUp size={16} style={{ color: neon }} />
+                  ) : (
+                    <ChevronDown size={16} className={textMuted} />
+                  )}
+                </button>
 
-                {driveLogs.length > 0 ? (
+                {!attachDriveSectionOpen ? null : driveLogs.length > 0 ? (
                   <div className="space-y-3">
                     <div className="space-y-1.5">
                       <label className="flex items-center justify-between gap-2 cursor-pointer">
@@ -5690,13 +5801,6 @@ export default function App() {
                   <User size={16} style={{ color: neon }} />
                   <span>{t.userInfoTitle}</span>
                 </h2>
-                <span
-                  style={{ borderColor: `${neon}55`, color: neon, backgroundColor: `${neon}12` }}
-                  className="h-6 px-2.5 rounded-full border text-[10px] font-bold inline-flex items-center gap-1 shrink-0"
-                >
-                  <Smartphone size={10} />
-                  <span>{t.phoneStorageBadge}</span>
-                </span>
               </div>
 
               <div>
@@ -5748,7 +5852,82 @@ export default function App() {
                 </div>
               </div>
               <div className={`text-xs font-semibold ${textMuted}`}>
-                {t.dailyStandardLabel} <span className={isDark ? 'text-white' : 'text-slate-900'}>{formatDuration(normalShiftMinutes)}</span>
+                {t.dailyStandardLabel} <span className={isDark ? 'text-white' : 'text-slate-900'}>{formatDuration(diffMinutes(settings.normalStart, settings.normalEnd))}</span>
+              </div>
+
+              <div className="space-y-1.5 pt-1">
+                <span className={`block text-[11px] font-semibold ${textMuted}`}>{t.workDaysLabel}</span>
+                <div className="grid grid-cols-7 gap-1">
+                  {[1, 2, 3, 4, 5, 6, 0].map((d) => {
+                    const on = workDays.includes(d);
+                    return (
+                      <button
+                        key={d}
+                        type="button"
+                        onClick={() =>
+                          updateSettings({
+                            ...settings,
+                            workDays: on ? workDays.filter((x) => x !== d) : [...workDays, d].sort()
+                          })
+                        }
+                        style={on ? { backgroundColor: neon, borderColor: neon, color: '#fff' } : {}}
+                        className={`h-9 rounded-lg border text-[11px] font-bold transition active:scale-95 ${
+                          on ? '' : isDark ? 'border-slate-800 text-slate-400' : 'border-slate-200 text-slate-500'
+                        }`}
+                      >
+                        {t.dayNames[d]}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className={`text-[11px] ${textMuted}`}>{t.workDaysHint}</p>
+              </div>
+
+              <div className={`pt-3 border-t space-y-3 ${isDark ? 'border-slate-800/80' : 'border-slate-200'}`}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateSettings({
+                      ...settings,
+                      shift2Enabled: !settings.shift2Enabled,
+                      activeShift: settings.shift2Enabled ? 1 : settings.activeShift
+                    })
+                  }
+                  className="w-full flex items-center justify-between gap-3 text-left"
+                >
+                  <span className="text-xs font-semibold">{t.shift2Toggle}</span>
+                  <span
+                    style={{ backgroundColor: settings.shift2Enabled ? neon : undefined }}
+                    className={`relative w-11 h-6 rounded-full shrink-0 transition ${settings.shift2Enabled ? '' : isDark ? 'bg-slate-700' : 'bg-slate-300'}`}
+                  >
+                    <span
+                      className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${settings.shift2Enabled ? 'left-[22px]' : 'left-0.5'}`}
+                    />
+                  </span>
+                </button>
+                {settings.shift2Enabled && (
+                  <div className="grid grid-cols-2 gap-3">
+                    <span className="col-span-2 text-xs font-bold -mb-1">{t.shift2Name}</span>
+                    <div>
+                      <label className={`block text-[11px] font-semibold ${textMuted} mb-1`}>{t.shiftStartLabel}</label>
+                      <input
+                        type="time"
+                        value={settings.shift2Start || '20:00'}
+                        onChange={(e) => updateSettings({ ...settings, shift2Start: e.target.value })}
+                        className={inputBaseClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={`block text-[11px] font-semibold ${textMuted} mb-1`}>{t.shiftEndLabel}</label>
+                      <input
+                        type="time"
+                        value={settings.shift2End || '06:00'}
+                        onChange={(e) => updateSettings({ ...settings, shift2End: e.target.value })}
+                        className={inputBaseClass}
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 

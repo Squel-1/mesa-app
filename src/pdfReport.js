@@ -103,21 +103,5 @@ export async function buildWorkReportPdf({
     doc.text(`${t.pdfEstimatedPay}: ${payText}`, margin, y);
   }
 
-  // İmza alanları
-  const signY = Math.max(y + 22, Math.min(pageH - 22, y + 30));
-  if (signY > pageH - 12) {
-    doc.addPage();
-  }
-  const sy = signY > pageH - 12 ? 40 : signY;
-  const boxW = 80;
-  doc.setDrawColor(150, 150, 160);
-  doc.setFont('Roboto', 'normal');
-  doc.setFontSize(9);
-  doc.setTextColor(90, 90, 100);
-  doc.line(margin, sy, margin + boxW, sy);
-  doc.text(`${t.pdfEmployee} – ${t.pdfSignature}`, margin, sy + 5);
-  doc.line(pageW - margin - boxW, sy, pageW - margin, sy);
-  doc.text(`${t.pdfApprover} – ${t.pdfSignature}`, pageW - margin - boxW, sy + 5);
-
   return doc.output('datauristring').split(',')[1];
 }

@@ -1,5 +1,5 @@
 // Yerel hatırlatma bildirimleri (sunucu gerekmez).
-// Ek mesai hatırlatması: normal çıkış saatinden belirli süre sonra (Pzt-Cmt)
+// Ek mesai hatırlatması: normal çıkış saatinden belirli süre sonra (çalışılan günlerde)
 // "Hâlâ iş yerindeysen ek mesai başlatılsın mı?" diye sorar. O gün mesai zaten
 // açıksa bugünkü bildirim kurulmaz. İş yeri konumu kullanılıyorsa bu bildirimi
 // iOS tarafı (GeofencePlugin.swift) yalnızca iş yerindeyken kurar.
@@ -67,11 +67,13 @@ export async function syncReminders({ settings, activeWorkShift, t, locationMana
 
   const now = new Date();
   const isWorking = activeWorkShift?.status === 'working';
+  const workDays = Array.isArray(settings.workDays) ? settings.workDays : [1, 2, 3, 4, 5, 6];
   const notifications = [];
   for (let i = 0; i < END_CHECK_DAYS; i += 1) {
     const day = new Date(now);
     day.setDate(now.getDate() + i);
-    if (day.getDay() === 0) continue; // Pazar: tüm gün ek mesai, ayrıca sorulmaz
+    // Çalışılmayan gün: tüm çalışma ek mesai sayılır, ayrıca sorulmaz
+    if (!workDays.includes(day.getDay())) continue;
     if (i === 0 && isWorking) continue; // Mesai zaten açık
     const at = endCheckTime(settings, day);
     if (!at || at.getTime() <= now.getTime() + 60 * 1000) continue;
