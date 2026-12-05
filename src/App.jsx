@@ -1754,7 +1754,7 @@ const DEFAULT_SETTINGS = {
   currency: 'TRY',
   reminderEnd: true,
   endCheckDelay: 30,
-  workDays: DEFAULT_WORK_DAYS,
+  workDays: [1, 2, 3, 4, 5, 6],
   shift2Enabled: false,
   shift2Start: '20:00',
   shift2End: '06:00',
