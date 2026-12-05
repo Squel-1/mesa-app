@@ -3855,12 +3855,12 @@ export default function App() {
                     ? t.modalDriveSummaryTitle
                     : t.modalDriveTitle}
                 </h3>
-                {detailModal.type === 'drive' && detailModal.isSummary && (
+                {detailModal.type === 'drive' && detailModal.data.vehicle && (
                   <span
                     style={{ backgroundColor: `${neon}22`, color: neon }}
-                    className="text-[10px] font-bold px-2 py-0.5 rounded-full"
+                    className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full"
                   >
-                    {t.completedBadge}
+                    {detailModal.data.vehicle}
                   </span>
                 )}
               </div>
@@ -3942,31 +3942,19 @@ export default function App() {
 
             {detailModal.type === 'drive' && (
               <div className="space-y-3 text-xs">
-                {/* Öne Çıkan A -> B Güzergah + Mesafe + Süre Özeti Kartı */}
-                <div
-                  style={{ borderColor: `${neon}55`, backgroundColor: `${neon}10` }}
-                  className="p-3 rounded-xl border space-y-2"
-                >
-                  <div className="flex items-center gap-1.5 font-bold flex-wrap">
-                    <MapPin size={14} style={{ color: neon }} className="shrink-0" />
-                    <span>{formatLocationLabel(detailModal.data.pointA)}</span>
-                    <ArrowRight size={13} className={textMuted} />
-                    <span>{formatLocationLabel(detailModal.data.pointB)}</span>
-                  </div>
+                {/* Sürüş özeti: güzergah, toplam yol / net süre, şoför payları */}
+                <div className={`text-[12px] ${textMuted} flex items-center gap-1 flex-wrap`}>
+                  <MapPin size={13} style={{ color: neon }} className="shrink-0" />
+                  <span>{formatLocationLabel(detailModal.data.pointA)}</span>
+                  <ArrowRight size={12} />
+                  <span>{formatLocationLabel(detailModal.data.pointB)}</span>
+                  <span>· {detailModal.data.date}</span>
+                </div>
 
-                  <div className="grid grid-cols-2 gap-2 pt-1">
-                    <div className={`p-2 rounded-lg border ${isDark ? 'bg-[#0b0d12]/80 border-slate-800' : 'bg-white/90 border-slate-200'}`}>
-                      <span className={`block text-[10px] font-semibold ${textMuted}`}>
-                        {t.modalNetDrive}
-                      </span>
-                      <span className="text-sm font-extrabold" style={{ color: neon }}>
-                        {formatDuration(detailModal.data.netDriveMinutes)}
-                      </span>
-                    </div>
-
-                    <div className={`p-2 rounded-lg border ${isDark ? 'bg-[#0b0d12]/80 border-slate-800' : 'bg-white/90 border-slate-200'}`}>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className={`p-2.5 rounded-xl ${isDark ? 'bg-[#0b0d12]' : 'bg-slate-50 border border-slate-200'}`}>
                       <div className="flex items-center justify-between gap-1">
-                        <span className={`block text-[10px] font-semibold ${textMuted}`}>
+                        <span className={`block text-[11px] font-semibold ${textMuted}`}>
                           {t.modalTotalDistance}
                         </span>
                         {!editingKmMode && (
@@ -3988,7 +3976,7 @@ export default function App() {
                       </div>
 
                       {!editingKmMode ? (
-                        <span className="text-sm font-extrabold" style={{ color: neon }}>
+                        <span className="text-lg font-extrabold">
                           {formatDistanceKm(detailModal.data.distanceKm) || t.distanceUnavailable}
                         </span>
                       ) : (
@@ -4012,19 +4000,67 @@ export default function App() {
                           </button>
                         </form>
                       )}
-                    </div>
+                  </div>
+                  <div className={`p-2.5 rounded-xl ${isDark ? 'bg-[#0b0d12]' : 'bg-slate-50 border border-slate-200'}`}>
+                    <span className={`block text-[11px] font-semibold ${textMuted}`}>
+                      {t.modalNetDrive}
+                    </span>
+                    <span className="text-lg font-extrabold">
+                      {formatDuration(detailModal.data.netDriveMinutes)}
+                    </span>
                   </div>
                 </div>
 
-                <div className="space-y-1.5">
-                  <div className="flex justify-between">
-                    <span className={textMuted}>{t.dateLabel}:</span>
-                    <span className="font-bold">{detailModal.data.date}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className={textMuted}>{t.modalVehicle}</span>
-                    <span className="font-bold" style={{ color: neon }}>{detailModal.data.vehicle}</span>
-                  </div>
+                {(() => {
+                  const legs = detailModal.data.legs || [];
+                  const byDriver = [];
+                  legs.forEach((leg) => {
+                    const key = leg.driver || 'Ben';
+                    let row = byDriver.find((r) => r.driver === key);
+                    if (!row) {
+                      row = { driver: key, km: 0, hasKm: false, minutes: 0 };
+                      byDriver.push(row);
+                    }
+                    if (typeof leg.distanceKm === 'number' && !Number.isNaN(leg.distanceKm)) {
+                      row.km += leg.distanceKm;
+                      row.hasKm = true;
+                    }
+                    row.minutes += Number(leg.netMinutes) || 0;
+                  });
+                  if (byDriver.length === 0) return null;
+                  const useKm = byDriver.every((r) => r.hasKm) && byDriver.some((r) => r.km > 0);
+                  const total = byDriver.reduce((sum, r) => sum + (useKm ? r.km : r.minutes), 0) || 1;
+                  return (
+                    <div className="space-y-2.5 pt-0.5">
+                      {byDriver.map((r) => {
+                        const share = Math.max(3, Math.round(((useKm ? r.km : r.minutes) / total) * 100));
+                        return (
+                          <div key={r.driver}>
+                            <div className="flex justify-between items-baseline gap-2 text-[12px] font-bold">
+                              <span className="truncate">{displayDriverName(r.driver)}</span>
+                              <span className="shrink-0" style={{ color: neon }}>
+                                {r.hasKm ? `${formatDistanceKm(r.km)} · ` : ''}
+                                {formatDuration(r.minutes)}
+                              </span>
+                            </div>
+                            <div className={`h-2 rounded-full mt-1.5 overflow-hidden ${isDark ? 'bg-slate-800' : 'bg-slate-200'}`}>
+                              <div
+                                className="h-full rounded-full"
+                                style={{
+                                  width: `${share}%`,
+                                  background: `linear-gradient(90deg, ${neon}, ${neon}aa)`,
+                                  boxShadow: isDark ? `0 0 8px ${neon}88` : 'none',
+                                }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
+
+                <div className="space-y-1.5 pt-1">
                   <div className="flex justify-between">
                     <span className={textMuted}>{t.modalStartEnd}</span>
                     <span className="font-bold">
