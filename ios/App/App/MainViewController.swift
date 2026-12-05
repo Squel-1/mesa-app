@@ -7,6 +7,6 @@ class MainViewController: CAPBridgeViewController {
         // Widget ve iCloud yedek, Apple Developer'da App Group / iCloud ayarı yapılınca açılacak:
         // bridge?.registerPluginInstance(CloudBackupPlugin())
         // bridge?.registerPluginInstance(WidgetBridgePlugin())
-        bridge?.registerPluginInstance(GeofencePlugin())
+        // bridge?.registerPluginInstance(GeofencePlugin())  // akıllı ek mesai: sonraki sürüm
     }
 }

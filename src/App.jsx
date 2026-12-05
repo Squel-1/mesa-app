@@ -5802,7 +5802,8 @@ export default function App() {
               )}
             </div>
 
-            {/* AKILLI EK MESAİ */}
+            {/* AKILLI EK MESAİ (yalnızca eklenti etkinse; App Store ilk sürümünde kapalı) */}
+            {geofenceSupported && (
             <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3`}>
               <h2 className="text-sm font-bold flex items-center gap-2">
                 <MapPin size={16} style={{ color: neon }} />
@@ -5923,6 +5924,7 @@ export default function App() {
                 </>
               )}
             </div>
+            )}
 
             {/* 3. MESAİ ÜCRETİ & GÖSTER/GİZLE */}
             <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3.5`}>
