@@ -11,7 +11,7 @@ public class WidgetBridgePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "update", returnType: CAPPluginReturnPromise)
     ]
 
-    private let appGroup = "group.com.guruyar.mesa"
+    private let appGroup = "group.com.guruyar.mesa.test"
     private let key = "widget_snapshot"
 
     @objc func update(_ call: CAPPluginCall) {

@@ -1,90 +1,22 @@
-workflows:
-  ios-appstore-release:
-    name: MESA App Store Yayini
-    max_build_duration: 60
-    instance_type: mac_mini_m2
-    integrations:
-      app_store_connect: codemagic_key
-    triggering:
-      events:
-        - push
-      branch_patterns:
-        - pattern: 'main'
-          include: true
-          source: true
-    environment:
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.guruyar.mesa
-      node: 22
-      xcode: latest
-      cocoapods: default
-    scripts:
-      - name: Paketleri Kur
-        script: |
-          npm install
-      - name: Web Derle ve iOS Esitle
-        script: |
-          npm run build
-          npx cap sync ios
-      - name: Build Numarasini Otomatik Artir
-        script: |
-          set -e
-          # App Store Connect uygulama kimligini (sayisal Apple ID) bundle id'den bul
-          APP_ID=$(app-store-connect apps list \
-            --bundle-id-identifier "com.guruyar.mesa" \
-            --strict-match-identifier \
-            --json | jq -r '.[0].id // empty')
-          if [ -z "$APP_ID" ]; then
-            echo "HATA: App Store Connect'te com.guruyar.mesa uygulamasi bulunamadi." >&2
-            exit 1
-          fi
-          echo "App Store Connect uygulama kimligi: $APP_ID"
+# MESA TEST KOPYASI (ekip-test dalı)
+# Bu dosyada App Store / App Store Connect bağlantısı YOKTUR.
+# Hiçbir derleme App Store'a, TestFlight'a ya da Play Store'a gönderilmez.
+# Uygulama kimliği: com.guruyar.mesa.test (gerçek MESA ile çakışmaz)
 
-          # Daha once yuklenen en yuksek build numarasi (TestFlight + App Store)
-          LATEST_BUILD=$(app-store-connect get-latest-testflight-build-number "$APP_ID" 2>/dev/null | tail -n 1 || true)
-          if ! [[ "$LATEST_BUILD" =~ ^[0-9]+$ ]]; then
-            LATEST_BUILD=0
-          fi
-          NEW_BUILD_NUMBER=$((LATEST_BUILD + 1))
-          if [ -n "$BUILD_NUMBER" ] && [ "$NEW_BUILD_NUMBER" -lt "$BUILD_NUMBER" ]; then
-            NEW_BUILD_NUMBER=$BUILD_NUMBER
-          fi
-          echo "Son yuklenen build: $LATEST_BUILD -> Yeni build: $NEW_BUILD_NUMBER"
-          sed -i '' "s/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = $NEW_BUILD_NUMBER;/g" ios/App/App.xcodeproj/project.pbxproj
-          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $NEW_BUILD_NUMBER" ios/App/App/Info.plist
-      - name: Imzalama Profillerini Uygula
-        script: |
-          xcode-project use-profiles
-      - name: App Store IPA Olustur
-        script: |
-          if [ -d "ios/App/App.xcworkspace" ]; then
-            xcode-project build-ipa \
-              --workspace "ios/App/App.xcworkspace" \
-              --scheme "App"
-          else
-            xcode-project build-ipa \
-              --project "ios/App/App.xcodeproj" \
-              --scheme "App"
-          fi
-    artifacts:
-      - build/ios/ipa/*.ipa
-      - /tmp/xcodebuild_logs/*.log
-    publishing:
-      app_store_connect:
-        auth: integration
-        submit_to_testflight: false  # dahili test için Apple beta incelemesi gerekmez
-  # main dışındaki dallar: yalnızca derlenip kontrol edilir, TestFlight'a GÖNDERİLMEZ
-  ios-dal-kontrol:
-    name: MESA Dal Derleme Kontrolu
+workflows:
+  # iOS: ekip-test dalına her push'ta imzasız IPA üretir.
+  # Codemagic > Artifacts'tan MESA-Test.ipa indirilip Sideloadly ile yüklenir
+  # (Sideloadly kendi Apple ID'nle imzalar).
+  ios-test-ipa:
+    name: MESA Test IPA (Sideloadly)
     max_build_duration: 45
     instance_type: mac_mini_m2
     triggering:
       events:
         - push
       branch_patterns:
-        - pattern: 'main'
-          include: false
+        - pattern: 'ekip-test'
+          include: true
           source: true
     environment:
       node: 22
@@ -97,67 +29,38 @@ workflows:
         script: |
           npm run build
           npx cap sync ios
-      - name: iOS Derle (imzasiz, simulator)
+      - name: iOS Derle (imzasiz, cihaz)
         script: |
           set -o pipefail
           xcodebuild \
             -project ios/App/App.xcodeproj \
             -scheme App \
-            -configuration Debug \
-            -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/dd \
             CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
             build | tee /tmp/xcodebuild.log | tail -200
+      - name: IPA Paketle
+        script: |
+          set -e
+          rm -rf Payload build/ipa
+          mkdir -p Payload build/ipa
+          cp -R build/dd/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry build/ipa/MESA-Test.ipa Payload
+          ls -la build/ipa
     artifacts:
+      - build/ipa/*.ipa
       - /tmp/xcodebuild.log
 
-  # Android: main'e her push'ta Play Store için imzalı AAB üretir
-  # Play Console hazır olunca Codemagic'ten elle başlatılır (otomatik tetiklenmez)
-  android-play-release:
-    name: MESA Play Store Derlemesi
-    max_build_duration: 45
-    instance_type: linux_x2
-    environment:
-      android_signing:
-        - mesa_upload_key   # Codemagic > Team settings > Code signing > Android keystores
-      node: 22
-      java: 21
-    scripts:
-      - name: Paketleri Kur
-        script: |
-          npm install
-      - name: Web Derle ve Android Esitle
-        script: |
-          npm run build
-          npx cap sync android
-      - name: Android App Bundle (AAB) Olustur
-        script: |
-          export ANDROID_VERSION_CODE=$((BUILD_NUMBER + 1))
-          echo "versionCode: $ANDROID_VERSION_CODE"
-          cd android
-          chmod +x gradlew
-          ./gradlew bundleRelease
-    artifacts:
-      - android/app/build/outputs/bundle/release/*.aab
-    # Play Console'da uygulama oluşturulup ilk sürüm elle yüklendikten sonra
-    # otomatik yükleme için aşağıdaki bölüm açılabilir:
-    # publishing:
-    #   google_play:
-    #     credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
-    #     track: internal
-
-  # Android: main dışındaki dallar yalnızca derlenip kontrol edilir (imzasız, yüklenmez)
-  android-dal-kontrol:
-    name: MESA Android Dal Derleme Kontrolu
+  # Android: yalnızca Codemagic'ten elle başlatılır (otomatik tetiklenmez).
+  # İmzasız debug APK üretir, doğrudan telefona kurulabilir.
+  android-test-apk:
+    name: MESA Test APK (debug)
     max_build_duration: 30
     instance_type: linux_x2
-    triggering:
-      events:
-        - push
-      branch_patterns:
-        - pattern: 'main'
-          include: false
-          source: true
     environment:
       node: 22
       java: 21

@@ -18,7 +18,7 @@ struct MesaSnapshot: Codable {
     var monthDriveKm: String? = nil
     var proLockedLabel: String? = nil
 
-    static let appGroup = "group.com.guruyar.mesa"
+    static let appGroup = "group.com.guruyar.mesa.test"
     static let key = "widget_snapshot"
 
     static func load() -> MesaSnapshot {

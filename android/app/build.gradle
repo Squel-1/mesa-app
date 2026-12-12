@@ -4,7 +4,7 @@ android {
     namespace = "com.guruyar.mesa"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.guruyar.mesa"
+        applicationId "com.guruyar.mesa.test"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Codemagic her derlemede versionCode'u otomatik artırır (BUILD_NUMBER)

@@ -1,6 +1,6 @@
 {
-  "appId": "com.guruyar.mesa",
-  "appName": "MESA",
+  "appId": "com.guruyar.mesa.test",
+  "appName": "MESA Test",
   "webDir": "dist",
   "android": {
     "allowMixedContent": false,
