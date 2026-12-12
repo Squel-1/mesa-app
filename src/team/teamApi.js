@@ -4,8 +4,18 @@
 import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 
-const URL_ = import.meta.env.VITE_SUPABASE_URL;
-const KEY_ = import.meta.env.VITE_SUPABASE_ANON_KEY;
+// Adres yanlışlıkla /rest/v1 gibi bir ekle girilmişse yalnızca https://xxxx.supabase.co kısmı kullanılır
+const cleanUrl = (raw) => {
+  const v = String(raw || '').trim().replace(/^["']|["']$/g, '');
+  if (!v) return '';
+  try {
+    return new URL(v.startsWith('http') ? v : `https://${v}`).origin;
+  } catch {
+    return '';
+  }
+};
+const URL_ = cleanUrl(import.meta.env.VITE_SUPABASE_URL);
+const KEY_ = String(import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim().replace(/^["']|["']$/g, '');
 
 export const isTeamConfigured = () => Boolean(URL_ && KEY_);
 
@@ -47,6 +57,8 @@ export const errorText = (err) => {
   if (msg.includes('already_in_company')) return 'Zaten bir ekiptesin.';
   if (msg.includes('not_allowed')) return 'Bu işlem için yetkin yok.';
   if (msg.includes('not_configured')) return 'Ekip modu ayarlanmamış (.env anahtarları eksik).';
+  if (msg.includes('Invalid path')) return 'Supabase adresi hatalı. Codemagic'teki VITE_SUPABASE_URL yalnızca https://xxxx.supabase.co olmalı.';
+  if (msg.includes('Invalid API key') || msg.includes('No API key')) return 'Supabase anahtarı hatalı (anon / publishable anahtar olmalı).';
   if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) return 'İnternet bağlantısı yok.';
   return msg || 'Bilinmeyen hata';
 };
