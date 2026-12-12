@@ -26,6 +26,8 @@ import { takeAutoOvertimeRecords } from './autoOvertime.js';
 import { takePendingAction } from './quickActions.js';
 import { isCloudBackupSupported, cloudStatus, cloudSave, cloudLoad } from './cloudBackup.js';
 import { updateWidget } from './widgetBridge.js';
+import TeamScreen from './team/TeamScreen.jsx';
+import { useTeam } from './team/useTeam.js';
 import {
   isGeofenceSupported,
   geofenceStatus,
@@ -2082,6 +2084,10 @@ export default function App() {
     writeStorage(STORAGE_KEYS.SETTINGS, nextSettings);
   };
 
+  // --- EKİP MODU ---
+  const team = useTeam({ workLogs, driveLogs, settings, updateSettings });
+  const [teamOpen, setTeamOpen] = useState(false);
+
   // Araç listesi 1 veya altına düşerse ya da seçili araç silinirse filtreyi sıfırla
   useEffect(() => {
     if (settings.vehicles.length <= 1) {
@@ -3810,7 +3816,7 @@ export default function App() {
             top: 'calc(env(safe-area-inset-top) + 10px)',
             borderColor: `${neon}66`
           }}
-          className={`fixed left-1/2 -translate-x-1/2 z-50 backdrop-blur-md text-xs font-semibold px-4 py-2.5 rounded-full border shadow-lg flex items-center gap-2 whitespace-nowrap ${
+          className={`fixed left-1/2 -translate-x-1/2 z-[60] backdrop-blur-md text-xs font-semibold px-4 py-2.5 rounded-full border shadow-lg flex items-center gap-2 whitespace-nowrap ${
             isDark ? 'bg-[#131722]/95 text-slate-100' : 'bg-white/95 text-slate-900'
           }`}
         >
@@ -5794,6 +5800,33 @@ export default function App() {
         {/* ==================== 5. AYARLAR ==================== */}
         {activeTab === 'settings' && (
           <div className="space-y-4">
+            {/* 0. EKİP MODU */}
+            <button
+              type="button"
+              onClick={() => setTeamOpen(true)}
+              style={neonCardStyle}
+              className={`${bgCard} w-full p-4 rounded-2xl border flex items-center justify-between gap-3 text-left`}
+            >
+              <span className="flex items-center gap-3 min-w-0">
+                <Users size={18} style={{ color: neon }} />
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold">Ekip</span>
+                  <span className={`block text-[11px] ${textMuted} truncate`}>
+                    {team.membership?.company
+                      ? `${team.membership.company.name} · ${
+                          team.membership.member?.status === 'pending'
+                            ? 'onay bekliyor'
+                            : team.membership.member?.role === 'owner'
+                              ? 'yönetici'
+                              : 'çalışan'
+                        }`
+                      : 'Şirket kur ya da davet koduyla ekibe katıl'}
+                  </span>
+                </span>
+              </span>
+              <ChevronRight size={18} className={textMuted} />
+            </button>
+
             {/* 1. KULLANICI BİLGİSİ (İSİM SOYİSİM + TELEFON HAFIZASI) */}
             <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3`}>
               <div className="flex items-center justify-between gap-2">
@@ -6555,6 +6588,17 @@ export default function App() {
       </main>
 
       {/* ALT NAVİGASYON (iPhone Alt Çubuk Korumalı) */}
+      {teamOpen && (
+        <TeamScreen
+          team={team}
+          settings={settings}
+          ui={{ isDark, neon, bgCard, textMuted, inputBaseClass, neonCardStyle }}
+          showToast={showToast}
+          shareGeneratedFile={shareGeneratedFile}
+          onClose={() => setTeamOpen(false)}
+        />
+      )}
+
       <nav
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         className={`${
