@@ -57,7 +57,7 @@ export const errorText = (err) => {
   if (msg.includes('already_in_company')) return 'Zaten bir ekiptesin.';
   if (msg.includes('not_allowed')) return 'Bu işlem için yetkin yok.';
   if (msg.includes('not_configured')) return 'Ekip modu ayarlanmamış (.env anahtarları eksik).';
-  if (msg.includes('Invalid path')) return 'Supabase adresi hatalı. Codemagic'teki VITE_SUPABASE_URL yalnızca https://xxxx.supabase.co olmalı.';
+  if (msg.includes('Invalid path')) return 'Supabase adresi hatalı. Codemagic içindeki VITE_SUPABASE_URL yalnızca https://xxxx.supabase.co olmalı.';
   if (msg.includes('Invalid API key') || msg.includes('No API key')) return 'Supabase anahtarı hatalı (anon / publishable anahtar olmalı).';
   if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) return 'İnternet bağlantısı yok.';
   return msg || 'Bilinmeyen hata';
