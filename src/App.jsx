@@ -25,7 +25,7 @@ import {
 import { takeAutoOvertimeRecords } from './autoOvertime.js';
 import { takePendingAction } from './quickActions.js';
 import { isCloudBackupSupported, cloudStatus, cloudSave, cloudLoad } from './cloudBackup.js';
-import { updateWidget } from './widgetBridge.js';
+import { updateWidget, syncLiveActivity, liveActivityStatus } from './widgetBridge.js';
 import TeamScreen from './team/TeamScreen.jsx';
 import { useTeam } from './team/useTeam.js';
 import {
@@ -69,6 +69,12 @@ const TRANSLATIONS = {
     toastSiteLocationFailed: "Konum alınamadı. Konum iznini kontrol et.",
     widgetWeekLabel: "Bu Hafta",
     widgetDriveLabel: "Bu Ay Km",
+    statusDriveActive: "Sürüş Aktif",
+    widgetLiveTitle: "Widget ve Canlı Etkinlik",
+    widgetLiveDesc: "Ana ekran widget'ı ile kilit ekranı ve Dynamic Island'da gösterilecek bilgileri seç.",
+    widgetShowDriveLabel: "Widget'ta aktif sürüşü göster",
+    liveActivityLabel: "Canlı Etkinlik (kilit ekranı ve Dynamic Island)",
+    liveActivityDisabled: "Canlı Etkinlik kapalı. iPhone Ayarlar > MESA > Canlı Etkinlikler'i aç.",
     icloudTitle: "iCloud Yedekleme",
     icloudAuto: "Verileri otomatik olarak iCloud'a yedekle",
     icloudLast: "Son yedek",
@@ -347,6 +353,12 @@ const TRANSLATIONS = {
     toastSiteLocationFailed: "Couldn't get your location. Check location access.",
     widgetWeekLabel: "This Week",
     widgetDriveLabel: "Km This Month",
+    statusDriveActive: "Drive Active",
+    widgetLiveTitle: "Widget & Live Activity",
+    widgetLiveDesc: "Choose what the home screen widget, Lock Screen and Dynamic Island show.",
+    widgetShowDriveLabel: "Show active drive on widget",
+    liveActivityLabel: "Live Activity (Lock Screen & Dynamic Island)",
+    liveActivityDisabled: "Live Activities are off. Turn them on in iPhone Settings > MESA > Live Activities.",
     icloudTitle: "iCloud Backup",
     icloudAuto: "Automatically back up data to iCloud",
     icloudLast: "Last backup",
@@ -625,6 +637,12 @@ const TRANSLATIONS = {
     toastSiteLocationFailed: "Standort nicht verfügbar. Prüfe den Standortzugriff.",
     widgetWeekLabel: "Diese Woche",
     widgetDriveLabel: "Km diesen Monat",
+    statusDriveActive: "Fahrt aktiv",
+    widgetLiveTitle: "Widget & Live-Aktivität",
+    widgetLiveDesc: "Wähle, was Widget, Sperrbildschirm und Dynamic Island anzeigen.",
+    widgetShowDriveLabel: "Aktive Fahrt im Widget zeigen",
+    liveActivityLabel: "Live-Aktivität (Sperrbildschirm & Dynamic Island)",
+    liveActivityDisabled: "Live-Aktivitäten sind aus. Aktiviere sie unter Einstellungen > MESA > Live-Aktivitäten.",
     icloudTitle: "iCloud-Backup",
     icloudAuto: "Daten automatisch in iCloud sichern",
     icloudLast: "Letztes Backup",
@@ -903,6 +921,12 @@ const TRANSLATIONS = {
     toastSiteLocationFailed: "Position introuvable. Vérifiez l'accès à la position.",
     widgetWeekLabel: "Cette semaine",
     widgetDriveLabel: "Km ce mois",
+    statusDriveActive: "Trajet actif",
+    widgetLiveTitle: "Widget et Activité en direct",
+    widgetLiveDesc: "Choisis ce qu'affichent le widget, l'écran verrouillé et la Dynamic Island.",
+    widgetShowDriveLabel: "Afficher le trajet actif sur le widget",
+    liveActivityLabel: "Activité en direct (écran verrouillé et Dynamic Island)",
+    liveActivityDisabled: "Les Activités en direct sont désactivées. Active-les dans Réglages > MESA > Activités en direct.",
     icloudTitle: "Sauvegarde iCloud",
     icloudAuto: "Sauvegarder automatiquement sur iCloud",
     icloudLast: "Dernière sauvegarde",
@@ -1181,6 +1205,12 @@ const TRANSLATIONS = {
     toastSiteLocationFailed: "No se pudo obtener la ubicación. Revisa el permiso.",
     widgetWeekLabel: "Esta semana",
     widgetDriveLabel: "Km este mes",
+    statusDriveActive: "Viaje activo",
+    widgetLiveTitle: "Widget y Actividad en vivo",
+    widgetLiveDesc: "Elige qué muestran el widget, la pantalla bloqueada y la Dynamic Island.",
+    widgetShowDriveLabel: "Mostrar viaje activo en el widget",
+    liveActivityLabel: "Actividad en vivo (pantalla bloqueada y Dynamic Island)",
+    liveActivityDisabled: "Las Actividades en vivo están desactivadas. Actívalas en Ajustes > MESA > Actividades en vivo.",
     icloudTitle: "Copia en iCloud",
     icloudAuto: "Copiar datos automáticamente en iCloud",
     icloudLast: "Última copia",
@@ -1459,6 +1489,12 @@ const TRANSLATIONS = {
     toastSiteLocationFailed: "Не удалось определить местоположение. Проверьте доступ.",
     widgetWeekLabel: "Эта неделя",
     widgetDriveLabel: "Км за месяц",
+    statusDriveActive: "Поездка активна",
+    widgetLiveTitle: "Виджет и Live Activity",
+    widgetLiveDesc: "Выберите, что показывать в виджете, на экране блокировки и в Dynamic Island.",
+    widgetShowDriveLabel: "Показывать активную поездку в виджете",
+    liveActivityLabel: "Live Activity (экран блокировки и Dynamic Island)",
+    liveActivityDisabled: "Live Activity выключены. Включите в Настройки > MESA > Live Activity.",
     icloudTitle: "Резервная копия iCloud",
     icloudAuto: "Автоматически сохранять данные в iCloud",
     icloudLast: "Последняя копия",
@@ -1763,6 +1799,8 @@ const DEFAULT_SETTINGS = {
   activeShift: 1,
   overtimeMode: 'ask',
   icloudBackup: true,
+  widgetShowDrive: true,
+  liveActivity: false,
   smartOvertime: false,
   workSites: [],
   showSalary: false,
@@ -2066,6 +2104,18 @@ export default function App() {
   useEffect(() => {
     writeStorage(STORAGE_KEYS.ACTIVE_DRIVE, driveSession);
   }, [driveSession]);
+
+  // Widget / Canlı Etkinlik anahtarları
+  const toggleWidgetOption = async (key, next) => {
+    if (key === 'liveActivity' && next) {
+      const st = await liveActivityStatus();
+      if (!st.enabled) {
+        showToast(t.liveActivityDisabled);
+        return;
+      }
+    }
+    updateSettings({ ...settings, [key]: next });
+  };
 
   const toggleReminder = async (key) => {
     const next = settings[key] === false;
@@ -3725,6 +3775,24 @@ export default function App() {
     .filter((d) => d.date.startsWith(currentMonthKey) && typeof d.distanceKm === 'number')
     .reduce((acc, d) => acc + d.distanceKm, 0);
 
+  // Açık sürüş ve mesainin başlangıç anı (ms); eski kayıtlarda yalnızca saat olabilir
+  const startMsFromClock = (hhmm) => {
+    if (!hhmm) return null;
+    const [h, m] = hhmm.split(':').map(Number);
+    const d = new Date();
+    d.setHours(h, m, 0, 0);
+    return d.getTime() > Date.now() ? d.getTime() - 24 * 3600 * 1000 : d.getTime();
+  };
+  const isDrivingNow = driveSession.status === 'driving';
+  const driveStartMs = isDrivingNow
+    ? driveSession.startTimestamp || startMsFromClock(driveSession.initialStartTime)
+    : null;
+  const workStartMs =
+    activeWorkShift.status === 'working'
+      ? activeWorkShift.startTimestamp || startMsFromClock(activeWorkShift.startTime)
+      : null;
+  const showDriveOnWidget = settings.widgetShowDrive !== false;
+
   useEffect(() => {
     updateWidget({
       monthLabel: t.thisMonthOvertime,
@@ -3738,7 +3806,12 @@ export default function App() {
       weekLabel: t.widgetWeekLabel,
       weekOvertime: formatDuration(totalOvertimeWeek),
       driveLabel: t.widgetDriveLabel,
-      monthDriveKm: formatDistanceKm(monthDriveKm) || `0 ${t.unitKm}`
+      monthDriveKm: formatDistanceKm(monthDriveKm) || `0 ${t.unitKm}`,
+      driving: showDriveOnWidget && isDrivingNow,
+      driveStartTimestamp: showDriveOnWidget && isDrivingNow ? driveStartMs : null,
+      driveActiveLabel: t.statusDriveActive,
+      driveVehicle: showDriveOnWidget && isDrivingNow ? driveSession.vehicle || '' : '',
+      driveDriver: showDriveOnWidget && isDrivingNow ? displayDriverName(driveSession.currentDriver) : ''
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
@@ -3747,6 +3820,40 @@ export default function App() {
     monthDriveKm,
     activeWorkShift.status,
     activeWorkShift.startTimestamp,
+    driveSession.status,
+    driveStartMs,
+    driveSession.vehicle,
+    driveSession.currentDriver,
+    showDriveOnWidget,
+    settings.userName,
+    neon,
+    settings.language
+  ]);
+
+  // Canlı Etkinlik: açık ek mesai veya sürüş varken kilit ekranında ve Dynamic Island'da sayaç
+  useEffect(() => {
+    const workOn = activeWorkShift.status === 'working' && !!workStartMs;
+    const driveOn = isDrivingNow && !!driveStartMs;
+    syncLiveActivity({
+      enabled: settings.liveActivity === true && (workOn || driveOn),
+      workStart: workOn ? workStartMs : null,
+      driveStart: driveOn ? driveStartMs : null,
+      workLabel: t.statusWorkActive,
+      driveLabel: t.statusDriveActive,
+      vehicle: driveOn ? driveSession.vehicle || '' : '',
+      driver: driveOn ? displayDriverName(driveSession.currentDriver) : '',
+      accentHex: neon
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    settings.liveActivity,
+    activeWorkShift.status,
+    workStartMs,
+    isDrivingNow,
+    driveStartMs,
+    driveSession.vehicle,
+    driveSession.currentDriver,
+    settings.userName,
     neon,
     settings.language
   ]);
@@ -6013,6 +6120,38 @@ export default function App() {
                 </div>
               )}
             </div>
+
+            {/* WIDGET VE CANLI ETKİNLİK (yalnızca iPhone) */}
+            {Capacitor.getPlatform() === 'ios' && (
+              <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3`}>
+                <h2 className="text-sm font-bold flex items-center gap-2">
+                  <Smartphone size={16} style={{ color: neon }} />
+                  <span>{t.widgetLiveTitle}</span>
+                </h2>
+                <p className={`text-xs ${textMuted}`}>{t.widgetLiveDesc}</p>
+                {[
+                  { key: 'widgetShowDrive', label: t.widgetShowDriveLabel, on: settings.widgetShowDrive !== false },
+                  { key: 'liveActivity', label: t.liveActivityLabel, on: settings.liveActivity === true }
+                ].map((r) => (
+                  <button
+                    key={r.key}
+                    type="button"
+                    onClick={() => toggleWidgetOption(r.key, !r.on)}
+                    className="w-full flex items-center justify-between gap-3 text-left"
+                  >
+                    <span className="text-xs font-semibold">{r.label}</span>
+                    <span
+                      style={{ backgroundColor: r.on ? neon : undefined }}
+                      className={`relative w-11 h-6 rounded-full shrink-0 transition ${r.on ? '' : isDark ? 'bg-slate-700' : 'bg-slate-300'}`}
+                    >
+                      <span
+                        className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${r.on ? 'left-[22px]' : 'left-0.5'}`}
+                      />
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
 
             {/* AKILLI EK MESAİ (yalnızca eklenti etkinse; App Store ilk sürümünde kapalı) */}
             {geofenceSupported && (
