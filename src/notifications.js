@@ -19,11 +19,11 @@ export const parseHm = (hm) => {
   return Number.isFinite(h) && Number.isFinite(m) ? { h, m } : null;
 };
 
-export async function ensureNotificationPermission() {
+export async function ensureNotificationPermission(ask = true) {
   if (!isNative()) return false;
   try {
     let { display } = await LocalNotifications.checkPermissions();
-    if (display === 'prompt' || display === 'prompt-with-rationale') {
+    if (ask && (display === 'prompt' || display === 'prompt-with-rationale')) {
       ({ display } = await LocalNotifications.requestPermissions());
     }
     return display === 'granted';
@@ -49,7 +49,7 @@ export function endCheckTime(settings, day = new Date()) {
 /**
  * Ayarlara ve aktif mesaiye göre bildirimleri yeniden kurar.
  */
-export async function syncReminders({ settings, activeWorkShift, t }) {
+export async function syncReminders({ settings, activeWorkShift, t, askPermission = true }) {
   if (!isNative()) return;
   const endIds = Array.from({ length: END_CHECK_DAYS }, (_, i) => END_CHECK_BASE + i);
   try {
@@ -61,7 +61,7 @@ export async function syncReminders({ settings, activeWorkShift, t }) {
   }
 
   if (settings.reminderEnd === false) return;
-  if (!(await ensureNotificationPermission())) return;
+  if (!(await ensureNotificationPermission(askPermission))) return;
 
   const now = new Date();
   const isWorking = activeWorkShift?.status === 'working';

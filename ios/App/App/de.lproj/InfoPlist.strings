@@ -1,0 +1,5 @@
+NSLocationWhenInUseUsageDescription = "MESA liest deinen Standort, wenn du eine Fahrt startest, den Fahrer wechselst oder die Fahrt beendest, um Ort und Kilometer dieser Fahrt einzutragen. Zum Beispiel: Keçiören, Ankara - Etimesgut, Ankara, 18 km.";
+NSLocationAlwaysAndWhenInUseUsageDescription = "MESA liest deinen Standort, wenn du eine Fahrt startest, den Fahrer wechselst oder die Fahrt beendest, um Ort und Kilometer dieser Fahrt einzutragen. Zum Beispiel: Keçiören, Ankara - Etimesgut, Ankara, 18 km.";
+"Mesaiyi Başlat" = "Schicht starten";
+"Mesaiyi Bitir" = "Schicht beenden";
+"Sürüşü Başlat" = "Fahrt starten";

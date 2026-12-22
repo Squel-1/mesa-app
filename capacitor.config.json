@@ -2,6 +2,7 @@
   "appId": "com.guruyar.mesa",
   "appName": "MESA",
   "webDir": "dist",
+  "appendUserAgent": "MESA/1.0 (com.guruyar.mesa)",
   "android": {
     "allowMixedContent": false,
     "webContentsDebuggingEnabled": false

@@ -1,0 +1,5 @@
+NSLocationWhenInUseUsageDescription = "MESA reads your location when you start a drive, switch driver, or finish the drive, to fill in the city, district and distance of that drive. For example: Keçiören, Ankara - Etimesgut, Ankara, 18 km.";
+NSLocationAlwaysAndWhenInUseUsageDescription = "MESA reads your location when you start a drive, switch driver, or finish the drive, to fill in the city, district and distance of that drive. For example: Keçiören, Ankara - Etimesgut, Ankara, 18 km.";
+"Mesaiyi Başlat" = "Start Shift";
+"Mesaiyi Bitir" = "End Shift";
+"Sürüşü Başlat" = "Start Drive";

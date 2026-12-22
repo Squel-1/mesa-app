@@ -1,0 +1,5 @@
+NSLocationWhenInUseUsageDescription = "MESA lit votre position lorsque vous démarrez un trajet, changez de conducteur ou terminez le trajet, afin d’indiquer la ville, le district et la distance. Par exemple : Keçiören, Ankara - Etimesgut, Ankara, 18 km.";
+NSLocationAlwaysAndWhenInUseUsageDescription = "MESA lit votre position lorsque vous démarrez un trajet, changez de conducteur ou terminez le trajet, afin d’indiquer la ville, le district et la distance. Par exemple : Keçiören, Ankara - Etimesgut, Ankara, 18 km.";
+"Mesaiyi Başlat" = "Démarrer le service";
+"Mesaiyi Bitir" = "Terminer le service";
+"Sürüşü Başlat" = "Démarrer un trajet";

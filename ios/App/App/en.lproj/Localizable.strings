@@ -1,0 +1,6 @@
+"Mesaiyi Başlat" = "Start Shift";
+"Mesaiyi Bitir" = "End Shift";
+"Sürüşü Başlat" = "Start Drive";
+"MESA'da mesaiyi başlatır." = "Starts a shift in MESA.";
+"MESA'da açık mesaiyi bitirir." = "Ends the open shift in MESA.";
+"MESA'da yeni sürüş kaydı başlatır." = "Starts a new drive record in MESA.";
