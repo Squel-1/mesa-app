@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Home, Briefcase, Car, ClipboardList, Settings, Play, Square,
   MapPin, Navigation, Users, User, Eye, EyeOff, Info, ExternalLink,
   Sun, Moon, Plus, Trash2, Calendar, Clock, CheckCircle2,
   Palette, Building2, ArrowRight, Pipette, Share2, FileSpreadsheet,
   AlertTriangle, ChevronDown, ChevronUp, X, RefreshCw, ChevronRight,
-  Smartphone, Pencil, Check, Globe, Database, Download, Upload,
+  Pencil, Check, Globe, Database, Download, Upload,
   Filter, Route, FileText, Bell
 } from 'lucide-react';
 
@@ -19,7 +19,6 @@ import { buildWorkReportPdf } from './pdfReport.js';
 import {
   syncReminders,
   ensureNotificationPermission,
-  endCheckTime,
   onReminderTapped
 } from './notifications.js';
 import { takePendingAction } from './quickActions.js';
@@ -35,6 +34,8 @@ const LANGUAGES = [
 
 const TRANSLATIONS = {
   tr: {
+    toastSaveFinishedFirst: "Önce biten mesaiyi kaydet ya da sıfırla.",
+    toastFileFailed: "Dosya hazırlanamadı, tekrar dene.",
     overtimeAskTitle: "Ek mesai başlatılsın mı?",
     overtimeAskLater: "Şimdi değil",
     toastNoOpenWork: "Açık bir mesai yok.",
@@ -268,6 +269,8 @@ const TRANSLATIONS = {
     csvTotal: 'TOPLAM'
   },
   en: {
+    toastSaveFinishedFirst: "Save or reset the finished shift first.",
+    toastFileFailed: "Could not create the file, try again.",
     overtimeAskTitle: "Start overtime?",
     overtimeAskLater: "Not now",
     toastNoOpenWork: "There is no open shift.",
@@ -501,6 +504,8 @@ const TRANSLATIONS = {
     csvTotal: 'TOTAL'
   },
   de: {
+    toastSaveFinishedFirst: "Beendete Schicht zuerst speichern oder zurücksetzen.",
+    toastFileFailed: "Datei nicht erstellt, bitte erneut versuchen.",
     overtimeAskTitle: "Überstunden starten?",
     overtimeAskLater: "Nicht jetzt",
     toastNoOpenWork: "Keine offene Schicht.",
@@ -734,6 +739,8 @@ const TRANSLATIONS = {
     csvTotal: 'GESAMT'
   },
   fr: {
+    toastSaveFinishedFirst: "Enregistrez ou réinitialisez d’abord le service terminé.",
+    toastFileFailed: "Fichier non créé, réessayez.",
     overtimeAskTitle: "Démarrer des heures sup ?",
     overtimeAskLater: "Pas maintenant",
     toastNoOpenWork: "Aucun service en cours.",
@@ -967,6 +974,8 @@ const TRANSLATIONS = {
     csvTotal: 'TOTAL'
   },
   es: {
+    toastSaveFinishedFirst: "Primero guarda o restablece el turno terminado.",
+    toastFileFailed: "No se pudo crear el archivo, inténtalo de nuevo.",
     overtimeAskTitle: "¿Iniciar horas extra?",
     overtimeAskLater: "Ahora no",
     toastNoOpenWork: "No hay ningún turno abierto.",
@@ -1200,6 +1209,8 @@ const TRANSLATIONS = {
     csvTotal: 'TOTAL'
   },
   ru: {
+    toastSaveFinishedFirst: "Сначала сохраните или сбросьте смену.",
+    toastFileFailed: "Не удалось создать файл, повторите.",
     overtimeAskTitle: "Начать сверхурочные?",
     overtimeAskLater: "Не сейчас",
     toastNoOpenWork: "Нет открытой смены.",
@@ -1532,12 +1543,12 @@ const DEFAULT_ACTIVE_WORK = {
 
 // Çalışma günleri, 2. çalışma saati ve sürüş saati düzenleme metinleri
 const EXTRA_T = {
-  tr: { workDaysLabel: 'Çalıştığım Günler', workDaysHint: 'Seçmediğin günlerde yapılan çalışmanın tamamı ek mesai sayılır.', dayNames: ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'], shift2Toggle: '2. çalışma saati ekle (vardiya)', shift1Name: '1. Çalışma Saati', shift2Name: '2. Çalışma Saati', shiftPickLabel: 'Hangi çalışma saatindesin?', editTimesBtn: 'Saati Düzenle', toastTimesUpdated: 'Sürüş saatleri güncellendi', toastDriveTooShort: 'Sürüş çok kısa olduğu için kaydedilmedi', aboutTitle: 'Hakkında', privacyPolicyLink: 'Gizlilik Politikası', supportLink: 'Destek ve İletişim', dataSourcesTitle: 'Harita verisi', dataSourcesText: 'İl / ilçe adları: BigDataCloud ve OpenStreetMap Nominatim. Yol mesafesi: OSRM (FOSSGIS).', fixMapLink: 'Harita hatası bildir', locInfoTitle: 'Konum nasıl kullanılır?', locInfoBody: 'MESA konumunu yalnızca sürüşü başlattığında, şoför değiştirdiğinde ve sürüşü bitirdiğinde okur. Örneğin "Keçiören, Ankara → Etimesgut, Ankara, 18 km" kaydını otomatik oluşturur.', locInfoShare: 'Bunun için koordinatların ya da elle yazdığın yer adı, adın ve kayıtların olmadan BigDataCloud, OpenStreetMap Nominatim ve OSRM servislerine gönderilir.', locInfoOptional: 'Konum izni vermeden de sürüş kaydedebilirsin; yer adını elle yazarsın.', continueBtn: 'Devam' },
-  en: { workDaysLabel: 'My Working Days', workDaysHint: 'All work on unselected days counts as overtime.', dayNames: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], shift2Toggle: 'Add 2nd working hours (shift)', shift1Name: '1st Working Hours', shift2Name: '2nd Working Hours', shiftPickLabel: 'Which working hours are you on?', editTimesBtn: 'Edit Times', toastTimesUpdated: 'Drive times updated', toastDriveTooShort: 'Drive was too short and was not saved', aboutTitle: 'About', privacyPolicyLink: 'Privacy Policy', supportLink: 'Support & Contact', dataSourcesTitle: 'Map data', dataSourcesText: 'City / district names: BigDataCloud and OpenStreetMap Nominatim. Road distance: OSRM (FOSSGIS).', fixMapLink: 'Report a map error', locInfoTitle: 'How is location used?', locInfoBody: 'MESA reads your location only when you start a drive, switch driver, or finish the drive. For example, it fills in "Keçiören, Ankara → Etimesgut, Ankara, 18 km" for you.', locInfoShare: 'To do this, the coordinates or a place name you type are sent, without your name or records, to BigDataCloud, OpenStreetMap Nominatim and OSRM.', locInfoOptional: 'You can also record drives without location permission and type the place name yourself.', continueBtn: 'Continue' },
-  de: { workDaysLabel: 'Meine Arbeitstage', workDaysHint: 'Arbeit an nicht gewählten Tagen zählt komplett als Überstunden.', dayNames: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], shift2Toggle: '2. Arbeitszeit hinzufügen (Schicht)', shift1Name: '1. Arbeitszeit', shift2Name: '2. Arbeitszeit', shiftPickLabel: 'Welche Arbeitszeit hast du?', editTimesBtn: 'Zeiten bearbeiten', toastTimesUpdated: 'Fahrtzeiten aktualisiert', toastDriveTooShort: 'Fahrt war zu kurz und wurde nicht gespeichert', aboutTitle: 'Über', privacyPolicyLink: 'Datenschutzerklärung', supportLink: 'Support & Kontakt', dataSourcesTitle: 'Kartendaten', dataSourcesText: 'Orts- und Kreisnamen: BigDataCloud und OpenStreetMap Nominatim. Fahrstrecke: OSRM (FOSSGIS).', fixMapLink: 'Kartenfehler melden', locInfoTitle: 'Wie wird der Standort verwendet?', locInfoBody: 'MESA liest deinen Standort nur, wenn du eine Fahrt startest, den Fahrer wechselst oder die Fahrt beendest. So wird zum Beispiel "Keçiören, Ankara → Etimesgut, Ankara, 18 km" automatisch eingetragen.', locInfoShare: 'Dafür werden die Koordinaten oder ein eingegebener Ortsname ohne deinen Namen und ohne deine Einträge an BigDataCloud, OpenStreetMap Nominatim und OSRM gesendet.', locInfoOptional: 'Du kannst Fahrten auch ohne Standortfreigabe aufzeichnen und den Ort selbst eingeben.', continueBtn: 'Weiter' },
-  fr: { workDaysLabel: 'Mes jours travaillés', workDaysHint: 'Tout travail les jours non sélectionnés compte en heures sup.', dayNames: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'], shift2Toggle: 'Ajouter un 2e horaire (équipe)', shift1Name: '1er horaire', shift2Name: '2e horaire', shiftPickLabel: 'Quel horaire faites-vous ?', editTimesBtn: 'Modifier les heures', toastTimesUpdated: 'Heures du trajet mises à jour', toastDriveTooShort: 'Trajet trop court, non enregistré', aboutTitle: 'À propos', privacyPolicyLink: 'Politique de confidentialité', supportLink: 'Assistance et contact', dataSourcesTitle: 'Données cartographiques', dataSourcesText: 'Noms de ville / district : BigDataCloud et OpenStreetMap Nominatim. Distance routière : OSRM (FOSSGIS).', fixMapLink: 'Signaler une erreur de carte', locInfoTitle: 'Comment la position est-elle utilisée ?', locInfoBody: 'MESA lit votre position uniquement lorsque vous démarrez un trajet, changez de conducteur ou terminez le trajet. Par exemple, « Keçiören, Ankara → Etimesgut, Ankara, 18 km » est rempli automatiquement.', locInfoShare: 'Pour cela, les coordonnées ou le nom de lieu saisi sont envoyés, sans votre nom ni vos enregistrements, à BigDataCloud, OpenStreetMap Nominatim et OSRM.', locInfoOptional: 'Vous pouvez aussi enregistrer des trajets sans autoriser la position et saisir le lieu vous-même.', continueBtn: 'Continuer' },
-  es: { workDaysLabel: 'Mis días laborables', workDaysHint: 'Todo el trabajo en días no seleccionados cuenta como horas extra.', dayNames: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], shift2Toggle: 'Añadir 2º horario (turno)', shift1Name: '1er horario', shift2Name: '2º horario', shiftPickLabel: '¿En qué horario estás?', editTimesBtn: 'Editar horas', toastTimesUpdated: 'Horas del viaje actualizadas', toastDriveTooShort: 'El viaje fue demasiado corto y no se guardó', aboutTitle: 'Acerca de', privacyPolicyLink: 'Política de privacidad', supportLink: 'Soporte y contacto', dataSourcesTitle: 'Datos del mapa', dataSourcesText: 'Nombres de ciudad / distrito: BigDataCloud y OpenStreetMap Nominatim. Distancia por carretera: OSRM (FOSSGIS).', fixMapLink: 'Informar de un error del mapa', locInfoTitle: '¿Cómo se usa la ubicación?', locInfoBody: 'MESA lee tu ubicación solo cuando inicias un viaje, cambias de conductor o terminas el viaje. Por ejemplo, rellena "Keçiören, Ankara → Etimesgut, Ankara, 18 km" automáticamente.', locInfoShare: 'Para ello, las coordenadas o el lugar que escribas se envían, sin tu nombre ni tus registros, a BigDataCloud, OpenStreetMap Nominatim y OSRM.', locInfoOptional: 'También puedes registrar viajes sin permitir la ubicación y escribir el lugar tú mismo.', continueBtn: 'Continuar' },
-  ru: { workDaysLabel: 'Мои рабочие дни', workDaysHint: 'Работа в невыбранные дни полностью считается сверхурочной.', dayNames: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'], shift2Toggle: 'Добавить 2-й график (смена)', shift1Name: '1-й график', shift2Name: '2-й график', shiftPickLabel: 'Какой у вас график?', editTimesBtn: 'Изменить время', toastTimesUpdated: 'Время поездки обновлено', toastDriveTooShort: 'Поездка слишком короткая и не сохранена', aboutTitle: 'О приложении', privacyPolicyLink: 'Политика конфиденциальности', supportLink: 'Поддержка и контакты', dataSourcesTitle: 'Картографические данные', dataSourcesText: 'Названия города / района: BigDataCloud и OpenStreetMap Nominatim. Расстояние по дорогам: OSRM (FOSSGIS).', fixMapLink: 'Сообщить об ошибке на карте', locInfoTitle: 'Как используется геопозиция?', locInfoBody: 'MESA считывает геопозицию только при начале поездки, смене водителя и завершении поездки. Например, запись «Keçiören, Ankara → Etimesgut, Ankara, 18 км» заполняется автоматически.', locInfoShare: 'Для этого координаты или введённое вами название места отправляются без вашего имени и записей в BigDataCloud, OpenStreetMap Nominatim и OSRM.', locInfoOptional: 'Поездки можно записывать и без доступа к геопозиции, указывая место вручную.', continueBtn: 'Продолжить' }
+  tr: { workDaysLabel: 'Çalıştığım Günler', workDaysHint: 'Seçmediğin günlerde yapılan çalışmanın tamamı ek mesai sayılır.', dayNames: ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'], shift2Toggle: '2. çalışma saati ekle (vardiya)', shift1Name: '1. Çalışma Saati', shift2Name: '2. Çalışma Saati', editTimesBtn: 'Saati Düzenle', toastTimesUpdated: 'Sürüş saatleri güncellendi', toastDriveTooShort: 'Sürüş çok kısa olduğu için kaydedilmedi', aboutTitle: 'Hakkında', privacyPolicyLink: 'Gizlilik Politikası', supportLink: 'Destek ve İletişim', dataSourcesTitle: 'Harita verisi', dataSourcesText: 'İl / ilçe adları: BigDataCloud ve OpenStreetMap Nominatim. Yol mesafesi: OSRM (FOSSGIS).', fixMapLink: 'Harita hatası bildir', locInfoTitle: 'Konum nasıl kullanılır?', locInfoBody: 'MESA konumunu yalnızca sürüşü başlattığında, şoför değiştirdiğinde ve sürüşü bitirdiğinde okur. Örneğin "Keçiören, Ankara → Etimesgut, Ankara, 18 km" kaydını otomatik oluşturur.', locInfoShare: 'Bunun için koordinatların ya da elle yazdığın yer adı, adın ve kayıtların olmadan BigDataCloud, OpenStreetMap Nominatim ve OSRM servislerine gönderilir.', locInfoOptional: 'Konum izni vermeden de sürüş kaydedebilirsin; yer adını elle yazarsın.', continueBtn: 'Devam' },
+  en: { workDaysLabel: 'My Working Days', workDaysHint: 'All work on unselected days counts as overtime.', dayNames: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], shift2Toggle: 'Add 2nd working hours (shift)', shift1Name: '1st Working Hours', shift2Name: '2nd Working Hours', editTimesBtn: 'Edit Times', toastTimesUpdated: 'Drive times updated', toastDriveTooShort: 'Drive was too short and was not saved', aboutTitle: 'About', privacyPolicyLink: 'Privacy Policy', supportLink: 'Support & Contact', dataSourcesTitle: 'Map data', dataSourcesText: 'City / district names: BigDataCloud and OpenStreetMap Nominatim. Road distance: OSRM (FOSSGIS).', fixMapLink: 'Report a map error', locInfoTitle: 'How is location used?', locInfoBody: 'MESA reads your location only when you start a drive, switch driver, or finish the drive. For example, it fills in "Keçiören, Ankara → Etimesgut, Ankara, 18 km" for you.', locInfoShare: 'To do this, the coordinates or a place name you type are sent, without your name or records, to BigDataCloud, OpenStreetMap Nominatim and OSRM.', locInfoOptional: 'You can also record drives without location permission and type the place name yourself.', continueBtn: 'Continue' },
+  de: { workDaysLabel: 'Meine Arbeitstage', workDaysHint: 'Arbeit an nicht gewählten Tagen zählt komplett als Überstunden.', dayNames: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], shift2Toggle: '2. Arbeitszeit hinzufügen (Schicht)', shift1Name: '1. Arbeitszeit', shift2Name: '2. Arbeitszeit', editTimesBtn: 'Zeiten bearbeiten', toastTimesUpdated: 'Fahrtzeiten aktualisiert', toastDriveTooShort: 'Fahrt war zu kurz und wurde nicht gespeichert', aboutTitle: 'Über', privacyPolicyLink: 'Datenschutzerklärung', supportLink: 'Support & Kontakt', dataSourcesTitle: 'Kartendaten', dataSourcesText: 'Orts- und Kreisnamen: BigDataCloud und OpenStreetMap Nominatim. Fahrstrecke: OSRM (FOSSGIS).', fixMapLink: 'Kartenfehler melden', locInfoTitle: 'Wie wird der Standort verwendet?', locInfoBody: 'MESA liest deinen Standort nur, wenn du eine Fahrt startest, den Fahrer wechselst oder die Fahrt beendest. So wird zum Beispiel "Keçiören, Ankara → Etimesgut, Ankara, 18 km" automatisch eingetragen.', locInfoShare: 'Dafür werden die Koordinaten oder ein eingegebener Ortsname ohne deinen Namen und ohne deine Einträge an BigDataCloud, OpenStreetMap Nominatim und OSRM gesendet.', locInfoOptional: 'Du kannst Fahrten auch ohne Standortfreigabe aufzeichnen und den Ort selbst eingeben.', continueBtn: 'Weiter' },
+  fr: { workDaysLabel: 'Mes jours travaillés', workDaysHint: 'Tout travail les jours non sélectionnés compte en heures sup.', dayNames: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'], shift2Toggle: 'Ajouter un 2e horaire (équipe)', shift1Name: '1er horaire', shift2Name: '2e horaire', editTimesBtn: 'Modifier les heures', toastTimesUpdated: 'Heures du trajet mises à jour', toastDriveTooShort: 'Trajet trop court, non enregistré', aboutTitle: 'À propos', privacyPolicyLink: 'Politique de confidentialité', supportLink: 'Assistance et contact', dataSourcesTitle: 'Données cartographiques', dataSourcesText: 'Noms de ville / district : BigDataCloud et OpenStreetMap Nominatim. Distance routière : OSRM (FOSSGIS).', fixMapLink: 'Signaler une erreur de carte', locInfoTitle: 'Comment la position est-elle utilisée ?', locInfoBody: 'MESA lit votre position uniquement lorsque vous démarrez un trajet, changez de conducteur ou terminez le trajet. Par exemple, « Keçiören, Ankara → Etimesgut, Ankara, 18 km » est rempli automatiquement.', locInfoShare: 'Pour cela, les coordonnées ou le nom de lieu saisi sont envoyés, sans votre nom ni vos enregistrements, à BigDataCloud, OpenStreetMap Nominatim et OSRM.', locInfoOptional: 'Vous pouvez aussi enregistrer des trajets sans autoriser la position et saisir le lieu vous-même.', continueBtn: 'Continuer' },
+  es: { workDaysLabel: 'Mis días laborables', workDaysHint: 'Todo el trabajo en días no seleccionados cuenta como horas extra.', dayNames: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], shift2Toggle: 'Añadir 2º horario (turno)', shift1Name: '1er horario', shift2Name: '2º horario', editTimesBtn: 'Editar horas', toastTimesUpdated: 'Horas del viaje actualizadas', toastDriveTooShort: 'El viaje fue demasiado corto y no se guardó', aboutTitle: 'Acerca de', privacyPolicyLink: 'Política de privacidad', supportLink: 'Soporte y contacto', dataSourcesTitle: 'Datos del mapa', dataSourcesText: 'Nombres de ciudad / distrito: BigDataCloud y OpenStreetMap Nominatim. Distancia por carretera: OSRM (FOSSGIS).', fixMapLink: 'Informar de un error del mapa', locInfoTitle: '¿Cómo se usa la ubicación?', locInfoBody: 'MESA lee tu ubicación solo cuando inicias un viaje, cambias de conductor o terminas el viaje. Por ejemplo, rellena "Keçiören, Ankara → Etimesgut, Ankara, 18 km" automáticamente.', locInfoShare: 'Para ello, las coordenadas o el lugar que escribas se envían, sin tu nombre ni tus registros, a BigDataCloud, OpenStreetMap Nominatim y OSRM.', locInfoOptional: 'También puedes registrar viajes sin permitir la ubicación y escribir el lugar tú mismo.', continueBtn: 'Continuar' },
+  ru: { workDaysLabel: 'Мои рабочие дни', workDaysHint: 'Работа в невыбранные дни полностью считается сверхурочной.', dayNames: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'], shift2Toggle: 'Добавить 2-й график (смена)', shift1Name: '1-й график', shift2Name: '2-й график', editTimesBtn: 'Изменить время', toastTimesUpdated: 'Время поездки обновлено', toastDriveTooShort: 'Поездка слишком короткая и не сохранена', aboutTitle: 'О приложении', privacyPolicyLink: 'Политика конфиденциальности', supportLink: 'Поддержка и контакты', dataSourcesTitle: 'Картографические данные', dataSourcesText: 'Названия города / района: BigDataCloud и OpenStreetMap Nominatim. Расстояние по дорогам: OSRM (FOSSGIS).', fixMapLink: 'Сообщить об ошибке на карте', locInfoTitle: 'Как используется геопозиция?', locInfoBody: 'MESA считывает геопозицию только при начале поездки, смене водителя и завершении поездки. Например, запись «Keçiören, Ankara → Etimesgut, Ankara, 18 км» заполняется автоматически.', locInfoShare: 'Для этого координаты или введённое вами название места отправляются без вашего имени и записей в BigDataCloud, OpenStreetMap Nominatim и OSRM.', locInfoOptional: 'Поездки можно записывать и без доступа к геопозиции, указывая место вручную.', continueBtn: 'Продолжить' }
 };
 
 // Çalışılan günler (0 = pazar ... 6 = cumartesi). Seçilmeyen günlerdeki çalışmanın tamamı ek mesaidir.
@@ -1723,7 +1734,6 @@ export default function App() {
   const [locationEditInput, setLocationEditInput] = useState('');
   const [detailModal, setDetailModal] = useState(null);
   const [editingKmMode, setEditingKmMode] = useState(false);
-  const [kmEditInput, setKmEditInput] = useState('');
   const [timeEdit, setTimeEdit] = useState({ start: '', end: '' });
   const [languageModalOpen, setLanguageModalOpen] = useState(false);
 
@@ -1742,7 +1752,6 @@ export default function App() {
       site: '',
       startTime: isShiftActive ? savedShift.startTime : savedSettings.normalStart,
       endTime: isShiftActive ? (savedShift.endTime || '') : savedSettings.normalEnd,
-      isFullOvertime: isOffDayFor(initialDate, savedSettings.workDays),
       vehicle: savedSettings.vehicles[0] || '',
       note: '',
       attachDrive1: false,
@@ -1778,9 +1787,11 @@ export default function App() {
   });
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
 
+  const toastTimerRef = useRef(null);
   const showToast = useCallback((msg) => {
+    clearTimeout(toastTimerRef.current);
     setToast(msg);
-    setTimeout(() => setToast(''), 2800);
+    toastTimerRef.current = setTimeout(() => setToast(''), 2800);
   }, []);
 
   // State değişikliklerini anında telefon hafızasına yaz
@@ -1977,7 +1988,9 @@ export default function App() {
     const overlapRange = (a1, a2, b1, b2) =>
       Math.max(0, Math.min(a2, b2) - Math.max(a1, b1));
 
+    // Gece vardiyasında gece yarısından sonra başlayan kayıt, önceki günün vardiyasına denk gelir
     const normalOverlap =
+      overlapRange(wStart, wEnd, nStart - 1440, nEnd - 1440) +
       overlapRange(wStart, wEnd, nStart, nEnd) +
       overlapRange(wStart, wEnd, nStart + 1440, nEnd + 1440);
 
@@ -2371,7 +2384,6 @@ export default function App() {
     setConfirmCancelDrive(false);
     setEditingLocationField(null);
     setEditingKmMode(false);
-    setKmEditInput('');
     if (tooShort) {
       showToast(t.toastDriveTooShort);
       return;
@@ -2461,8 +2473,8 @@ export default function App() {
   // --- RAPOR OLUŞTURMA ---
   const getFilteredWorkReport = () => {
     return reportAllTime
-      ? visibleWorkLogs
-      : visibleWorkLogs.filter((w) => w.date.startsWith(reportMonth));
+      ? workLogs
+      : workLogs.filter((w) => w.date.startsWith(reportMonth));
   };
 
   const handleShareWhatsApp = async () => {
@@ -2570,6 +2582,7 @@ export default function App() {
       const msg = String(err?.message || '').toLowerCase();
       if (!(err?.name === 'AbortError' || msg.includes('cancel') || msg.includes('dismiss'))) {
         console.error(err);
+        showToast(t.toastFileFailed);
       }
     } finally {
       setPdfBusy(false);
@@ -2626,9 +2639,10 @@ export default function App() {
         return;
       } catch (err) {
         const msg = String(err?.message || '').toLowerCase();
-        if (msg.includes('cancel') || msg.includes('dismiss')) {
-          return;
+        if (!msg.includes('cancel') && !msg.includes('dismiss')) {
+          showToast(t.toastFileFailed);
         }
+        return;
       }
     }
 
@@ -2695,9 +2709,10 @@ export default function App() {
         return;
       } catch (err) {
         const msg = String(err?.message || '').toLowerCase();
-        if (msg.includes('cancel') || msg.includes('dismiss')) {
-          return;
+        if (!msg.includes('cancel') && !msg.includes('dismiss')) {
+          showToast(t.toastFileFailed);
         }
+        return;
       }
     }
 
@@ -2762,19 +2777,6 @@ export default function App() {
     });
     return true;
   };
-
-  // Geçmiş sınırsız (tüm kayıtlar görünür)
-  const visibleWorkLogs = workLogs;
-  const visibleDriveLogs = driveLogs;
-
-  const buildBackupPayload = () => ({
-    app: 'MESA',
-    version: 1,
-    exportedAt: new Date().toISOString(),
-    workLogs,
-    driveLogs,
-    settings
-  });
 
   const handleConfirmRestoreBackup = () => {
     if (!pendingBackupData) return;
@@ -2850,6 +2852,7 @@ export default function App() {
     if (clearSelection.customSettings) {
       updateSettings({ ...DEFAULT_SETTINGS });
       setDriveSession((prev) => ({ ...prev, vehicle: '' }));
+      setWorkForm((prev) => ({ ...prev, vehicle: '' }));
       setVehicleFilterName('ALL');
     }
 
@@ -2872,6 +2875,12 @@ export default function App() {
   );
 
   const handleStartWorkShift = (startMs) => {
+    // Biten ama kaydedilmeyen mesainin üzerine yazma
+    if (activeWorkShift.status === 'finished') {
+      setActiveTab('work');
+      showToast(t.toastSaveFinishedFirst);
+      return;
+    }
     const nowMs = Date.now();
     const fromMs = typeof startMs === 'number' && startMs < nowMs ? startMs : nowMs;
     const fromDate = new Date(fromMs);
@@ -2890,7 +2899,6 @@ export default function App() {
     setWorkForm((prev) => ({
       ...prev,
       date: todayStr,
-      isFullOvertime: isOffDay(todayStr),
       startTime: timeNow,
       endTime: ''
     }));
@@ -2996,7 +3004,6 @@ export default function App() {
     setWorkForm((prev) => ({
       ...prev,
       site: '',
-      isFullOvertime: isOffDay(prev.date),
       startTime: activeHours.start,
       endTime: activeHours.end,
       note: '',
@@ -3118,15 +3125,15 @@ export default function App() {
   };
 
   // Hatırlatma bildirimine dokununca "ek mesai başlatılsın mı?" sorusunu göster
-  useEffect(
-    () =>
-      onReminderTapped(() => {
-        setActiveTab('home');
-        setOvertimePrompt({ since: normalEndTodayMs() });
-      }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
-  );
+  // (güncel çıkış saatiyle çalışsın diye ref üzerinden çağrılır)
+  const reminderTapRef = useRef(null);
+  useEffect(() => {
+    reminderTapRef.current = () => {
+      setActiveTab('home');
+      setOvertimePrompt({ since: normalEndTodayMs() });
+    };
+  });
+  useEffect(() => onReminderTapped(() => reminderTapRef.current()), []);
 
   const handleOvertimePromptStart = (fromSince) => {
     const since = overtimePrompt?.since;
@@ -3191,7 +3198,7 @@ export default function App() {
 
   const isPointAUnresolved = isUnresolvedLocation(driveSession.initialPointA);
 
-  const filteredVehicleDriveLogs = visibleDriveLogs.filter((d) => {
+  const filteredVehicleDriveLogs = driveLogs.filter((d) => {
     const matchesDate = showAllVehicleDates || d.date === vehicleDateFilter;
     const matchesVehicle =
       settings.vehicles.length <= 1 ||
@@ -4309,8 +4316,7 @@ export default function App() {
                     const nextDate = e.target.value;
                     setWorkForm({
                       ...workForm,
-                      date: nextDate,
-                      isFullOvertime: isOffDay(nextDate)
+                      date: nextDate
                     });
                   }}
                   className={inputBaseClass}
@@ -4764,6 +4770,9 @@ export default function App() {
                               if (driveSession.vehicle === v) {
                                 setDriveSession({ ...driveSession, vehicle: remaining[0] || '' });
                               }
+                              if (workForm.vehicle === v) {
+                                setWorkForm({ ...workForm, vehicle: remaining[0] || '' });
+                              }
                             }}
                             className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-rose-500 shrink-0"
                           >
@@ -5108,7 +5117,7 @@ export default function App() {
             </div>
 
             <div className="space-y-2.5">
-              {visibleWorkLogs
+              {workLogs
                 .filter((w) => showAllLogs || w.date === logDateFilter)
                 .map((w) => (
                   <div
@@ -5175,7 +5184,7 @@ export default function App() {
                   </div>
                 ))}
 
-              {visibleWorkLogs.filter((w) => showAllLogs || w.date === logDateFilter).length === 0 && (
+              {workLogs.filter((w) => showAllLogs || w.date === logDateFilter).length === 0 && (
                 <p className={`text-center text-xs py-10 ${textMuted}`}>
                   {t.noLogsOnDate}
                 </p>
