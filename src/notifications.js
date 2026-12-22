@@ -1,8 +1,7 @@
 // Yerel hatırlatma bildirimleri (sunucu gerekmez).
 // Ek mesai hatırlatması: normal çıkış saatinden belirli süre sonra (çalışılan günlerde)
 // "Hâlâ iş yerindeysen ek mesai başlatılsın mı?" diye sorar. O gün mesai zaten
-// açıksa bugünkü bildirim kurulmaz. İş yeri konumu kullanılıyorsa bu bildirimi
-// iOS tarafı (GeofencePlugin.swift) yalnızca iş yerindeyken kurar.
+// açıksa bugünkü bildirim kurulmaz.
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 
@@ -49,9 +48,8 @@ export function endCheckTime(settings, day = new Date()) {
 
 /**
  * Ayarlara ve aktif mesaiye göre bildirimleri yeniden kurar.
- * locationManaged: iş yeri konumu bu hatırlatmayı yönetiyorsa true.
  */
-export async function syncReminders({ settings, activeWorkShift, t, locationManaged = false }) {
+export async function syncReminders({ settings, activeWorkShift, t }) {
   if (!isNative()) return;
   const endIds = Array.from({ length: END_CHECK_DAYS }, (_, i) => END_CHECK_BASE + i);
   try {
@@ -62,7 +60,7 @@ export async function syncReminders({ settings, activeWorkShift, t, locationMana
     // Silinecek bildirim yoksa sorun değil
   }
 
-  if (settings.reminderEnd === false || locationManaged) return;
+  if (settings.reminderEnd === false) return;
   if (!(await ensureNotificationPermission())) return;
 
   const now = new Date();

@@ -6,7 +6,7 @@ import {
   Palette, Building2, ArrowRight, Pipette, Share2, FileSpreadsheet,
   AlertTriangle, ChevronDown, ChevronUp, X, RefreshCw, ChevronRight,
   Smartphone, Pencil, Check, Globe, Database, Download, Upload,
-  Filter, Route, FileText, Bell, Cloud
+  Filter, Route, FileText, Bell
 } from 'lucide-react';
 
 import { Capacitor } from '@capacitor/core';
@@ -22,20 +22,7 @@ import {
   endCheckTime,
   onReminderTapped
 } from './notifications.js';
-import { takeAutoOvertimeRecords } from './autoOvertime.js';
 import { takePendingAction } from './quickActions.js';
-import { isCloudBackupSupported, cloudStatus, cloudSave, cloudLoad } from './cloudBackup.js';
-import { updateWidget } from './widgetBridge.js';
-import {
-  isGeofenceSupported,
-  geofenceStatus,
-  requestAlwaysLocation,
-  openLocationSettings,
-  configureGeofence,
-  onGeofenceEvent,
-  parseAskOvertime,
-  getGeofenceState
-} from './geofence.js';
 
 const LANGUAGES = [
   { code: 'tr', label: 'Türkçe', flag: '🇹🇷' },
@@ -48,35 +35,8 @@ const LANGUAGES = [
 
 const TRANSLATIONS = {
   tr: {
-    smartOtTitle: "Akıllı Ek Mesai",
-    smartOtDesc: "Kayıtlı iş yerindeyken normal çıkış saatin geçerse ya da normal saatler dışında (veya pazar) iş yerine gelirsen MESA ek mesaiyi sorar ya da otomatik kaydeder.",
-    smartOtToggle: "Akıllı ek mesaiyi aç",
-    smartOtSitesLabel: "İş yerleri",
-    smartOtSiteName: "İş yeri adı (ör. Şantiye)",
-    smartOtAddSite: "Şu anki konumu ekle",
-    smartOtNoSites: "Henüz iş yeri eklenmedi. İş yerindeyken adını yazıp konumu ekle.",
-    smartOtNeedAlways: "Çalışması için konum izninde \"Her Zaman\" seçili olmalı.",
-    smartOtGrant: "İzin ver",
-    smartOtOpenSettings: "Ayarları aç",
-    smartOtIosOnly: "Bu özellik şimdilik yalnızca iPhone'da çalışır.",
-    smartOtAsk: "Ek mesai başlatılsın mı?",
-    smartOtAskBody: "Normal mesai saatleri dışında iş yerine vardın.",
-    smartOtStart: "Mesaiyi başlat",
-    smartOtLater: "Şimdi değil",
-    toastSiteAdded: "İş yeri eklendi",
-    toastSiteLocationFailed: "Konum alınamadı. Konum iznini kontrol et.",
-    widgetWeekLabel: "Bu Hafta",
-    widgetDriveLabel: "Bu Ay Km",
-    icloudTitle: "iCloud Yedekleme",
-    icloudAuto: "Verileri otomatik olarak iCloud'a yedekle",
-    icloudLast: "Son yedek",
-    icloudNever: "Henüz yedek yok",
-    icloudUnavailable: "iCloud kullanılamıyor. iPhone Ayarlar > Apple Kimliği > iCloud'u kontrol et.",
-    icloudBackupNow: "Şimdi Yedekle",
-    icloudRestore: "iCloud'dan Yükle",
-    toastIcloudSaved: "iCloud'a yedeklendi.",
-    toastIcloudEmpty: "iCloud'da yedek bulunamadı.",
-    toastIcloudError: "iCloud yedeği alınamadı.",
+    overtimeAskTitle: "Ek mesai başlatılsın mı?",
+    overtimeAskLater: "Şimdi değil",
     toastNoOpenWork: "Açık bir mesai yok.",
     remindersTitle: "Hatırlatmalar",
     reminderEndLabel: "Çıkış saatinden sonra ek mesai sor",
@@ -85,22 +45,12 @@ const TRANSLATIONS = {
     minutesShort: "dk",
     notifEndCheckTitle: "Ek mesai?",
     notifEndCheckBody: "Normal çıkış saatin geçti. Hâlâ iş yerindeysen dokun, ek mesaiyi başlat.",
-    overtimeModeLabel: "İş yerindeyken",
-    modeAsk: "Bildirimle sor",
-    modeAuto: "Otomatik kaydet",
-    modeAskDesc: "Çıkış saatinden sonra hâlâ iş yerindeysen bildirimle sorar. İş yerinden erken çıktıysan sormaz.",
-    modeAutoDesc: "Normal saatler dışında iş yerinde geçen süre, iş yerinden ayrıldığında otomatik olarak ek mesai kaydı olur. Kayıt uygulamayı açınca listeye eklenir.",
-    autoOvertimeBody: "Ek mesai kaydedildi: {start} - {end}",
-    autoRecordNote: "Otomatik kayıt (konum)",
-    toastAutoOvertimeAdded: "otomatik ek mesai kaydı eklendi",
     endCheckPromptBody: "Normal çıkış saatin ({time}) geçti. Hâlâ iş yerindeysen ek mesaiyi başlat.",
     startFromBtn: "{time} itibarıyla başlat",
     startNowBtn: "Şimdi başlat",
     toastNotifDenied: "Bildirim izni kapalı. Ayarlar > MESA > Bildirimler'den açabilirsin.",
     pdfBtn: "PDF Rapor",
     pdfEmployee: "Çalışan",
-    pdfApprover: "Onaylayan",
-    pdfSignature: "İmza",
     pdfCreatedAt: "Oluşturulma",
     pdfPeriod: "Dönem",
     pdfEstimatedPay: "Tahmini Ek Mesai Ücreti",
@@ -197,7 +147,6 @@ const TRANSLATIONS = {
     outShort: 'Çıkış:',
     clockInInput: 'İşe Giriş Saati',
     clockOutInput: 'İşten Çıkış Saati',
-    sundayHolidayLabel: 'Pazar / Resmi Tatil (Tamamı Mesai)',
     attachDriveTitle: 'Sürüş Bilgisi Ekle (Gidiş / Dönüş)',
     drive1Label: '1. Sürüş (Sabah / Gidiş)',
     drive2Label: '2. Sürüş (Akşam / Dönüş)',
@@ -228,14 +177,11 @@ const TRANSLATIONS = {
     dayFilterTitle: 'Gün Seçimi (Log Filtresi)',
     singleDayBtn: 'Tek Gün Seç',
     allDaysBtn: 'Tüm Günler',
-    drive1Short: '1. Sürüş',
-    drive2Short: '2. Sürüş',
     driveDetailShort: 'Sürüş Detayı',
     noLogsOnDate: 'Seçili güne ait kayıt logu bulunamadı.',
     modalWorkTitle: 'Saha & Mesai Detayı',
     modalDriveTitle: 'Sürüş Detayı',
     modalDriveSummaryTitle: 'Sürüş Özeti',
-    completedBadge: 'Tamamlandı',
     modalVisitedSite: 'Gidilen Saha:',
     modalWorkHours: 'Çalışma Saatleri:',
     modalOvertime: 'Ekstra Mesai:',
@@ -248,14 +194,10 @@ const TRANSLATIONS = {
     modalNetDrive: 'Net Sürüş Süresi:',
     modalTotalDistance: 'Toplam Mesafe:',
     distanceUnavailable: 'Hesaplanamadı',
-    editKmPlaceholder: 'Örn: 123',
-    toastKmUpdated: 'Mesafe (KM) güncellendi!',
-    modalRoute: 'Güzergah:',
     modalLegsTitle: 'Sürüş & Şoför Detayları:',
     languageSectionTitle: 'Uygulama Dili',
     languageDesc: 'Uygulama arayüzü ve raporlar seçilen dilde görüntülenir.',
     userInfoTitle: 'Kullanıcı Bilgisi',
-    phoneStorageBadge: 'Telefon Hafızası',
     fullNameLabel: 'İsim Soyisim (Sürüşlerde Görünür)',
     fullNamePlaceholder: 'Örn: Gürhan Uyar',
     driveAppearanceLabel: 'Sürüş kaydı görünümü:',
@@ -326,35 +268,8 @@ const TRANSLATIONS = {
     csvTotal: 'TOPLAM'
   },
   en: {
-    smartOtTitle: "Smart Overtime",
-    smartOtDesc: "If you're still at a saved work site after your normal end time, or arrive outside normal hours (or on Sunday), MESA asks about overtime or records it automatically.",
-    smartOtToggle: "Turn on smart overtime",
-    smartOtSitesLabel: "Work sites",
-    smartOtSiteName: "Site name (e.g. Main site)",
-    smartOtAddSite: "Add current location",
-    smartOtNoSites: "No work sites yet. While at work, type a name and add your location.",
-    smartOtNeedAlways: "Location access must be set to \"Always\" for this to work.",
-    smartOtGrant: "Allow",
-    smartOtOpenSettings: "Open Settings",
-    smartOtIosOnly: "This feature currently works on iPhone only.",
-    smartOtAsk: "Start overtime?",
-    smartOtAskBody: "You arrived at work outside normal hours.",
-    smartOtStart: "Start shift",
-    smartOtLater: "Not now",
-    toastSiteAdded: "Work site added",
-    toastSiteLocationFailed: "Couldn't get your location. Check location access.",
-    widgetWeekLabel: "This Week",
-    widgetDriveLabel: "Km This Month",
-    icloudTitle: "iCloud Backup",
-    icloudAuto: "Automatically back up data to iCloud",
-    icloudLast: "Last backup",
-    icloudNever: "No backup yet",
-    icloudUnavailable: "iCloud is unavailable. Check iPhone Settings > Apple ID > iCloud.",
-    icloudBackupNow: "Back Up Now",
-    icloudRestore: "Restore from iCloud",
-    toastIcloudSaved: "Backed up to iCloud.",
-    toastIcloudEmpty: "No backup found in iCloud.",
-    toastIcloudError: "iCloud backup failed.",
+    overtimeAskTitle: "Start overtime?",
+    overtimeAskLater: "Not now",
     toastNoOpenWork: "There is no open shift.",
     remindersTitle: "Reminders",
     reminderEndLabel: "Ask about overtime after my end time",
@@ -363,22 +278,12 @@ const TRANSLATIONS = {
     minutesShort: "min",
     notifEndCheckTitle: "Overtime?",
     notifEndCheckBody: "Your normal end time has passed. Still at work? Tap to start overtime.",
-    overtimeModeLabel: "While at work",
-    modeAsk: "Ask me",
-    modeAuto: "Record automatically",
-    modeAskDesc: "If you're still at work after your end time, you get a notification. Not sent if you left early.",
-    modeAutoDesc: "Time spent at work outside normal hours is recorded as overtime automatically when you leave. It appears in the list when you open the app.",
-    autoOvertimeBody: "Overtime recorded: {start} - {end}",
-    autoRecordNote: "Recorded automatically (location)",
-    toastAutoOvertimeAdded: "automatic overtime records added",
     endCheckPromptBody: "Your normal end time ({time}) has passed. Still at work? Start overtime.",
     startFromBtn: "Start from {time}",
     startNowBtn: "Start now",
     toastNotifDenied: "Notifications are off. Enable them in Settings > MESA > Notifications.",
     pdfBtn: "PDF Report",
     pdfEmployee: "Employee",
-    pdfApprover: "Approved by",
-    pdfSignature: "Signature",
     pdfCreatedAt: "Created",
     pdfPeriod: "Period",
     pdfEstimatedPay: "Estimated Overtime Pay",
@@ -475,7 +380,6 @@ const TRANSLATIONS = {
     outShort: 'Out:',
     clockInInput: 'Clock-In Time',
     clockOutInput: 'Clock-Out Time',
-    sundayHolidayLabel: 'Sunday / Public Holiday (Full Overtime)',
     attachDriveTitle: 'Attach Drive Info (Outbound / Return)',
     drive1Label: '1st Drive (Morning / Outbound)',
     drive2Label: '2nd Drive (Evening / Return)',
@@ -506,14 +410,11 @@ const TRANSLATIONS = {
     dayFilterTitle: 'Select Day (Log Filter)',
     singleDayBtn: 'Single Day',
     allDaysBtn: 'All Days',
-    drive1Short: '1st Drive',
-    drive2Short: '2nd Drive',
     driveDetailShort: 'Drive Detail',
     noLogsOnDate: 'No work logs found for the selected day.',
     modalWorkTitle: 'Site & Overtime Detail',
     modalDriveTitle: 'Drive Detail',
     modalDriveSummaryTitle: 'Drive Summary',
-    completedBadge: 'Completed',
     modalVisitedSite: 'Visited Site:',
     modalWorkHours: 'Working Hours:',
     modalOvertime: 'Overtime:',
@@ -526,14 +427,10 @@ const TRANSLATIONS = {
     modalNetDrive: 'Net Drive Duration:',
     modalTotalDistance: 'Total Distance:',
     distanceUnavailable: 'Unavailable',
-    editKmPlaceholder: 'e.g. 123',
-    toastKmUpdated: 'Distance (KM) updated!',
-    modalRoute: 'Route:',
     modalLegsTitle: 'Drive & Driver Breakdown:',
     languageSectionTitle: 'App Language',
     languageDesc: 'The app interface and exported reports are displayed in the selected language.',
     userInfoTitle: 'User Info',
-    phoneStorageBadge: 'Phone Storage',
     fullNameLabel: 'Full Name (Shown in Drive Logs)',
     fullNamePlaceholder: 'e.g. John Doe',
     driveAppearanceLabel: 'Drive log display:',
@@ -604,35 +501,8 @@ const TRANSLATIONS = {
     csvTotal: 'TOTAL'
   },
   de: {
-    smartOtTitle: "Intelligente Überstunden",
-    smartOtDesc: "Bist du nach Feierabend noch an einem gespeicherten Arbeitsort oder kommst außerhalb der Arbeitszeit (oder sonntags) an, fragt MESA nach Überstunden oder erfasst sie automatisch.",
-    smartOtToggle: "Intelligente Überstunden aktivieren",
-    smartOtSitesLabel: "Arbeitsorte",
-    smartOtSiteName: "Name des Arbeitsorts",
-    smartOtAddSite: "Aktuellen Standort hinzufügen",
-    smartOtNoSites: "Noch keine Arbeitsorte. Gib vor Ort einen Namen ein und füge den Standort hinzu.",
-    smartOtNeedAlways: "Der Standortzugriff muss auf \"Immer\" stehen.",
-    smartOtGrant: "Erlauben",
-    smartOtOpenSettings: "Einstellungen öffnen",
-    smartOtIosOnly: "Diese Funktion läuft derzeit nur auf dem iPhone.",
-    smartOtAsk: "Überstunden starten?",
-    smartOtAskBody: "Du bist außerhalb der normalen Arbeitszeit am Arbeitsort angekommen.",
-    smartOtStart: "Schicht starten",
-    smartOtLater: "Nicht jetzt",
-    toastSiteAdded: "Arbeitsort hinzugefügt",
-    toastSiteLocationFailed: "Standort nicht verfügbar. Prüfe den Standortzugriff.",
-    widgetWeekLabel: "Diese Woche",
-    widgetDriveLabel: "Km diesen Monat",
-    icloudTitle: "iCloud-Backup",
-    icloudAuto: "Daten automatisch in iCloud sichern",
-    icloudLast: "Letztes Backup",
-    icloudNever: "Noch kein Backup",
-    icloudUnavailable: "iCloud nicht verfügbar. Prüfe Einstellungen > Apple-ID > iCloud.",
-    icloudBackupNow: "Jetzt sichern",
-    icloudRestore: "Aus iCloud laden",
-    toastIcloudSaved: "In iCloud gesichert.",
-    toastIcloudEmpty: "Kein Backup in iCloud gefunden.",
-    toastIcloudError: "iCloud-Backup fehlgeschlagen.",
+    overtimeAskTitle: "Überstunden starten?",
+    overtimeAskLater: "Nicht jetzt",
     toastNoOpenWork: "Keine offene Schicht.",
     remindersTitle: "Erinnerungen",
     reminderEndLabel: "Nach Feierabend nach Überstunden fragen",
@@ -641,22 +511,12 @@ const TRANSLATIONS = {
     minutesShort: "Min.",
     notifEndCheckTitle: "Überstunden?",
     notifEndCheckBody: "Dein normales Arbeitsende ist vorbei. Noch bei der Arbeit? Tippe, um Überstunden zu starten.",
-    overtimeModeLabel: "Am Arbeitsort",
-    modeAsk: "Nachfragen",
-    modeAuto: "Automatisch erfassen",
-    modeAskDesc: "Bist du nach Arbeitsende noch vor Ort, kommt eine Mitteilung. Nicht, wenn du früher gegangen bist.",
-    modeAutoDesc: "Zeit am Arbeitsort außerhalb der Arbeitszeit wird beim Verlassen automatisch als Überstunden erfasst und erscheint beim Öffnen der App.",
-    autoOvertimeBody: "Überstunden erfasst: {start} - {end}",
-    autoRecordNote: "Automatisch erfasst (Standort)",
-    toastAutoOvertimeAdded: "automatische Überstunden-Einträge hinzugefügt",
     endCheckPromptBody: "Dein normales Arbeitsende ({time}) ist vorbei. Noch bei der Arbeit? Überstunden starten.",
     startFromBtn: "Ab {time} starten",
     startNowBtn: "Jetzt starten",
     toastNotifDenied: "Mitteilungen sind aus. Aktiviere sie unter Einstellungen > MESA > Mitteilungen.",
     pdfBtn: "PDF-Bericht",
     pdfEmployee: "Mitarbeiter",
-    pdfApprover: "Genehmigt von",
-    pdfSignature: "Unterschrift",
     pdfCreatedAt: "Erstellt",
     pdfPeriod: "Zeitraum",
     pdfEstimatedPay: "Geschätzte Überstundenvergütung",
@@ -753,7 +613,6 @@ const TRANSLATIONS = {
     outShort: 'Aus:',
     clockInInput: 'Arbeitsbeginn',
     clockOutInput: 'Arbeitsende',
-    sundayHolidayLabel: 'Sonntag / Feiertag (Komplett Überstunden)',
     attachDriveTitle: 'Fahrt anhängen (Hin- / Rückfahrt)',
     drive1Label: '1. Fahrt (Morgens / Hinfahrt)',
     drive2Label: '2. Fahrt (Abends / Rückfahrt)',
@@ -784,14 +643,11 @@ const TRANSLATIONS = {
     dayFilterTitle: 'Tag auswählen (Protokollfilter)',
     singleDayBtn: 'Einzelner Tag',
     allDaysBtn: 'Alle Tage',
-    drive1Short: '1. Fahrt',
-    drive2Short: '2. Fahrt',
     driveDetailShort: 'Fahrtdetails',
     noLogsOnDate: 'Keine Einträge für diesen Tag gefunden.',
     modalWorkTitle: 'Einsatz- & Überstundendetails',
     modalDriveTitle: 'Fahrtdetails',
     modalDriveSummaryTitle: 'Fahrtzusammenfassung',
-    completedBadge: 'Abgeschlossen',
     modalVisitedSite: 'Einsatzort:',
     modalWorkHours: 'Arbeitszeiten:',
     modalOvertime: 'Überstunden:',
@@ -804,14 +660,10 @@ const TRANSLATIONS = {
     modalNetDrive: 'Netto-Fahrzeit:',
     modalTotalDistance: 'Gesamtstrecke:',
     distanceUnavailable: 'Nicht verfügbar',
-    editKmPlaceholder: 'z.B. 123',
-    toastKmUpdated: 'Strecke (KM) aktualisiert!',
-    modalRoute: 'Route:',
     modalLegsTitle: 'Fahrt- & Fahrerabschnitte:',
     languageSectionTitle: 'App-Sprache',
     languageDesc: 'Oberfläche und Berichte werden in der gewählten Sprache angezeigt.',
     userInfoTitle: 'Benutzerinfo',
-    phoneStorageBadge: 'Telefonspeicher',
     fullNameLabel: 'Vollständiger Name (In Fahrten sichtbar)',
     fullNamePlaceholder: 'z.B. Max Mustermann',
     driveAppearanceLabel: 'Anzeige im Fahrtenbuch:',
@@ -882,35 +734,8 @@ const TRANSLATIONS = {
     csvTotal: 'GESAMT'
   },
   fr: {
-    smartOtTitle: "Heures sup intelligentes",
-    smartOtDesc: "Si vous êtes encore sur un lieu de travail enregistré après l'heure de fin, ou arrivez hors des heures normales (ou le dimanche), MESA propose des heures sup ou les enregistre automatiquement.",
-    smartOtToggle: "Activer les heures sup intelligentes",
-    smartOtSitesLabel: "Lieux de travail",
-    smartOtSiteName: "Nom du lieu",
-    smartOtAddSite: "Ajouter la position actuelle",
-    smartOtNoSites: "Aucun lieu pour l'instant. Sur place, saisissez un nom et ajoutez la position.",
-    smartOtNeedAlways: "L'accès à la position doit être réglé sur \"Toujours\".",
-    smartOtGrant: "Autoriser",
-    smartOtOpenSettings: "Ouvrir les réglages",
-    smartOtIosOnly: "Cette fonction ne marche pour l'instant que sur iPhone.",
-    smartOtAsk: "Démarrer des heures sup ?",
-    smartOtAskBody: "Vous êtes arrivé au travail en dehors des heures normales.",
-    smartOtStart: "Démarrer",
-    smartOtLater: "Pas maintenant",
-    toastSiteAdded: "Lieu ajouté",
-    toastSiteLocationFailed: "Position introuvable. Vérifiez l'accès à la position.",
-    widgetWeekLabel: "Cette semaine",
-    widgetDriveLabel: "Km ce mois",
-    icloudTitle: "Sauvegarde iCloud",
-    icloudAuto: "Sauvegarder automatiquement sur iCloud",
-    icloudLast: "Dernière sauvegarde",
-    icloudNever: "Aucune sauvegarde",
-    icloudUnavailable: "iCloud indisponible. Vérifiez Réglages > identifiant Apple > iCloud.",
-    icloudBackupNow: "Sauvegarder",
-    icloudRestore: "Restaurer depuis iCloud",
-    toastIcloudSaved: "Sauvegardé sur iCloud.",
-    toastIcloudEmpty: "Aucune sauvegarde sur iCloud.",
-    toastIcloudError: "Échec de la sauvegarde iCloud.",
+    overtimeAskTitle: "Démarrer des heures sup ?",
+    overtimeAskLater: "Pas maintenant",
     toastNoOpenWork: "Aucun service en cours.",
     remindersTitle: "Rappels",
     reminderEndLabel: "Proposer des heures sup après l'heure de fin",
@@ -919,22 +744,12 @@ const TRANSLATIONS = {
     minutesShort: "min",
     notifEndCheckTitle: "Heures sup ?",
     notifEndCheckBody: "Votre heure de fin est passée. Encore au travail ? Touchez pour démarrer des heures sup.",
-    overtimeModeLabel: "Sur le lieu de travail",
-    modeAsk: "Me demander",
-    modeAuto: "Enregistrer automatiquement",
-    modeAskDesc: "Si vous êtes encore au travail après l'heure de fin, une notification arrive. Rien si vous êtes parti plus tôt.",
-    modeAutoDesc: "Le temps passé au travail hors des heures normales est enregistré automatiquement en heures sup quand vous partez. Il apparaît à l'ouverture de l'app.",
-    autoOvertimeBody: "Heures sup enregistrées : {start} - {end}",
-    autoRecordNote: "Enregistré automatiquement (position)",
-    toastAutoOvertimeAdded: "enregistrements automatiques ajoutés",
     endCheckPromptBody: "Votre heure de fin ({time}) est passée. Encore au travail ? Démarrez les heures sup.",
     startFromBtn: "Démarrer à {time}",
     startNowBtn: "Démarrer maintenant",
     toastNotifDenied: "Notifications désactivées. Activez-les dans Réglages > MESA > Notifications.",
     pdfBtn: "Rapport PDF",
     pdfEmployee: "Employé",
-    pdfApprover: "Approuvé par",
-    pdfSignature: "Signature",
     pdfCreatedAt: "Créé le",
     pdfPeriod: "Période",
     pdfEstimatedPay: "Rémunération estimée",
@@ -1031,7 +846,6 @@ const TRANSLATIONS = {
     outShort: 'Sortie :',
     clockInInput: 'Heure d’arrivée',
     clockOutInput: 'Heure de départ',
-    sundayHolidayLabel: 'Dimanche / Jour férié (100% Heures Sup)',
     attachDriveTitle: 'Joindre un Trajet (Aller / Retour)',
     drive1Label: '1er Trajet (Matin / Aller)',
     drive2Label: '2e Trajet (Soir / Retour)',
@@ -1062,14 +876,11 @@ const TRANSLATIONS = {
     dayFilterTitle: 'Sélection du Jour (Filtre)',
     singleDayBtn: 'Un Jour',
     allDaysBtn: 'Tous les Jours',
-    drive1Short: '1er Trajet',
-    drive2Short: '2e Trajet',
     driveDetailShort: 'Détail Trajet',
     noLogsOnDate: 'Aucun journal trouvé pour ce jour.',
     modalWorkTitle: 'Détail Site & Heures Sup',
     modalDriveTitle: 'Détail du Trajet',
     modalDriveSummaryTitle: 'Résumé du Trajet',
-    completedBadge: 'Terminé',
     modalVisitedSite: 'Site visité :',
     modalWorkHours: 'Heures de travail :',
     modalOvertime: 'Heures sup :',
@@ -1082,14 +893,10 @@ const TRANSLATIONS = {
     modalNetDrive: 'Durée nette :',
     modalTotalDistance: 'Distance Totale :',
     distanceUnavailable: 'Non disponible',
-    editKmPlaceholder: 'ex. 123',
-    toastKmUpdated: 'Distance (KM) mise à jour !',
-    modalRoute: 'Itinéraire :',
     modalLegsTitle: 'Détails par conducteur :',
     languageSectionTitle: 'Langue de l’application',
     languageDesc: 'L’interface et les rapports s’affichent dans la langue choisie.',
     userInfoTitle: 'Infos Utilisateur',
-    phoneStorageBadge: 'Mémoire Téléphone',
     fullNameLabel: 'Nom Complet (Affiché dans les trajets)',
     fullNamePlaceholder: 'ex. Jean Dupont',
     driveAppearanceLabel: 'Affichage conduite :',
@@ -1160,35 +967,8 @@ const TRANSLATIONS = {
     csvTotal: 'TOTAL'
   },
   es: {
-    smartOtTitle: "Horas extra inteligentes",
-    smartOtDesc: "Si sigues en un lugar de trabajo guardado después de tu hora de salida, o llegas fuera del horario normal (o en domingo), MESA pregunta por horas extra o las registra automáticamente.",
-    smartOtToggle: "Activar horas extra inteligentes",
-    smartOtSitesLabel: "Lugares de trabajo",
-    smartOtSiteName: "Nombre del lugar",
-    smartOtAddSite: "Añadir ubicación actual",
-    smartOtNoSites: "Aún no hay lugares. Estando allí, escribe un nombre y añade la ubicación.",
-    smartOtNeedAlways: "El acceso a la ubicación debe estar en \"Siempre\".",
-    smartOtGrant: "Permitir",
-    smartOtOpenSettings: "Abrir Ajustes",
-    smartOtIosOnly: "Por ahora esta función solo funciona en iPhone.",
-    smartOtAsk: "¿Iniciar horas extra?",
-    smartOtAskBody: "Llegaste al trabajo fuera del horario normal.",
-    smartOtStart: "Iniciar turno",
-    smartOtLater: "Ahora no",
-    toastSiteAdded: "Lugar añadido",
-    toastSiteLocationFailed: "No se pudo obtener la ubicación. Revisa el permiso.",
-    widgetWeekLabel: "Esta semana",
-    widgetDriveLabel: "Km este mes",
-    icloudTitle: "Copia en iCloud",
-    icloudAuto: "Copiar datos automáticamente en iCloud",
-    icloudLast: "Última copia",
-    icloudNever: "Sin copias todavía",
-    icloudUnavailable: "iCloud no disponible. Revisa Ajustes > ID de Apple > iCloud.",
-    icloudBackupNow: "Copiar ahora",
-    icloudRestore: "Restaurar de iCloud",
-    toastIcloudSaved: "Copia guardada en iCloud.",
-    toastIcloudEmpty: "No hay copia en iCloud.",
-    toastIcloudError: "Error en la copia de iCloud.",
+    overtimeAskTitle: "¿Iniciar horas extra?",
+    overtimeAskLater: "Ahora no",
     toastNoOpenWork: "No hay ningún turno abierto.",
     remindersTitle: "Recordatorios",
     reminderEndLabel: "Preguntar por horas extra tras mi hora de salida",
@@ -1197,22 +977,12 @@ const TRANSLATIONS = {
     minutesShort: "min",
     notifEndCheckTitle: "¿Horas extra?",
     notifEndCheckBody: "Tu hora de salida ya pasó. ¿Sigues en el trabajo? Toca para iniciar horas extra.",
-    overtimeModeLabel: "En el trabajo",
-    modeAsk: "Preguntarme",
-    modeAuto: "Registrar automáticamente",
-    modeAskDesc: "Si sigues en el trabajo tras la hora de salida, recibes un aviso. No si saliste antes.",
-    modeAutoDesc: "El tiempo en el trabajo fuera del horario normal se registra como horas extra al salir. Aparece en la lista al abrir la app.",
-    autoOvertimeBody: "Horas extra registradas: {start} - {end}",
-    autoRecordNote: "Registrado automáticamente (ubicación)",
-    toastAutoOvertimeAdded: "registros automáticos añadidos",
     endCheckPromptBody: "Tu hora de salida ({time}) ya pasó. ¿Sigues en el trabajo? Inicia las horas extra.",
     startFromBtn: "Iniciar desde las {time}",
     startNowBtn: "Iniciar ahora",
     toastNotifDenied: "Notificaciones desactivadas. Actívalas en Ajustes > MESA > Notificaciones.",
     pdfBtn: "Informe PDF",
     pdfEmployee: "Empleado",
-    pdfApprover: "Aprobado por",
-    pdfSignature: "Firma",
     pdfCreatedAt: "Creado",
     pdfPeriod: "Periodo",
     pdfEstimatedPay: "Pago estimado de horas extra",
@@ -1309,7 +1079,6 @@ const TRANSLATIONS = {
     outShort: 'Salida:',
     clockInInput: 'Hora de entrada',
     clockOutInput: 'Hora de salida',
-    sundayHolidayLabel: 'Domingo / Festivo (Todo Horas Extra)',
     attachDriveTitle: 'Adjuntar Viaje (Ida / Vuelta)',
     drive1Label: '1er Viaje (Mañana / Ida)',
     drive2Label: '2do Viaje (Tarde / Vuelta)',
@@ -1340,14 +1109,11 @@ const TRANSLATIONS = {
     dayFilterTitle: 'Selección de Día (Filtro)',
     singleDayBtn: 'Un Día',
     allDaysBtn: 'Todos los Días',
-    drive1Short: '1er Viaje',
-    drive2Short: '2do Viaje',
     driveDetailShort: 'Detalle Viaje',
     noLogsOnDate: 'No se encontraron registros para este día.',
     modalWorkTitle: 'Detalle de Sitio y Horas Extra',
     modalDriveTitle: 'Detalle del Viaje',
     modalDriveSummaryTitle: 'Resumen del Viaje',
-    completedBadge: 'Completado',
     modalVisitedSite: 'Sitio visitado:',
     modalWorkHours: 'Horario:',
     modalOvertime: 'Horas extra:',
@@ -1360,14 +1126,10 @@ const TRANSLATIONS = {
     modalNetDrive: 'Conducción neta:',
     modalTotalDistance: 'Distancia Total:',
     distanceUnavailable: 'No disponible',
-    editKmPlaceholder: 'ej. 123',
-    toastKmUpdated: '¡Distancia (KM) actualizada!',
-    modalRoute: 'Ruta:',
     modalLegsTitle: 'Desglose por conductor:',
     languageSectionTitle: 'Idioma de la aplicación',
     languageDesc: 'La interfaz y los informes se muestran en el idioma seleccionado.',
     userInfoTitle: 'Información de Usuario',
-    phoneStorageBadge: 'Memoria del Teléfono',
     fullNameLabel: 'Nombre Completo (Visible en viajes)',
     fullNamePlaceholder: 'ej. Carlos Pérez',
     driveAppearanceLabel: 'Vista en registros:',
@@ -1438,35 +1200,8 @@ const TRANSLATIONS = {
     csvTotal: 'TOTAL'
   },
   ru: {
-    smartOtTitle: "Умные сверхурочные",
-    smartOtDesc: "Если после конца рабочего дня вы ещё на сохранённом рабочем месте или пришли вне обычных часов (или в воскресенье), MESA спросит о сверхурочных или запишет их автоматически.",
-    smartOtToggle: "Включить умные сверхурочные",
-    smartOtSitesLabel: "Рабочие места",
-    smartOtSiteName: "Название места",
-    smartOtAddSite: "Добавить текущее место",
-    smartOtNoSites: "Мест пока нет. На месте введите название и добавьте местоположение.",
-    smartOtNeedAlways: "Доступ к геопозиции должен быть «Всегда».",
-    smartOtGrant: "Разрешить",
-    smartOtOpenSettings: "Открыть настройки",
-    smartOtIosOnly: "Пока эта функция работает только на iPhone.",
-    smartOtAsk: "Начать сверхурочные?",
-    smartOtAskBody: "Вы пришли на работу вне обычных часов.",
-    smartOtStart: "Начать смену",
-    smartOtLater: "Не сейчас",
-    toastSiteAdded: "Место добавлено",
-    toastSiteLocationFailed: "Не удалось определить местоположение. Проверьте доступ.",
-    widgetWeekLabel: "Эта неделя",
-    widgetDriveLabel: "Км за месяц",
-    icloudTitle: "Резервная копия iCloud",
-    icloudAuto: "Автоматически сохранять данные в iCloud",
-    icloudLast: "Последняя копия",
-    icloudNever: "Копий пока нет",
-    icloudUnavailable: "iCloud недоступен. Проверьте Настройки > Apple ID > iCloud.",
-    icloudBackupNow: "Сохранить сейчас",
-    icloudRestore: "Восстановить из iCloud",
-    toastIcloudSaved: "Сохранено в iCloud.",
-    toastIcloudEmpty: "В iCloud нет копии.",
-    toastIcloudError: "Ошибка резервного копирования iCloud.",
+    overtimeAskTitle: "Начать сверхурочные?",
+    overtimeAskLater: "Не сейчас",
     toastNoOpenWork: "Нет открытой смены.",
     remindersTitle: "Напоминания",
     reminderEndLabel: "Спрашивать о сверхурочных после конца дня",
@@ -1475,22 +1210,12 @@ const TRANSLATIONS = {
     minutesShort: "мин",
     notifEndCheckTitle: "Сверхурочные?",
     notifEndCheckBody: "Рабочий день закончился. Всё ещё на работе? Нажмите, чтобы начать сверхурочные.",
-    overtimeModeLabel: "На рабочем месте",
-    modeAsk: "Спрашивать",
-    modeAuto: "Записывать автоматически",
-    modeAskDesc: "Если после конца дня вы ещё на работе, придёт уведомление. Не придёт, если вы ушли раньше.",
-    modeAutoDesc: "Время на работе вне обычных часов автоматически записывается как сверхурочные, когда вы уходите. Запись появится при открытии приложения.",
-    autoOvertimeBody: "Сверхурочные записаны: {start} - {end}",
-    autoRecordNote: "Записано автоматически (геопозиция)",
-    toastAutoOvertimeAdded: "автоматических записей добавлено",
     endCheckPromptBody: "Обычный конец дня ({time}) прошёл. Всё ещё на работе? Начните сверхурочные.",
     startFromBtn: "Начать с {time}",
     startNowBtn: "Начать сейчас",
     toastNotifDenied: "Уведомления выключены. Включите их в Настройки > MESA > Уведомления.",
     pdfBtn: "PDF отчёт",
     pdfEmployee: "Сотрудник",
-    pdfApprover: "Утвердил",
-    pdfSignature: "Подпись",
     pdfCreatedAt: "Создано",
     pdfPeriod: "Период",
     pdfEstimatedPay: "Оценочная оплата переработки",
@@ -1587,7 +1312,6 @@ const TRANSLATIONS = {
     outShort: 'Выход:',
     clockInInput: 'Время начала',
     clockOutInput: 'Время окончания',
-    sundayHolidayLabel: 'Воскресенье / Праздник (Всё в переработку)',
     attachDriveTitle: 'Прикрепить поездку (Туда / Обратно)',
     drive1Label: '1-я поездка (Утро / Туда)',
     drive2Label: '2-я поездка (Вечер / Обратно)',
@@ -1618,14 +1342,11 @@ const TRANSLATIONS = {
     dayFilterTitle: 'Выбор дня (Фильтр)',
     singleDayBtn: 'Один день',
     allDaysBtn: 'Все дни',
-    drive1Short: '1-я поездка',
-    drive2Short: '2-я поездка',
     driveDetailShort: 'Детали поездки',
     noLogsOnDate: 'Записей за выбранный день не найдено.',
     modalWorkTitle: 'Детали смены и объекта',
     modalDriveTitle: 'Детали поездки',
     modalDriveSummaryTitle: 'Итоги поездки',
-    completedBadge: 'Завершено',
     modalVisitedSite: 'Объект:',
     modalWorkHours: 'Часы работы:',
     modalOvertime: 'Переработка:',
@@ -1638,14 +1359,10 @@ const TRANSLATIONS = {
     modalNetDrive: 'Чистое время в пути:',
     modalTotalDistance: 'Общее расстояние:',
     distanceUnavailable: 'Не определено',
-    editKmPlaceholder: 'напр. 123',
-    toastKmUpdated: 'Расстояние (КМ) обновлено!',
-    modalRoute: 'Маршрут:',
     modalLegsTitle: 'Участки и водители:',
     languageSectionTitle: 'Язык приложения',
     languageDesc: 'Интерфейс и отчёты отображаются на выбранном языке.',
     userInfoTitle: 'Данные пользователя',
-    phoneStorageBadge: 'Память телефона',
     fullNameLabel: 'Имя и фамилия (Видно в поездках)',
     fullNamePlaceholder: 'напр. Иван Иванов',
     driveAppearanceLabel: 'Отображение в поездках:',
@@ -1759,10 +1476,6 @@ const DEFAULT_SETTINGS = {
   shift2Start: '20:00',
   shift2End: '06:00',
   activeShift: 1,
-  overtimeMode: 'ask',
-  icloudBackup: true,
-  smartOvertime: false,
-  workSites: [],
   showSalary: false,
   darkMode: true,
   neonColor: '#ff2a5f',
@@ -2332,31 +2045,10 @@ export default function App() {
         if (formatted) return formatted;
       }
     } catch {
-      // IP yedeklemeye geç
+      // İki servis de yanıt vermedi
     }
 
     return '';
-  };
-
-  const resolveIpLocation = async () => {
-    if (!navigator.onLine) return '__OFFLINE__';
-    const langCode = settings.language || 'tr';
-    try {
-      const res = await fetch(
-        `https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=${langCode}`
-      );
-      if (res.ok) {
-        const data = await res.json();
-        const formatted = formatCityDistrict(
-          data.principalSubdivision,
-          data.locality || data.city
-        );
-        if (formatted) return formatted;
-      }
-    } catch {
-      // Sessiz geç
-    }
-    return navigator.onLine ? '__UNKNOWN__' : '__OFFLINE__';
   };
 
   const fetchCurrentLocationWithCoords = () => {
@@ -2369,20 +2061,10 @@ export default function App() {
             return;
           }
           const place = await resolveCoordsToCityDistrict(latitude, longitude);
-          if (place) {
-            resolve({ label: place, coords });
-          } else {
-            const ipPlace = await resolveIpLocation();
-            resolve({ label: ipPlace, coords });
-          }
+          resolve({ label: place || '__UNKNOWN__', coords });
         })
-        .catch(async () => {
-          if (!navigator.onLine) {
-            resolve({ label: '__OFFLINE__', coords: null });
-            return;
-          }
-          const ipPlace = await resolveIpLocation();
-          resolve({ label: ipPlace, coords: null });
+        .catch(() => {
+          resolve({ label: navigator.onLine ? '__UNKNOWN__' : '__OFFLINE__', coords: null });
         });
     });
   };
@@ -2698,37 +2380,6 @@ export default function App() {
     setDetailModal((prev) => (prev ? { ...prev, data: apply(prev.data) } : null));
     setEditingKmMode(false);
     showToast(t.toastTimesUpdated);
-  };
-
-  const handleSaveManualKm = (e) => {
-    if (e) e.preventDefault();
-    if (!detailModal || detailModal.type !== 'drive') return;
-    const normalized = Number(String(kmEditInput).replace(',', '.'));
-    if (Number.isNaN(normalized) || normalized < 0) return;
-
-    const finalKm = normalized >= 10 ? Math.round(normalized) : Math.round(normalized * 10) / 10;
-    const targetId = detailModal.data.id;
-
-    setDriveLogs((prev) =>
-      prev.map((d) => (d.id === targetId ? { ...d, distanceKm: finalKm } : d))
-    );
-    setWorkLogs((prev) =>
-      prev.map((w) =>
-        Array.isArray(w.attachedDrives)
-          ? {
-              ...w,
-              attachedDrives: w.attachedDrives.map((ad) =>
-                ad.id === targetId ? { ...ad, distanceKm: finalKm } : ad
-              )
-            }
-          : w
-      )
-    );
-    setDetailModal((prev) =>
-      prev ? { ...prev, data: { ...prev.data, distanceKm: finalKm } } : null
-    );
-    setEditingKmMode(false);
-    showToast(t.toastKmUpdated);
   };
 
   const handleDeleteDriveLog = (id, e) => {
@@ -3079,10 +2730,6 @@ export default function App() {
   const visibleWorkLogs = workLogs;
   const visibleDriveLogs = driveLogs;
 
-  // --- iCLOUD YEDEKLEME ---
-  const [cloudInfo, setCloudInfo] = useState({ available: false, savedAt: null, checked: false });
-  const cloudSupported = isCloudBackupSupported();
-
   const buildBackupPayload = () => ({
     app: 'MESA',
     version: 1,
@@ -3091,48 +2738,6 @@ export default function App() {
     driveLogs,
     settings
   });
-
-  useEffect(() => {
-    if (!cloudSupported) return;
-    cloudStatus().then((st) =>
-      setCloudInfo({ available: !!st.available, savedAt: st.savedAt || null, checked: true })
-    );
-  }, [cloudSupported]);
-
-  // Veriler değiştikten 15 sn sonra otomatik iCloud yedeği
-  useEffect(() => {
-    if (!cloudSupported || settings.icloudBackup === false || !cloudInfo.available) return;
-    const timer = setTimeout(() => {
-      cloudSave(buildBackupPayload())
-        .then((res) => setCloudInfo((prev) => ({ ...prev, savedAt: res?.savedAt || Date.now() })))
-        .catch(() => {});
-    }, 15000);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [workLogs, driveLogs, settings, cloudInfo.available, cloudSupported]);
-
-  const handleCloudBackupNow = async () => {
-    try {
-      const res = await cloudSave(buildBackupPayload());
-      setCloudInfo((prev) => ({ ...prev, savedAt: res?.savedAt || Date.now() }));
-      showToast(t.toastIcloudSaved);
-    } catch {
-      showToast(t.toastIcloudError);
-    }
-  };
-
-  const handleCloudRestore = async () => {
-    try {
-      const res = await cloudLoad();
-      if (!res) {
-        showToast(t.toastIcloudEmpty);
-        return;
-      }
-      if (!preparePendingBackup(res.payload)) showToast(t.toastBackupInvalid);
-    } catch {
-      showToast(t.toastIcloudError);
-    }
-  };
 
   const handleConfirmRestoreBackup = () => {
     if (!pendingBackupData) return;
@@ -3429,12 +3034,6 @@ export default function App() {
       } else if (action === 'startDrive') {
         setActiveTab('home');
         if (driveSession.status !== 'driving') handleStartDriving();
-      } else if (action.startsWith('askOvertime:')) {
-        const ask = parseAskOvertime(action);
-        if (ask && activeWorkShift.status !== 'working') {
-          setActiveTab('home');
-          setOvertimePrompt({ site: ask.site, since: ask.ts });
-        }
       }
     };
   });
@@ -3447,80 +3046,15 @@ export default function App() {
     };
     check();
     document.addEventListener('visibilitychange', check);
-    // Uygulama açıkken iş yerine girilirse soru hemen gösterilir
-    const removeGeofence = onGeofenceEvent('askOvertime', check);
-    return () => {
-      document.removeEventListener('visibilitychange', check);
-      removeGeofence();
-    };
+    return () => document.removeEventListener('visibilitychange', check);
   }, []);
 
-  // --- AKILLI EK MESAİ ---
+  // --- EK MESAİ HATIRLATMASI ---
   const [overtimePrompt, setOvertimePrompt] = useState(null);
-  const [siteNameInput, setSiteNameInput] = useState('');
-  const [siteBusy, setSiteBusy] = useState(false);
-  const [geoAuth, setGeoAuth] = useState('unknown');
-  const geofenceSupported = isGeofenceSupported();
-  const workSites = Array.isArray(settings.workSites) ? settings.workSites : [];
-  const smartOvertimeOn = settings.smartOvertime === true;
-
-  useEffect(() => {
-    if (!geofenceSupported) return undefined;
-    const refresh = () => {
-      if (document.visibilityState === 'visible') geofenceStatus().then(setGeoAuth);
-    };
-    refresh();
-    document.addEventListener('visibilitychange', refresh);
-    const removeAuth = onGeofenceEvent('authorizationChanged', (e) => setGeoAuth(e?.status || 'unknown'));
-    return () => {
-      document.removeEventListener('visibilitychange', refresh);
-      removeAuth();
-    };
-  }, [geofenceSupported]);
-
-  useEffect(() => {
-    configureGeofence({
-      enabled: smartOvertimeOn && workSites.length > 0,
-      working: activeWorkShift.status === 'working',
-      normalStart: activeHours.start,
-      normalEnd: activeHours.end,
-      title: 'MESA',
-      body: t.smartOtAsk,
-      mode: settings.overtimeMode === 'auto' ? 'auto' : 'ask',
-      endCheck: settings.reminderEnd !== false,
-      endCheckDelay: Number(settings.endCheckDelay ?? 30),
-      endCheckBody: t.notifEndCheckBody,
-      autoBody: t.autoOvertimeBody,
-      sites: workSites.map((w) => ({
-        id: String(w.id),
-        name: w.name || '',
-        lat: Number(w.lat),
-        lng: Number(w.lng),
-        radius: Number(w.radius) || 200
-      }))
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    smartOvertimeOn,
-    workSites,
-    activeWorkShift.status,
-    activeHours.start,
-    activeHours.end,
-    workDays.join(','),
-    settings.language,
-    settings.overtimeMode,
-    settings.reminderEnd,
-    settings.endCheckDelay,
-    geoAuth
-  ]);
-
-  // Konum kullanılıyorsa çıkış sonrası soruyu iOS tarafı yönetir
-  const locationManagedReminder =
-    geofenceSupported && smartOvertimeOn && workSites.length > 0 && geoAuth === 'always';
 
   // Hatırlatma bildirimlerini ayarlara ve aktif mesaiye göre güncel tut
   useEffect(() => {
-    syncReminders({ settings: hoursSettings, activeWorkShift, t, locationManaged: locationManagedReminder });
+    syncReminders({ settings: hoursSettings, activeWorkShift, t });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     settings.reminderEnd,
@@ -3529,8 +3063,7 @@ export default function App() {
     activeHours.end,
     workDays.join(','),
     settings.language,
-    activeWorkShift.status,
-    locationManagedReminder
+    activeWorkShift.status
   ]);
 
   // Normal çıkış saatinin bugünkü zaman damgası
@@ -3541,158 +3074,26 @@ export default function App() {
     return d.getTime();
   };
 
-  const PROMPT_DISMISS_KEY = 'mt_overtime_prompt_day';
-  const todayKey = () => new Date().toDateString();
-  const markPromptHandledToday = () => {
-    try {
-      localStorage.setItem(PROMPT_DISMISS_KEY, todayKey());
-    } catch {
-      // önemsiz
-    }
-  };
-  const promptHandledToday = () => {
-    try {
-      return localStorage.getItem(PROMPT_DISMISS_KEY) === todayKey();
-    } catch {
-      return false;
-    }
-  };
-
-  // Uygulama açılınca: otomatik kayıtları ekle, iş yerindeyse ve çıkış saati geçtiyse sor
-  const overtimeCheckRef = useRef(null);
-  useEffect(() => {
-    overtimeCheckRef.current = async () => {
-      const records = await takeAutoOvertimeRecords();
-      if (records.length) {
-        const newLogs = records
-          .filter((r) => r && r.date && r.startTime && r.endTime)
-          .map((r, i) => ({
-            id: Date.now() + i,
-            date: r.date,
-            site: r.site || t.defaultSiteName,
-            startTime: r.startTime,
-            endTime: r.endTime,
-            normalMinutes: normalShiftMinutes,
-            overtimeMinutes: calculateOvertimeMinutes(
-              r.startTime,
-              r.endTime,
-              activeHours.start,
-              activeHours.end,
-              isOffDay(r.date)
-            ),
-            vehicle: '',
-            note: t.autoRecordNote,
-            attachedDrives: []
-          }));
-        if (newLogs.length) {
-          setWorkLogs((prev) => [...newLogs, ...prev]);
-          showToast(`${newLogs.length} ${t.toastAutoOvertimeAdded}`);
-        }
-      }
-
-      if (
-        !locationManagedReminder ||
-        settings.overtimeMode === 'auto' ||
-        settings.reminderEnd === false ||
-        activeWorkShift.status === 'working' ||
-        promptHandledToday()
-      ) {
-        return;
-      }
-      const checkAt = endCheckTime(hoursSettings);
-      if (!checkAt || Date.now() < checkAt.getTime() || !workDays.includes(new Date().getDay())) return;
-      const state = await getGeofenceState();
-      if (!state?.inside) return;
-      setActiveTab('home');
-      setOvertimePrompt({ site: state.site || '', since: normalEndTodayMs(), afterEnd: true });
-    };
-  });
-
-  // Konum izni/ayarları yüklendikten sonra da bir kez kontrol et
-  useEffect(() => {
-    if (locationManagedReminder && overtimeCheckRef.current) overtimeCheckRef.current();
-  }, [locationManagedReminder]);
-
-  useEffect(() => {
-    const run = () => {
-      if (document.visibilityState === 'visible' && overtimeCheckRef.current) overtimeCheckRef.current();
-    };
-    run();
-    document.addEventListener('visibilitychange', run);
-    // Konumsuz hatırlatma bildirimine dokununca
-    const removeTap = onReminderTapped(() => {
-      setActiveTab('home');
-      setOvertimePrompt({ site: '', since: normalEndTodayMs(), afterEnd: true });
-    });
-    return () => {
-      document.removeEventListener('visibilitychange', run);
-      removeTap();
-    };
+  // Hatırlatma bildirimine dokununca "ek mesai başlatılsın mı?" sorusunu göster
+  useEffect(
+    () =>
+      onReminderTapped(() => {
+        setActiveTab('home');
+        setOvertimePrompt({ since: normalEndTodayMs() });
+      }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const toggleSmartOvertime = async () => {
-    const next = settings.smartOvertime !== true;
-    updateSettings({ ...settings, smartOvertime: next });
-    if (next && geofenceSupported && geoAuth !== 'always') {
-      try {
-        setGeoAuth(await requestAlwaysLocation());
-      } catch {
-        // izin istenemedi; kart üzerindeki uyarı kullanıcıyı yönlendirir
-      }
-    }
-  };
-
-  const handleGrantAlways = async () => {
-    if (geoAuth === 'denied' || geoAuth === 'whenInUse') {
-      // "Her Zaman" yükseltmesi bir kez sorulur; sonrası Ayarlar'dan yapılır
-      const status = await requestAlwaysLocation().catch(() => geoAuth);
-      setGeoAuth(status);
-      if (status !== 'always') openLocationSettings();
-    } else {
-      setGeoAuth(await requestAlwaysLocation().catch(() => geoAuth));
-    }
-  };
-
-  const handleAddWorkSite = async () => {
-    if (siteBusy) return;
-    setSiteBusy(true);
-    try {
-      const pos = await getDevicePosition();
-      const name = siteNameInput.trim() || `${t.smartOtSitesLabel} ${workSites.length + 1}`;
-      updateSettings({
-        ...settings,
-        workSites: [
-          ...workSites,
-          { id: Date.now(), name, lat: pos.latitude, lng: pos.longitude, radius: 200 }
-        ]
-      });
-      setSiteNameInput('');
-      showToast(t.toastSiteAdded);
-    } catch {
-      showToast(t.toastSiteLocationFailed);
-    } finally {
-      setSiteBusy(false);
-    }
-  };
-
-  const handleRemoveWorkSite = (id) => {
-    updateSettings({ ...settings, workSites: workSites.filter((w) => w.id !== id) });
-  };
+    []
+  );
 
   const handleOvertimePromptStart = (fromSince) => {
-    const site = overtimePrompt?.site;
     const since = overtimePrompt?.since;
     setOvertimePrompt(null);
-    markPromptHandledToday();
     if (activeWorkShift.status === 'working') return;
     handleStartWorkShift(fromSince && since ? since : undefined);
-    if (site) setWorkForm((prev) => ({ ...prev, site }));
   };
 
   const handleOvertimePromptDismiss = () => {
     setOvertimePrompt(null);
-    markPromptHandledToday();
   };
 
   const formatClock = (ms) => {
@@ -3704,46 +3105,6 @@ export default function App() {
   const isDark = settings.darkMode;
   const neon = settings.neonColor;
   const isCustomColor = !NEON_PRESETS.some((p) => p.hex.toLowerCase() === neon.toLowerCase());
-
-  // --- WIDGET ---
-  // Haftanın pazartesisi (yerel)
-  const weekStartKey = (() => {
-    const d = new Date();
-    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-    return d.toISOString().split('T')[0];
-  })();
-  const totalOvertimeWeek = workLogs
-    .filter((item) => item.date >= weekStartKey)
-    .reduce((acc, item) => acc + item.overtimeMinutes, 0);
-  const monthDriveKm = driveLogs
-    .filter((d) => d.date.startsWith(currentMonthKey) && typeof d.distanceKm === 'number')
-    .reduce((acc, d) => acc + d.distanceKm, 0);
-
-  useEffect(() => {
-    updateWidget({
-      monthLabel: t.thisMonthOvertime,
-      monthOvertime: formatDuration(totalOvertimeMonth),
-      working: activeWorkShift.status === 'working',
-      startTimestamp: activeWorkShift.status === 'working' ? activeWorkShift.startTimestamp : null,
-      workingLabel: t.statusWorkActive,
-      idleLabel: t.statusReady,
-      accentHex: neon,
-      isPro: true,
-      weekLabel: t.widgetWeekLabel,
-      weekOvertime: formatDuration(totalOvertimeWeek),
-      driveLabel: t.widgetDriveLabel,
-      monthDriveKm: formatDistanceKm(monthDriveKm) || `0 ${t.unitKm}`
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    totalOvertimeMonth,
-    totalOvertimeWeek,
-    monthDriveKm,
-    activeWorkShift.status,
-    activeWorkShift.startTimestamp,
-    neon,
-    settings.language
-  ]);
 
   const hasAnyClearSelected =
     clearSelection.workLogs || clearSelection.driveLogs || clearSelection.customSettings;
@@ -3832,13 +3193,10 @@ export default function App() {
           >
             <div className="flex items-center gap-2">
               <Clock size={18} style={{ color: neon }} />
-              <h3 className="text-sm font-bold">{t.smartOtAsk}</h3>
+              <h3 className="text-sm font-bold">{t.overtimeAskTitle}</h3>
             </div>
             <p className={`text-xs ${textMuted}`}>
-              {overtimePrompt.site ? `${overtimePrompt.site} · ` : ''}
-              {overtimePrompt.afterEnd
-                ? t.endCheckPromptBody.replace('{time}', activeHours.end)
-                : t.smartOtAskBody}
+              {t.endCheckPromptBody.replace('{time}', activeHours.end)}
             </p>
             <div className="space-y-2">
               {overtimePrompt.since && Date.now() - overtimePrompt.since > 5 * 60 * 1000 && (
@@ -3857,7 +3215,7 @@ export default function App() {
                   onClick={handleOvertimePromptDismiss}
                   className={`h-11 rounded-xl border text-xs font-bold ${bgInput}`}
                 >
-                  {t.smartOtLater}
+                  {t.overtimeAskLater}
                 </button>
                 <button
                   type="button"
@@ -5981,130 +5339,6 @@ export default function App() {
               )}
             </div>
 
-            {/* AKILLI EK MESAİ (yalnızca eklenti etkinse; App Store ilk sürümünde kapalı) */}
-            {geofenceSupported && (
-            <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3`}>
-              <h2 className="text-sm font-bold flex items-center gap-2">
-                <MapPin size={16} style={{ color: neon }} />
-                <span>{t.smartOtTitle}</span>
-              </h2>
-              <p className={`text-xs ${textMuted}`}>{t.smartOtDesc}</p>
-
-              {!geofenceSupported ? (
-                <p className={`text-xs font-semibold ${textMuted}`}>{t.smartOtIosOnly}</p>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={toggleSmartOvertime}
-                    className="w-full flex items-center justify-between gap-3 text-left"
-                  >
-                    <span className="text-xs font-semibold">{t.smartOtToggle}</span>
-                    <span
-                      style={{ backgroundColor: smartOvertimeOn ? neon : undefined }}
-                      className={`relative w-11 h-6 rounded-full shrink-0 transition ${smartOvertimeOn ? '' : isDark ? 'bg-slate-700' : 'bg-slate-300'}`}
-                    >
-                      <span
-                        className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${smartOvertimeOn ? 'left-[22px]' : 'left-0.5'}`}
-                      />
-                    </span>
-                  </button>
-
-                  {smartOvertimeOn && (
-                    <div className="space-y-1.5">
-                      <span className={`block text-[11px] font-semibold ${textMuted}`}>{t.overtimeModeLabel}</span>
-                      <div className="grid grid-cols-2 gap-1.5">
-                        {[
-                          { key: 'ask', label: t.modeAsk },
-                          { key: 'auto', label: t.modeAuto }
-                        ].map((m) => {
-                          const selected = (settings.overtimeMode === 'auto' ? 'auto' : 'ask') === m.key;
-                          return (
-                            <button
-                              key={m.key}
-                              type="button"
-                              onClick={() => updateSettings({ ...settings, overtimeMode: m.key })}
-                              style={selected ? { backgroundColor: neon, borderColor: neon } : undefined}
-                              className={`h-9 rounded-xl border text-[11px] font-bold transition active:scale-95 ${selected ? 'text-white' : bgInput}`}
-                            >
-                              {m.label}
-                            </button>
-                          );
-                        })}
-                      </div>
-                      <p className={`text-[11px] ${textMuted}`}>
-                        {settings.overtimeMode === 'auto' ? t.modeAutoDesc : t.modeAskDesc}
-                      </p>
-                    </div>
-                  )}
-
-                  {smartOvertimeOn && geoAuth !== 'always' && (
-                    <div
-                      style={{ borderColor: `${neon}66` }}
-                      className="p-2.5 rounded-xl border flex items-center justify-between gap-2"
-                    >
-                      <span className="text-[11px] font-semibold">{t.smartOtNeedAlways}</span>
-                      <button
-                        type="button"
-                        onClick={handleGrantAlways}
-                        style={{ backgroundColor: neon }}
-                        className="h-8 px-3 rounded-lg text-[11px] font-bold text-white shrink-0"
-                      >
-                        {geoAuth === 'denied' || geoAuth === 'whenInUse' ? t.smartOtOpenSettings : t.smartOtGrant}
-                      </button>
-                    </div>
-                  )}
-
-                  {smartOvertimeOn && (
-                    <div className="space-y-2">
-                      <span className={`block text-[11px] font-semibold ${textMuted}`}>{t.smartOtSitesLabel}</span>
-                      {workSites.length === 0 && (
-                        <p className={`text-[11px] ${textMuted}`}>{t.smartOtNoSites}</p>
-                      )}
-                      {workSites.map((site) => (
-                        <div
-                          key={site.id}
-                          className={`flex items-center justify-between gap-2 px-3 h-10 rounded-xl border ${bgInput}`}
-                        >
-                          <span className="text-xs font-semibold truncate flex items-center gap-1.5">
-                            <MapPin size={12} style={{ color: neon }} />
-                            {site.name}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveWorkSite(site.id)}
-                            className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-rose-500 shrink-0"
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        </div>
-                      ))}
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          value={siteNameInput}
-                          onChange={(e) => setSiteNameInput(e.target.value)}
-                          placeholder={t.smartOtSiteName}
-                          className={`${inputBaseClass} flex-1 min-w-0`}
-                        />
-                        <button
-                          type="button"
-                          disabled={siteBusy || workSites.length >= 20}
-                          onClick={handleAddWorkSite}
-                          style={{ backgroundColor: neon }}
-                          className="h-11 px-3 rounded-xl text-[11px] font-bold text-white shrink-0 flex items-center gap-1 active:scale-95 disabled:opacity-60"
-                        >
-                          <Plus size={14} />
-                          <span>{t.smartOtAddSite}</span>
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-            )}
-
             {/* 3. MESAİ ÜCRETİ & GÖSTER/GİZLE */}
             <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3.5`}>
               <div className="flex items-center justify-between">
@@ -6331,66 +5565,6 @@ export default function App() {
                       />
                     </label>
                   </div>
-
-                  {cloudSupported && (
-                    <div className={`p-3 rounded-xl border space-y-2.5 ${isDark ? 'border-slate-800' : 'border-slate-200'}`}>
-                      <div className="flex items-center gap-2 text-xs font-bold">
-                        <Cloud size={15} style={{ color: neon }} className="shrink-0" />
-                        <span>{t.icloudTitle}</span>
-                      </div>
-                      {cloudInfo.checked && !cloudInfo.available ? (
-                        <p className={`text-[11px] ${textMuted}`}>{t.icloudUnavailable}</p>
-                      ) : (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateSettings({ ...settings, icloudBackup: settings.icloudBackup === false })
-                            }
-                            className="w-full flex items-center justify-between gap-3 text-left"
-                          >
-                            <span className="text-[11px] font-semibold">{t.icloudAuto}</span>
-                            <span
-                              style={{ backgroundColor: settings.icloudBackup !== false ? neon : undefined }}
-                              className={`relative w-11 h-6 rounded-full shrink-0 transition ${
-                                settings.icloudBackup !== false ? '' : isDark ? 'bg-slate-700' : 'bg-slate-300'
-                              }`}
-                            >
-                              <span
-                                className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${
-                                  settings.icloudBackup !== false ? 'left-[22px]' : 'left-0.5'
-                                }`}
-                              />
-                            </span>
-                          </button>
-                          <div className={`text-[11px] ${textMuted}`}>
-                            {t.icloudLast}:{' '}
-                            {cloudInfo.savedAt
-                              ? new Date(cloudInfo.savedAt).toLocaleString(LOCALE_BY_LANG[settings.language] || 'tr-TR')
-                              : t.icloudNever}
-                          </div>
-                          <div className="grid grid-cols-2 gap-2">
-                            <button
-                              type="button"
-                              onClick={handleCloudBackupNow}
-                              style={{ borderColor: neon, color: neon }}
-                              className="h-10 rounded-xl text-xs font-bold border active:scale-95"
-                            >
-                              {t.icloudBackupNow}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={handleCloudRestore}
-                              style={{ borderColor: neon, color: neon }}
-                              className="h-10 rounded-xl text-xs font-bold border active:scale-95"
-                            >
-                              {t.icloudRestore}
-                            </button>
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  )}
 
                   {pendingBackupData && (
                     <div
