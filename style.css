@@ -100,3 +100,13 @@ html[lang="tr"] [data-lang="tr"], html[lang="en"] [data-lang="en"] { display: re
   figure { flex: 1 1 0; }
   figcaption { font-size: 18px; }
 }
+
+.btn { display: inline-block; padding: 11px 18px; border: 1px solid #d81b4c; border-radius: 12px; background: #d81b4c; color: #fff; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.btn.ghost { background: transparent; border-color: var(--neon-border); color: var(--link); }
+.btn:focus-visible, summary:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+.contact { margin: 20px 0 8px; padding: 20px; border: 1px solid var(--neon-border); border-radius: 18px; background: var(--surface); }
+.contact strong { font-size: 19px; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.faq { margin-bottom: 10px; border: 1px solid var(--border); border-radius: 14px; background: #10131b; }
+.faq summary { padding: 14px 16px; font-weight: 700; cursor: pointer; }
+.faq p { margin: 0; padding: 0 16px 16px; }

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="tr" data-title-tr="MESA – Destek" data-title-en="MESA – Support">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MESA – Destek</title>
+  <meta name="theme-color" content="#0b0d12">
+  <link rel="icon" href="img/simge.png">
+  <link rel="apple-touch-icon" href="img/simge.png">
+  <link rel="stylesheet" href="style.css?v=1cfb780a">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="./"><img class="logo" src="img/simge.png" width="36" height="36" alt="">MESA</a>
+      <div class="lang" role="group" aria-label="Dil / Language">
+        <button data-set="tr" aria-pressed="true">TR</button>
+        <button data-set="en" aria-pressed="false">EN</button>
+      </div>
+    </header>
+
+    <article class="doc support" data-lang="tr">
+      <h1>Destek</h1>
+      <p>Soru, öneri ya da hata bildirimi için bize e-posta gönder. Genellikle birkaç gün içinde yanıt veririz.</p>
+      <div class="contact">
+        <strong>mesadestek5@gmail.com</strong>
+        <div class="actions">
+          <a class="btn" href="mailto:mesadestek5@gmail.com?subject=MESA">E-posta gönder</a>
+          <button class="btn ghost" type="button" data-copy="mesadestek5@gmail.com" data-done="Kopyalandı">Adresi kopyala</button>
+        </div>
+      </div>
+      <h2>Sık sorulan sorular</h2>
+      <details class="faq"><summary>Sürüş neden kaydedilmedi?</summary><p>1 dakikadan kısa sürüşler ile 5 dakikadan kısa sürüp 100 metreden az yol yapılan sürüşler kaydedilmez.</p></details>
+      <details class="faq"><summary>Yer adı ya da kilometre neden boş?</summary><p>Konum izni kapalıysa ya da internet yoksa otomatik bulunmaz. iPhone’da Ayarlar &gt; Gizlilik ve Güvenlik &gt; Konum Servisleri &gt; MESA yolundan izni açabilirsin.</p></details>
+      <details class="faq"><summary>Hatırlatma neden gelmiyor?</summary><p>iPhone’da Ayarlar &gt; Bildirimler &gt; MESA iznini ve uygulamadaki Hatırlatmalar ayarını kontrol et. Hatırlatma yalnızca seçtiğin çalışma günlerinde gelir.</p></details>
+      <details class="faq"><summary>Telefon değiştirirsem kayıtlarım ne olur?</summary><p>Eski telefonda Ayarlar &gt; Yedekleme &amp; Geri Yükle bölümünden dosya al, yeni telefonda aynı yerden geri yükle.</p></details>
+      <details class="faq"><summary>Verilerimi nasıl silerim?</summary><p>Kayıtları tek tek silebilir ya da Ayarlar’daki veri temizleme bölümünü kullanabilirsin. Uygulamayı silmek telefondaki tüm verileri siler.</p></details>
+    </article>
+    <article class="doc support" data-lang="en">
+      <h1>Support</h1>
+      <p>For questions, suggestions or bug reports, send us an email. We usually reply within a few days.</p>
+      <div class="contact">
+        <strong>mesadestek5@gmail.com</strong>
+        <div class="actions">
+          <a class="btn" href="mailto:mesadestek5@gmail.com?subject=MESA">Send email</a>
+          <button class="btn ghost" type="button" data-copy="mesadestek5@gmail.com" data-done="Copied">Copy address</button>
+        </div>
+      </div>
+      <h2>Frequently asked questions</h2>
+      <details class="faq"><summary>Why was my drive not saved?</summary><p>Drives under 1 minute, and drives that cover less than 100 m in less than 5 minutes, are not saved.</p></details>
+      <details class="faq"><summary>Why is the place name or distance missing?</summary><p>They are not filled in without location permission or an internet connection. On iPhone, you can allow it in Settings &gt; Privacy &amp; Security &gt; Location Services &gt; MESA.</p></details>
+      <details class="faq"><summary>Why do I not get reminders?</summary><p>Check Settings &gt; Notifications &gt; MESA on your iPhone and the Reminders setting in the app. Reminders are sent only on your selected working days.</p></details>
+      <details class="faq"><summary>What happens to my records if I change phones?</summary><p>Export a backup file from Settings &gt; Backup &amp; Restore on the old phone and restore it from the same place on the new one.</p></details>
+      <details class="faq"><summary>How do I delete my data?</summary><p>Delete records one by one, or use Clear Data in Settings. Deleting the app removes all data from your phone.</p></details>
+    </article>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2026 MESA</span>
+      <span><a href="./" data-lang="tr">Ana sayfa</a><a href="./?lang=en" data-lang="en">Home</a> · <a href="gizlilik.html" data-lang="tr">Gizlilik Politikası</a><a href="gizlilik.html?lang=en" data-lang="en">Privacy Policy</a></span>
+    </div>
+  </footer>
+  <script src="lang.js"></script>
+  <script>
+    document.querySelectorAll('[data-copy]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var old = b.textContent;
+        navigator.clipboard.writeText(b.dataset.copy).then(function () {
+          b.textContent = b.dataset.done;
+          setTimeout(function () { b.textContent = old; }, 2000);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
