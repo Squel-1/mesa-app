@@ -4,13 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MESA – Mesai ve Sürüş Takibi</title>
-  <meta name="description" content="MESA ile mesai saatlerini, ekstra mesaiyi ve sürüşlerini kolayca takip et. Verilerin telefonunda kalır.">
+  <meta name="description" content="MESA ile ek mesaini ve iş sürüşlerini kolayca kaydet. Kayıtların telefonunda kalır.">
+  <meta name="theme-color" content="#0b0d12">
+  <link rel="icon" href="img/simge.png">
+  <link rel="apple-touch-icon" href="img/simge.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="wrap">
     <header class="top">
-      <a class="brand" href="./"><span class="logo">M</span>MESA</a>
+      <a class="brand" href="./"><img class="logo" src="img/simge.png" width="36" height="36" alt="">MESA</a>
       <div class="lang" role="group" aria-label="Dil / Language">
         <button data-set="tr" aria-pressed="true">TR</button>
         <button data-set="en" aria-pressed="false">EN</button>
@@ -18,45 +21,83 @@
     </header>
 
     <section class="hero">
-      <h1 data-lang="tr">Mesaini ve sürüşlerini <span>tek dokunuşla</span> takip et</h1>
-      <h1 data-lang="en">Track your work hours and drives <span>with one tap</span></h1>
-      <p data-lang="tr">MESA; mesai başlangıç ve bitişini, ekstra mesaini ve iş sürüşlerini kaydeder, ay sonunda hazır rapor verir. Hesap açmana gerek yok, verilerin telefonunda kalır.</p>
-      <p data-lang="en">MESA logs your shifts, overtime and work drives and gives you a ready report at the end of the month. No account needed, your data stays on your phone.</p>
-      <div class="badges">
-        <span class="badge"><small data-lang="tr">Yakında</small><small data-lang="en">Coming soon</small>App Store</span>
-      </div>
+      <p class="eyebrow">MESA</p>
+      <h1 data-lang="tr">Mesaini ve sürüşlerini <b>tek dokunuşla</b> kaydet</h1><h1 data-lang="en">Log your overtime and drives <b>with one tap</b></h1>
+      <p class="lead" data-lang="tr">Ek mesai saatlerini ve iş sürüşlerini kaydet, ay sonunda raporunu al. Hesap açman gerekmez, kayıtların telefonunda kalır.</p><p class="lead" data-lang="en">Record overtime and work drives, then get your report at the end of the month. No account needed, your records stay on your phone.</p>
+      <span class="badge"><small data-lang="tr">Yakında</small><small data-lang="en">Coming soon</small>App Store</span>
     </section>
 
-    <div class="grid">
-      <div class="card"><div class="ic">⏱️</div>
-        <h3 data-lang="tr">Mesai takibi</h3><h3 data-lang="en">Shift tracking</h3>
-        <p data-lang="tr">Mesaiyi başlat ve bitir; normal saat dışındaki çalışma otomatik ekstra mesai sayılır.</p>
-        <p data-lang="en">Start and end your shift; time outside your normal hours counts as overtime automatically.</p></div>
-      <div class="card"><div class="ic">🚗</div>
-        <h3 data-lang="tr">Sürüş kaydı</h3><h3 data-lang="en">Drive log</h3>
-        <p data-lang="tr">Başlangıç ve varış il/ilçesi ile yol kilometresi sürüşü başlatıp bitirdiğinde otomatik bulunur.</p>
-        <p data-lang="en">Start and end city/district and road distance are filled in automatically when you start and end a drive.</p></div>
-      <div class="card"><div class="ic">💰</div>
-        <h3 data-lang="tr">Ekstra mesai ücreti</h3><h3 data-lang="en">Overtime pay</h3>
-        <p data-lang="tr">Saatlik ücretini gir, kazancını ₺, €, $, £, CHF veya ₽ olarak gör.</p>
-        <p data-lang="en">Enter your hourly rate and see your earnings in ₺, €, $, £, CHF or ₽.</p></div>
-      <div class="card"><div class="ic">📄</div>
-        <h3 data-lang="tr">PDF ve Excel rapor</h3><h3 data-lang="en">PDF and Excel reports</h3>
-        <p data-lang="tr">Aylık raporu PDF ya da Excel (CSV) olarak oluştur, istediğin uygulamayla paylaş.</p>
-        <p data-lang="en">Create a monthly report as a PDF or Excel (CSV) and share it with any app.</p></div>
-      <div class="card"><div class="ic">🔔</div>
-        <h3 data-lang="tr">Hatırlatıcılar</h3><h3 data-lang="en">Reminders</h3>
-        <p data-lang="tr">Normal çıkış saatinden sonra MESA ek mesai başlatmak isteyip istemediğini sorar.</p>
-        <p data-lang="en">After your normal end time, MESA asks whether you want to start overtime.</p></div>
-      <div class="card"><div class="ic">📱</div>
+    <section class="summary">
+      <div class="sum-head"><h2 data-lang="tr">Kim ne kadar sürdü, gör</h2><h2 data-lang="en">See who drove how far</h2><em><span data-lang="tr">Araç Plakası</span><span data-lang="en">License Plate</span></em></div>
+      <p class="muted"><span data-lang="tr">Örnek sürüş özeti</span><span data-lang="en">Sample drive summary</span> · Keçiören, Ankara → Konya</p>
+      <div class="kpis">
+        <div><span data-lang="tr">Toplam yol</span><span data-lang="en">Total distance</span><strong>262 km</strong></div>
+        <div><span data-lang="tr">Net sürüş</span><span data-lang="en">Net driving</span><strong><span data-lang="tr">3 sa 05 dk</span><span data-lang="en">3 h 05 m</span></strong></div>
+      </div>
+        <div class="row"><span><span data-lang="tr">Kullanıcı Adı</span><span data-lang="en">User Name</span></span><em>148 km · <span data-lang="tr">1 sa 45 dk</span><span data-lang="en">1 h 45 m</span></em></div>
+        <div class="bar"><i style="width:57%"></i></div>
+        <div class="row"><span><span data-lang="tr">2. Şoför</span><span data-lang="en">2nd Driver</span></span><em>114 km · <span data-lang="tr">1 sa 20 dk</span><span data-lang="en">1 h 20 m</span></em></div>
+        <div class="bar"><i style="width:43%"></i></div>
+    </section>
+
+    <section class="grid">
+      <div class="card"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <h3 data-lang="tr">Ek mesai hesabı</h3><h3 data-lang="en">Overtime calculation</h3>
+        <p data-lang="tr">Normal çalışma saatinin dışında kalan süre ayrı hesaplanır.</p><p data-lang="en">Time outside your normal hours is calculated separately.</p></div>
+      <div class="card"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8.5 8.5 0 1 1 10 4a7 7 0 0 0 10 10z"/></svg>
+        <h3 data-lang="tr">Vardiya ve çalışma günleri</h3><h3 data-lang="en">Shifts and working days</h3>
+        <p data-lang="tr">İkinci çalışma saati ekle, izin günlerini seç.</p><p data-lang="en">Add second working hours and choose your days off.</p></div>
+      <div class="card"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.5 7-11.500a7 7 0 0 0-14 0C5 14.500 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>
+        <h3 data-lang="tr">GPS ile sürüş</h3><h3 data-lang="en">Drives with GPS</h3>
+        <p data-lang="tr">Konum izni verirsen başlangıç, varış ve km kaydedilir.</p><p data-lang="en">With location permission, start, destination and distance are recorded.</p></div>
+      <div class="card"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500a6.500 6.500 0 0 1 3.500 5.500"/></svg>
+        <h3 data-lang="tr">Birden fazla şoför</h3><h3 data-lang="en">Multiple drivers</h3>
+        <p data-lang="tr">Yolda şoför değiştir, kim ne kadar sürdü gör.</p><p data-lang="en">Switch drivers on the way and see who drove how far.</p></div>
+      <div class="card"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></svg>
+        <h3 data-lang="tr">Ek mesai hatırlatması</h3><h3 data-lang="en">Overtime reminder</h3>
+        <p data-lang="tr">Çıkış saatinden sonra ek mesai başlatılsın mı diye sorar.</p><p data-lang="en">Asks after your end time whether to start overtime.</p></div>
+      <div class="card"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.500" r="2.500"/></svg>
+        <h3 data-lang="tr">Kazanç tahmini</h3><h3 data-lang="en">Earnings estimate</h3>
+        <p data-lang="tr">Saatlik ücretini gir, para birimini sen seç.</p><p data-lang="en">Enter your hourly rate and choose your currency.</p></div>
+      <div class="card"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM9 12h6M9 16h6"/></svg>
+        <h3 data-lang="tr">PDF ve CSV rapor</h3><h3 data-lang="en">PDF and CSV reports</h3>
+        <p data-lang="tr">Aylık raporu oluştur, paylaşım menüsünden gönder.</p><p data-lang="en">Create a monthly report and send it from the share menu.</p></div>
+      <div class="card"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 18h2"/></svg>
         <h3 data-lang="tr">Siri ve kısayollar</h3><h3 data-lang="en">Siri and shortcuts</h3>
-        <p data-lang="tr">"MESA mesaiyi başlat" de ya da uygulama simgesine basılı tut.</p>
-        <p data-lang="en">Say "Start shift in MESA" to Siri or long-press the app icon.</p></div>
-      <div class="card"><div class="ic">🌍</div>
+        <p data-lang="tr">Siri ile ya da simgeye basılı tutarak başlat.</p><p data-lang="en">Start with Siri or by long-pressing the app icon.</p></div>
+      <div class="card"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
         <h3 data-lang="tr">6 dil</h3><h3 data-lang="en">6 languages</h3>
-        <p data-lang="tr">Türkçe, İngilizce, Almanca, Fransızca, İspanyolca ve Rusça.</p>
-        <p data-lang="en">Turkish, English, German, French, Spanish and Russian.</p></div>
-    </div>
+        <p data-lang="tr">Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, Rusça.</p><p data-lang="en">Turkish, English, German, French, Spanish, Russian.</p></div>
+      <div class="card"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <h3 data-lang="tr">Hesap gerekmez</h3><h3 data-lang="en">No account needed</h3>
+        <p data-lang="tr">Kayıtların telefonunda kalır.</p><p data-lang="en">Your records stay on your phone.</p></div>
+    </section>
+
+    <section class="shots">
+      <h2 data-lang="tr">Uygulamadan <b>görüntüler</b></h2><h2 data-lang="en">Inside <b>the app</b></h2>
+      <div class="gallery" tabindex="0" role="region" aria-label="Uygulama görüntüleri / App screenshots">
+      <figure>
+        <figcaption data-lang="tr">Ek mesaini <b>tek dokunuşla</b> başlat</figcaption><figcaption data-lang="en">Start overtime <b>with one tap</b></figcaption>
+        <div class="phone" data-lang="tr"><img src="img/mesai-tr.webp" width="780" height="1600" loading="lazy" alt="MESA: Ana sayfa"></div><div class="phone" data-lang="en"><img src="img/mesai-en.webp" width="780" height="1600" loading="lazy" alt="MESA: Home screen"></div>
+      </figure>
+      <figure>
+        <figcaption data-lang="tr">Mesaini <b>hızlıca</b> kaydet</figcaption><figcaption data-lang="en">Log your work <b>quickly</b></figcaption>
+        <div class="phone" data-lang="tr"><img src="img/kayit-tr.webp" width="780" height="1600" loading="lazy" alt="MESA: Mesai kaydı"></div><div class="phone" data-lang="en"><img src="img/kayit-en.webp" width="780" height="1600" loading="lazy" alt="MESA: Work log"></div>
+      </figure>
+      <figure>
+        <figcaption data-lang="tr">Sürüşlerini <b>kolayca</b> kaydet</figcaption><figcaption data-lang="en">Record drives <b>easily</b></figcaption>
+        <div class="phone" data-lang="tr"><img src="img/surusler-tr.webp" width="780" height="1600" loading="lazy" alt="MESA: Sürüşler"></div><div class="phone" data-lang="en"><img src="img/surusler-en.webp" width="780" height="1600" loading="lazy" alt="MESA: Drives"></div>
+      </figure>
+      <figure>
+        <figcaption data-lang="tr">Tüm kayıtların <b>elinin altında</b></figcaption><figcaption data-lang="en">All records <b>at hand</b></figcaption>
+        <div class="phone" data-lang="tr"><img src="img/gecmis-tr.webp" width="780" height="1600" loading="lazy" alt="MESA: Geçmiş kayıtlar"></div><div class="phone" data-lang="en"><img src="img/gecmis-en.webp" width="780" height="1600" loading="lazy" alt="MESA: Past records"></div>
+      </figure>
+      <figure>
+        <figcaption data-lang="tr">Tamamen <b>sana göre</b></figcaption><figcaption data-lang="en">Set up <b>your way</b></figcaption>
+        <div class="phone" data-lang="tr"><img src="img/ayarlar-tr.webp" width="780" height="1600" loading="lazy" alt="MESA: Ayarlar"></div><div class="phone" data-lang="en"><img src="img/ayarlar-en.webp" width="780" height="1600" loading="lazy" alt="MESA: Settings"></div>
+      </figure>
+      </div>
+    </section>
 
     <section class="block" id="destek">
       <h2 data-lang="tr">Destek</h2><h2 data-lang="en">Support</h2>
