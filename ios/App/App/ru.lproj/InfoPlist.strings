@@ -1,0 +1,5 @@
+NSLocationWhenInUseUsageDescription = "MESA считывает геопозицию, когда вы начинаете поездку, меняете водителя или завершаете поездку, чтобы записать город, район и расстояние. Например: Keçiören, Ankara - Etimesgut, Ankara, 18 км.";
+NSLocationAlwaysAndWhenInUseUsageDescription = "MESA считывает геопозицию, когда вы начинаете поездку, меняете водителя или завершаете поездку, чтобы записать город, район и расстояние. Например: Keçiören, Ankara - Etimesgut, Ankara, 18 км.";
+"Mesaiyi Başlat" = "Начать смену";
+"Mesaiyi Bitir" = "Завершить смену";
+"Sürüşü Başlat" = "Начать поездку";

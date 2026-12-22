@@ -1,0 +1,5 @@
+NSLocationWhenInUseUsageDescription = "MESA, sürüşü başlattığınızda, şoför değiştirdiğinizde ve bitirdiğinizde konumunuzu okuyup il / ilçe adını ve kilometreyi kayda yazar. Örneğin: Keçiören, Ankara - Etimesgut, Ankara, 18 km.";
+NSLocationAlwaysAndWhenInUseUsageDescription = "MESA, sürüşü başlattığınızda, şoför değiştirdiğinizde ve bitirdiğinizde konumunuzu okuyup il / ilçe adını ve kilometreyi kayda yazar. Örneğin: Keçiören, Ankara - Etimesgut, Ankara, 18 km.";
+"Mesaiyi Başlat" = "Mesaiyi Başlat";
+"Mesaiyi Bitir" = "Mesaiyi Bitir";
+"Sürüşü Başlat" = "Sürüşü Başlat";

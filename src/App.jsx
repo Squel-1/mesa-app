@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
   Home, Briefcase, Car, ClipboardList, Settings, Play, Square,
-  MapPin, Navigation, Users, User, Eye, EyeOff,
+  MapPin, Navigation, Users, User, Eye, EyeOff, Info, ExternalLink,
   Sun, Moon, Plus, Trash2, Calendar, Clock, CheckCircle2,
   Palette, Building2, ArrowRight, Pipette, Share2, FileSpreadsheet,
   AlertTriangle, ChevronDown, ChevronUp, X, RefreshCw, ChevronRight,
@@ -161,7 +161,7 @@ const TRANSLATIONS = {
     tripMorning: 'Sabah / Gidiş',
     tripEvening: 'Akşam / Dönüş',
     myVehicles: 'Kayıtlı Araçlarım',
-    vehiclePlaceholder: 'Plaka / Araç (Örn: 06 GUR 530)',
+    vehiclePlaceholder: 'Araç Plakası',
     noVehiclesMsg: 'Henüz kayıtlı aracınız yok. Yukarıdan plaka ekleyebilirsiniz.',
     myDrivers: 'Kayıtlı Şoförler',
     driverPlaceholder: 'Şoför Adı Soyadı...',
@@ -199,7 +199,7 @@ const TRANSLATIONS = {
     languageDesc: 'Uygulama arayüzü ve raporlar seçilen dilde görüntülenir.',
     userInfoTitle: 'Kullanıcı Bilgisi',
     fullNameLabel: 'İsim Soyisim (Sürüşlerde Görünür)',
-    fullNamePlaceholder: 'Örn: Gürhan Uyar',
+    fullNamePlaceholder: 'Kullanıcı Adı',
     driveAppearanceLabel: 'Sürüş kaydı görünümü:',
     normalHoursTitle: 'Normal Çalışma Saatleri',
     normalHoursDesc: 'Bu saatlerin dışındaki çalışmaların otomatik ekstra mesai olarak hesaplanır.',
@@ -394,7 +394,7 @@ const TRANSLATIONS = {
     tripMorning: 'Morning / Outbound',
     tripEvening: 'Evening / Return',
     myVehicles: 'My Vehicles',
-    vehiclePlaceholder: 'Plate / Vehicle (e.g. AB 123 CD)',
+    vehiclePlaceholder: 'License Plate',
     noVehiclesMsg: 'No saved vehicles yet. Add one above.',
     myDrivers: 'Saved Drivers',
     driverPlaceholder: 'Driver Full Name...',
@@ -432,7 +432,7 @@ const TRANSLATIONS = {
     languageDesc: 'The app interface and exported reports are displayed in the selected language.',
     userInfoTitle: 'User Info',
     fullNameLabel: 'Full Name (Shown in Drive Logs)',
-    fullNamePlaceholder: 'e.g. John Doe',
+    fullNamePlaceholder: 'User Name',
     driveAppearanceLabel: 'Drive log display:',
     normalHoursTitle: 'Regular Working Hours',
     normalHoursDesc: 'Hours worked outside this schedule are automatically calculated as overtime.',
@@ -627,7 +627,7 @@ const TRANSLATIONS = {
     tripMorning: 'Morgens / Hinfahrt',
     tripEvening: 'Abends / Rückfahrt',
     myVehicles: 'Meine Fahrzeuge',
-    vehiclePlaceholder: 'Kennzeichen / Fahrzeug (z.B. B AB 123)',
+    vehiclePlaceholder: 'Kennzeichen',
     noVehiclesMsg: 'Noch keine Fahrzeuge gespeichert.',
     myDrivers: 'Gespeicherte Fahrer',
     driverPlaceholder: 'Vor- und Nachname...',
@@ -665,7 +665,7 @@ const TRANSLATIONS = {
     languageDesc: 'Oberfläche und Berichte werden in der gewählten Sprache angezeigt.',
     userInfoTitle: 'Benutzerinfo',
     fullNameLabel: 'Vollständiger Name (In Fahrten sichtbar)',
-    fullNamePlaceholder: 'z.B. Max Mustermann',
+    fullNamePlaceholder: 'Benutzername',
     driveAppearanceLabel: 'Anzeige im Fahrtenbuch:',
     normalHoursTitle: 'Reguläre Arbeitszeiten',
     normalHoursDesc: 'Zeiten außerhalb dieses Rahmens werden automatisch als Überstunden gezählt.',
@@ -860,7 +860,7 @@ const TRANSLATIONS = {
     tripMorning: 'Matin / Aller',
     tripEvening: 'Soir / Retour',
     myVehicles: 'Mes Véhicules',
-    vehiclePlaceholder: 'Plaque / Véhicule (ex. AA-123-BB)',
+    vehiclePlaceholder: 'Plaque du véhicule',
     noVehiclesMsg: 'Aucun véhicule enregistré.',
     myDrivers: 'Conducteurs Enregistrés',
     driverPlaceholder: 'Nom complet du conducteur...',
@@ -898,7 +898,7 @@ const TRANSLATIONS = {
     languageDesc: 'L’interface et les rapports s’affichent dans la langue choisie.',
     userInfoTitle: 'Infos Utilisateur',
     fullNameLabel: 'Nom Complet (Affiché dans les trajets)',
-    fullNamePlaceholder: 'ex. Jean Dupont',
+    fullNamePlaceholder: 'Nom d’utilisateur',
     driveAppearanceLabel: 'Affichage conduite :',
     normalHoursTitle: 'Horaires Normaux',
     normalHoursDesc: 'Les heures hors de cette plage sont comptées en heures supplémentaires.',
@@ -1093,7 +1093,7 @@ const TRANSLATIONS = {
     tripMorning: 'Mañana / Ida',
     tripEvening: 'Tarde / Vuelta',
     myVehicles: 'Mis Vehículos',
-    vehiclePlaceholder: 'Matrícula / Vehículo (ej. 1234 ABC)',
+    vehiclePlaceholder: 'Matrícula del vehículo',
     noVehiclesMsg: 'Aún no hay vehículos guardados.',
     myDrivers: 'Conductores Guardados',
     driverPlaceholder: 'Nombre completo...',
@@ -1131,7 +1131,7 @@ const TRANSLATIONS = {
     languageDesc: 'La interfaz y los informes se muestran en el idioma seleccionado.',
     userInfoTitle: 'Información de Usuario',
     fullNameLabel: 'Nombre Completo (Visible en viajes)',
-    fullNamePlaceholder: 'ej. Carlos Pérez',
+    fullNamePlaceholder: 'Nombre de usuario',
     driveAppearanceLabel: 'Vista en registros:',
     normalHoursTitle: 'Horario Habitual',
     normalHoursDesc: 'Las horas fuera de este rango se calculan automáticamente como horas extra.',
@@ -1326,7 +1326,7 @@ const TRANSLATIONS = {
     tripMorning: 'Утро / Туда',
     tripEvening: 'Вечер / Обратно',
     myVehicles: 'Мои автомобили',
-    vehiclePlaceholder: 'Номер / Авто (напр. А123ВС)',
+    vehiclePlaceholder: 'Номер автомобиля',
     noVehiclesMsg: 'Сохранённых автомобилей нет.',
     myDrivers: 'Сохранённые водители',
     driverPlaceholder: 'Имя и фамилия водителя...',
@@ -1364,7 +1364,7 @@ const TRANSLATIONS = {
     languageDesc: 'Интерфейс и отчёты отображаются на выбранном языке.',
     userInfoTitle: 'Данные пользователя',
     fullNameLabel: 'Имя и фамилия (Видно в поездках)',
-    fullNamePlaceholder: 'напр. Иван Иванов',
+    fullNamePlaceholder: 'Имя пользователя',
     driveAppearanceLabel: 'Отображение в поездках:',
     normalHoursTitle: 'Обычный график работы',
     normalHoursDesc: 'Время вне этого графика автоматически считается переработкой.',
@@ -1462,8 +1462,30 @@ const formatMoney = (amount, currencyCode, lang) => {
   return `${num} ${cur.symbol}`;
 };
 
+// İlk açılışta telefonun dili kullanılır; desteklenmiyorsa İngilizce
+const detectLanguage = () => {
+  const preferred = navigator.languages?.length ? navigator.languages : [navigator.language];
+  for (const tag of preferred) {
+    const code = String(tag || '').slice(0, 2).toLowerCase();
+    if (TRANSLATIONS[code]) return code;
+  }
+  return 'en';
+};
+
+// Yerel saat dilimine göre YYYY-AA-GG (toISOString UTC olduğu için gece yanlış gün verir)
+const toLocalDateStr = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+const SITE_URL = 'https://squel-1.github.io/mesa-app/';
+const ABOUT_LINKS = {
+  privacy: `${SITE_URL}gizlilik.html`,
+  support: SITE_URL,
+  osm: 'https://www.openstreetmap.org/copyright',
+  fixMap: 'https://www.openstreetmap.org/fixthemap'
+};
+
 const DEFAULT_SETTINGS = {
-  language: 'tr',
+  language: detectLanguage(),
   userName: '',
   normalStart: '08:30',
   normalEnd: '18:00',
@@ -1510,12 +1532,12 @@ const DEFAULT_ACTIVE_WORK = {
 
 // Çalışma günleri, 2. çalışma saati ve sürüş saati düzenleme metinleri
 const EXTRA_T = {
-  tr: { workDaysLabel: 'Çalıştığım Günler', workDaysHint: 'Seçmediğin günlerde yapılan çalışmanın tamamı ek mesai sayılır.', dayNames: ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'], shift2Toggle: '2. çalışma saati ekle (vardiya)', shift1Name: '1. Çalışma Saati', shift2Name: '2. Çalışma Saati', shiftPickLabel: 'Hangi çalışma saatindesin?', editTimesBtn: 'Saati Düzenle', toastTimesUpdated: 'Sürüş saatleri güncellendi', toastDriveTooShort: 'Sürüş çok kısa olduğu için kaydedilmedi' },
-  en: { workDaysLabel: 'My Working Days', workDaysHint: 'All work on unselected days counts as overtime.', dayNames: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], shift2Toggle: 'Add 2nd working hours (shift)', shift1Name: '1st Working Hours', shift2Name: '2nd Working Hours', shiftPickLabel: 'Which working hours are you on?', editTimesBtn: 'Edit Times', toastTimesUpdated: 'Drive times updated', toastDriveTooShort: 'Drive was too short and was not saved' },
-  de: { workDaysLabel: 'Meine Arbeitstage', workDaysHint: 'Arbeit an nicht gewählten Tagen zählt komplett als Überstunden.', dayNames: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], shift2Toggle: '2. Arbeitszeit hinzufügen (Schicht)', shift1Name: '1. Arbeitszeit', shift2Name: '2. Arbeitszeit', shiftPickLabel: 'Welche Arbeitszeit hast du?', editTimesBtn: 'Zeiten bearbeiten', toastTimesUpdated: 'Fahrtzeiten aktualisiert', toastDriveTooShort: 'Fahrt war zu kurz und wurde nicht gespeichert' },
-  fr: { workDaysLabel: 'Mes jours travaillés', workDaysHint: 'Tout travail les jours non sélectionnés compte en heures sup.', dayNames: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'], shift2Toggle: 'Ajouter un 2e horaire (équipe)', shift1Name: '1er horaire', shift2Name: '2e horaire', shiftPickLabel: 'Quel horaire faites-vous ?', editTimesBtn: 'Modifier les heures', toastTimesUpdated: 'Heures du trajet mises à jour', toastDriveTooShort: 'Trajet trop court, non enregistré' },
-  es: { workDaysLabel: 'Mis días laborables', workDaysHint: 'Todo el trabajo en días no seleccionados cuenta como horas extra.', dayNames: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], shift2Toggle: 'Añadir 2º horario (turno)', shift1Name: '1er horario', shift2Name: '2º horario', shiftPickLabel: '¿En qué horario estás?', editTimesBtn: 'Editar horas', toastTimesUpdated: 'Horas del viaje actualizadas', toastDriveTooShort: 'El viaje fue demasiado corto y no se guardó' },
-  ru: { workDaysLabel: 'Мои рабочие дни', workDaysHint: 'Работа в невыбранные дни полностью считается сверхурочной.', dayNames: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'], shift2Toggle: 'Добавить 2-й график (смена)', shift1Name: '1-й график', shift2Name: '2-й график', shiftPickLabel: 'Какой у вас график?', editTimesBtn: 'Изменить время', toastTimesUpdated: 'Время поездки обновлено', toastDriveTooShort: 'Поездка слишком короткая и не сохранена' }
+  tr: { workDaysLabel: 'Çalıştığım Günler', workDaysHint: 'Seçmediğin günlerde yapılan çalışmanın tamamı ek mesai sayılır.', dayNames: ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'], shift2Toggle: '2. çalışma saati ekle (vardiya)', shift1Name: '1. Çalışma Saati', shift2Name: '2. Çalışma Saati', shiftPickLabel: 'Hangi çalışma saatindesin?', editTimesBtn: 'Saati Düzenle', toastTimesUpdated: 'Sürüş saatleri güncellendi', toastDriveTooShort: 'Sürüş çok kısa olduğu için kaydedilmedi', aboutTitle: 'Hakkında', privacyPolicyLink: 'Gizlilik Politikası', supportLink: 'Destek ve İletişim', dataSourcesTitle: 'Harita verisi', dataSourcesText: 'İl / ilçe adları: BigDataCloud ve OpenStreetMap Nominatim. Yol mesafesi: OSRM (FOSSGIS).', fixMapLink: 'Harita hatası bildir', locInfoTitle: 'Konum nasıl kullanılır?', locInfoBody: 'MESA konumunu yalnızca sürüşü başlattığında, şoför değiştirdiğinde ve sürüşü bitirdiğinde okur. Örneğin "Keçiören, Ankara → Etimesgut, Ankara, 18 km" kaydını otomatik oluşturur.', locInfoShare: 'Bunun için koordinatların ya da elle yazdığın yer adı, adın ve kayıtların olmadan BigDataCloud, OpenStreetMap Nominatim ve OSRM servislerine gönderilir.', locInfoOptional: 'Konum izni vermeden de sürüş kaydedebilirsin; yer adını elle yazarsın.', continueBtn: 'Devam' },
+  en: { workDaysLabel: 'My Working Days', workDaysHint: 'All work on unselected days counts as overtime.', dayNames: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], shift2Toggle: 'Add 2nd working hours (shift)', shift1Name: '1st Working Hours', shift2Name: '2nd Working Hours', shiftPickLabel: 'Which working hours are you on?', editTimesBtn: 'Edit Times', toastTimesUpdated: 'Drive times updated', toastDriveTooShort: 'Drive was too short and was not saved', aboutTitle: 'About', privacyPolicyLink: 'Privacy Policy', supportLink: 'Support & Contact', dataSourcesTitle: 'Map data', dataSourcesText: 'City / district names: BigDataCloud and OpenStreetMap Nominatim. Road distance: OSRM (FOSSGIS).', fixMapLink: 'Report a map error', locInfoTitle: 'How is location used?', locInfoBody: 'MESA reads your location only when you start a drive, switch driver, or finish the drive. For example, it fills in "Keçiören, Ankara → Etimesgut, Ankara, 18 km" for you.', locInfoShare: 'To do this, the coordinates or a place name you type are sent, without your name or records, to BigDataCloud, OpenStreetMap Nominatim and OSRM.', locInfoOptional: 'You can also record drives without location permission and type the place name yourself.', continueBtn: 'Continue' },
+  de: { workDaysLabel: 'Meine Arbeitstage', workDaysHint: 'Arbeit an nicht gewählten Tagen zählt komplett als Überstunden.', dayNames: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], shift2Toggle: '2. Arbeitszeit hinzufügen (Schicht)', shift1Name: '1. Arbeitszeit', shift2Name: '2. Arbeitszeit', shiftPickLabel: 'Welche Arbeitszeit hast du?', editTimesBtn: 'Zeiten bearbeiten', toastTimesUpdated: 'Fahrtzeiten aktualisiert', toastDriveTooShort: 'Fahrt war zu kurz und wurde nicht gespeichert', aboutTitle: 'Über', privacyPolicyLink: 'Datenschutzerklärung', supportLink: 'Support & Kontakt', dataSourcesTitle: 'Kartendaten', dataSourcesText: 'Orts- und Kreisnamen: BigDataCloud und OpenStreetMap Nominatim. Fahrstrecke: OSRM (FOSSGIS).', fixMapLink: 'Kartenfehler melden', locInfoTitle: 'Wie wird der Standort verwendet?', locInfoBody: 'MESA liest deinen Standort nur, wenn du eine Fahrt startest, den Fahrer wechselst oder die Fahrt beendest. So wird zum Beispiel "Keçiören, Ankara → Etimesgut, Ankara, 18 km" automatisch eingetragen.', locInfoShare: 'Dafür werden die Koordinaten oder ein eingegebener Ortsname ohne deinen Namen und ohne deine Einträge an BigDataCloud, OpenStreetMap Nominatim und OSRM gesendet.', locInfoOptional: 'Du kannst Fahrten auch ohne Standortfreigabe aufzeichnen und den Ort selbst eingeben.', continueBtn: 'Weiter' },
+  fr: { workDaysLabel: 'Mes jours travaillés', workDaysHint: 'Tout travail les jours non sélectionnés compte en heures sup.', dayNames: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'], shift2Toggle: 'Ajouter un 2e horaire (équipe)', shift1Name: '1er horaire', shift2Name: '2e horaire', shiftPickLabel: 'Quel horaire faites-vous ?', editTimesBtn: 'Modifier les heures', toastTimesUpdated: 'Heures du trajet mises à jour', toastDriveTooShort: 'Trajet trop court, non enregistré', aboutTitle: 'À propos', privacyPolicyLink: 'Politique de confidentialité', supportLink: 'Assistance et contact', dataSourcesTitle: 'Données cartographiques', dataSourcesText: 'Noms de ville / district : BigDataCloud et OpenStreetMap Nominatim. Distance routière : OSRM (FOSSGIS).', fixMapLink: 'Signaler une erreur de carte', locInfoTitle: 'Comment la position est-elle utilisée ?', locInfoBody: 'MESA lit votre position uniquement lorsque vous démarrez un trajet, changez de conducteur ou terminez le trajet. Par exemple, « Keçiören, Ankara → Etimesgut, Ankara, 18 km » est rempli automatiquement.', locInfoShare: 'Pour cela, les coordonnées ou le nom de lieu saisi sont envoyés, sans votre nom ni vos enregistrements, à BigDataCloud, OpenStreetMap Nominatim et OSRM.', locInfoOptional: 'Vous pouvez aussi enregistrer des trajets sans autoriser la position et saisir le lieu vous-même.', continueBtn: 'Continuer' },
+  es: { workDaysLabel: 'Mis días laborables', workDaysHint: 'Todo el trabajo en días no seleccionados cuenta como horas extra.', dayNames: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], shift2Toggle: 'Añadir 2º horario (turno)', shift1Name: '1er horario', shift2Name: '2º horario', shiftPickLabel: '¿En qué horario estás?', editTimesBtn: 'Editar horas', toastTimesUpdated: 'Horas del viaje actualizadas', toastDriveTooShort: 'El viaje fue demasiado corto y no se guardó', aboutTitle: 'Acerca de', privacyPolicyLink: 'Política de privacidad', supportLink: 'Soporte y contacto', dataSourcesTitle: 'Datos del mapa', dataSourcesText: 'Nombres de ciudad / distrito: BigDataCloud y OpenStreetMap Nominatim. Distancia por carretera: OSRM (FOSSGIS).', fixMapLink: 'Informar de un error del mapa', locInfoTitle: '¿Cómo se usa la ubicación?', locInfoBody: 'MESA lee tu ubicación solo cuando inicias un viaje, cambias de conductor o terminas el viaje. Por ejemplo, rellena "Keçiören, Ankara → Etimesgut, Ankara, 18 km" automáticamente.', locInfoShare: 'Para ello, las coordenadas o el lugar que escribas se envían, sin tu nombre ni tus registros, a BigDataCloud, OpenStreetMap Nominatim y OSRM.', locInfoOptional: 'También puedes registrar viajes sin permitir la ubicación y escribir el lugar tú mismo.', continueBtn: 'Continuar' },
+  ru: { workDaysLabel: 'Мои рабочие дни', workDaysHint: 'Работа в невыбранные дни полностью считается сверхурочной.', dayNames: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'], shift2Toggle: 'Добавить 2-й график (смена)', shift1Name: '1-й график', shift2Name: '2-й график', shiftPickLabel: 'Какой у вас график?', editTimesBtn: 'Изменить время', toastTimesUpdated: 'Время поездки обновлено', toastDriveTooShort: 'Поездка слишком короткая и не сохранена', aboutTitle: 'О приложении', privacyPolicyLink: 'Политика конфиденциальности', supportLink: 'Поддержка и контакты', dataSourcesTitle: 'Картографические данные', dataSourcesText: 'Названия города / района: BigDataCloud и OpenStreetMap Nominatim. Расстояние по дорогам: OSRM (FOSSGIS).', fixMapLink: 'Сообщить об ошибке на карте', locInfoTitle: 'Как используется геопозиция?', locInfoBody: 'MESA считывает геопозицию только при начале поездки, смене водителя и завершении поездки. Например, запись «Keçiören, Ankara → Etimesgut, Ankara, 18 км» заполняется автоматически.', locInfoShare: 'Для этого координаты или введённое вами название места отправляются без вашего имени и записей в BigDataCloud, OpenStreetMap Nominatim и OSRM.', locInfoOptional: 'Поездки можно записывать и без доступа к геопозиции, указывая место вручную.', continueBtn: 'Продолжить' }
 };
 
 // Çalışılan günler (0 = pazar ... 6 = cumartesi). Seçilmeyen günlerdeki çalışmanın tamamı ek mesaidir.
@@ -1713,7 +1735,7 @@ export default function App() {
     const initialDate =
       isShiftActive && savedShift.date
         ? savedShift.date
-        : new Date().toISOString().split('T')[0];
+        : toLocalDateStr();
 
     return {
       date: initialDate,
@@ -1733,11 +1755,11 @@ export default function App() {
   // Araç & Log & Ayarlar Filtre ve Açılır Bölümleri
   const [vehiclesSectionOpen, setVehiclesSectionOpen] = useState(false);
   const [driversSectionOpen, setDriversSectionOpen] = useState(false);
-  const [vehicleDateFilter, setVehicleDateFilter] = useState(new Date().toISOString().split('T')[0]);
+  const [vehicleDateFilter, setVehicleDateFilter] = useState(toLocalDateStr());
   const [showAllVehicleDates, setShowAllVehicleDates] = useState(false);
   const [vehicleFilterName, setVehicleFilterName] = useState('ALL');
   const [vehicleFilterOpen, setVehicleFilterOpen] = useState(false);
-  const [logDateFilter, setLogDateFilter] = useState(new Date().toISOString().split('T')[0]);
+  const [logDateFilter, setLogDateFilter] = useState(toLocalDateStr());
   const [showAllLogs, setShowAllLogs] = useState(true);
   const [newVehicleInput, setNewVehicleInput] = useState('');
   const [newCoDriverInput, setNewCoDriverInput] = useState('');
@@ -1747,7 +1769,7 @@ export default function App() {
   const [backupSectionOpen, setBackupSectionOpen] = useState(false);
   const [pendingBackupData, setPendingBackupData] = useState(null);
   const [clearSectionOpen, setClearSectionOpen] = useState(false);
-  const [reportMonth, setReportMonth] = useState(new Date().toISOString().slice(0, 7));
+  const [reportMonth, setReportMonth] = useState(toLocalDateStr().slice(0, 7));
   const [reportAllTime, setReportAllTime] = useState(false);
   const [clearSelection, setClearSelection] = useState({
     workLogs: false,
@@ -2134,13 +2156,28 @@ export default function App() {
   };
 
   // --- SÜRÜŞ KONTROLÜ ---
-  const handleStartDriving = async () => {
+  const [locationInfoOpen, setLocationInfoOpen] = useState(false);
+
+  const handleLocationInfoContinue = () => {
+    setLocationInfoOpen(false);
+    updateSettings({ ...settings, locationInfoSeen: true });
+    handleStartDriving(true);
+  };
+
+  const handleStartDriving = async (locationInfoAccepted = false) => {
     const selectedVehicle = settings.vehicles.includes(driveSession.vehicle)
       ? driveSession.vehicle
       : (settings.vehicles[0] || '');
 
     if (settings.vehicles.length === 0 || !selectedVehicle) {
       showToast(t.toastAddVehicleFirst);
+      setActiveTab('vehicle');
+      return;
+    }
+
+    // İlk sürüşte, sistem izni istenmeden önce konumun nasıl kullanıldığını açıkla
+    if (!settings.locationInfoSeen && !locationInfoAccepted) {
+      setLocationInfoOpen(true);
       return;
     }
 
@@ -2302,7 +2339,7 @@ export default function App() {
 
     const newDriveRecord = {
       id: Date.now(),
-      date: new Date().toISOString().split('T')[0],
+      date: toLocalDateStr(),
       vehicle: driveSession.vehicle || settings.vehicles[0] || t.notSpecified,
       startTime: driveSession.initialStartTime,
       endTime: timeNow,
@@ -2636,7 +2673,7 @@ export default function App() {
     };
 
     const jsonContent = JSON.stringify(payload, null, 2);
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = toLocalDateStr();
     const fileName = `mesa-backup-${todayStr}.json`;
 
     if (Capacitor.isNativePlatform()) {
@@ -2839,7 +2876,7 @@ export default function App() {
     const fromMs = typeof startMs === 'number' && startMs < nowMs ? startMs : nowMs;
     const fromDate = new Date(fromMs);
     const timeNow = `${String(fromDate.getHours()).padStart(2, '0')}:${String(fromDate.getMinutes()).padStart(2, '0')}`;
-    const todayStr = fromDate.toISOString().split('T')[0];
+    const todayStr = toLocalDateStr(fromDate);
 
     setConfirmCancelWork(false);
     setActiveWorkShift({
@@ -2980,7 +3017,7 @@ export default function App() {
   };
 
   // --- ÖZET VERİLERİ ---
-  const currentMonthKey = new Date().toISOString().slice(0, 7);
+  const currentMonthKey = toLocalDateStr().slice(0, 7);
   const totalOvertimeMonth = workLogs
     .filter((item) => item.date.startsWith(currentMonthKey))
     .reduce((acc, item) => acc + item.overtimeMinutes, 0);
@@ -3054,7 +3091,13 @@ export default function App() {
 
   // Hatırlatma bildirimlerini ayarlara ve aktif mesaiye göre güncel tut
   useEffect(() => {
-    syncReminders({ settings: hoursSettings, activeWorkShift, t });
+    syncReminders({
+      settings: hoursSettings,
+      activeWorkShift,
+      t,
+      // İzin penceresi ilk açılışta değil, ilk mesai kullanımından sonra çıkar
+      askPermission: activeWorkShift.status !== 'idle' || workLogs.length > 0
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     settings.reminderEnd,
@@ -3922,18 +3965,10 @@ export default function App() {
                   </div>
 
                   <button
-                    onClick={handleStartDriving}
-                    disabled={locating || settings.vehicles.length === 0}
-                    style={
-                      settings.vehicles.length > 0
-                        ? { backgroundColor: neon, boxShadow: `0 0 16px ${neon}66` }
-                        : {}
-                    }
-                    className={`w-full h-12 px-4 font-bold rounded-xl flex items-center justify-center gap-2 text-xs tracking-wide transition ${
-                      settings.vehicles.length > 0
-                        ? 'text-white active:scale-95 disabled:opacity-50'
-                        : 'bg-slate-700/30 text-slate-500 cursor-not-allowed'
-                    }`}
+                    onClick={() => handleStartDriving()}
+                    disabled={locating}
+                    style={{ backgroundColor: neon, boxShadow: `0 0 16px ${neon}66` }}
+                    className="w-full h-12 px-4 font-bold rounded-xl flex items-center justify-center gap-2 text-xs tracking-wide transition text-white active:scale-95 disabled:opacity-50"
                   >
                     <Play size={16} fill="currentColor" className="shrink-0" />
                     <span>{t.startDriveBtn}</span>
@@ -5724,9 +5759,81 @@ export default function App() {
                 </div>
               )}
             </div>
+
+            {/* HAKKINDA: gizlilik politikası, destek ve harita verisi kaynakları */}
+            <div style={neonCardStyle} className={`${bgCard} p-4 rounded-2xl border space-y-3`}>
+              <h3 className="text-sm font-bold flex items-center gap-2">
+                <Info size={16} style={{ color: neon }} />
+                <span>{t.aboutTitle}</span>
+              </h3>
+              {[
+                { href: ABOUT_LINKS.privacy, label: t.privacyPolicyLink },
+                { href: ABOUT_LINKS.support, label: t.supportLink }
+              ].map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`h-11 px-3.5 rounded-xl border flex items-center justify-between text-xs font-semibold ${isDark ? 'bg-[#0b0d12] border-slate-800' : 'bg-slate-50 border-slate-200'}`}
+                >
+                  <span>{link.label}</span>
+                  <ExternalLink size={14} className={textMuted} />
+                </a>
+              ))}
+              <div className={`text-[11px] leading-relaxed ${textMuted}`}>
+                <p className="font-semibold">{t.dataSourcesTitle}</p>
+                <p>{t.dataSourcesText}</p>
+                <p>
+                  <a href={ABOUT_LINKS.osm} target="_blank" rel="noreferrer" className="underline">
+                    © OpenStreetMap contributors
+                  </a>
+                  {' · '}
+                  <a href={ABOUT_LINKS.fixMap} target="_blank" rel="noreferrer" className="underline">
+                    {t.fixMapLink}
+                  </a>
+                </p>
+              </div>
+            </div>
           </div>
         )}
       </main>
+
+      {/* KONUM BİLGİLENDİRMESİ (ilk sürüşten önce, tek seçenek: Devam) */}
+      {locationInfoOpen && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            style={neonCardStyle}
+            className={`${bgCard} w-full max-w-md rounded-2xl border p-4 space-y-3`}
+          >
+            <h3 className="text-sm font-bold flex items-center gap-2">
+              <MapPin size={17} style={{ color: neon }} />
+              <span>{t.locInfoTitle}</span>
+            </h3>
+            <p className="text-xs leading-relaxed">{t.locInfoBody}</p>
+            <p className="text-xs leading-relaxed">{t.locInfoShare}</p>
+            <p className={`text-xs leading-relaxed ${textMuted}`}>{t.locInfoOptional}</p>
+            <a
+              href={ABOUT_LINKS.privacy}
+              target="_blank"
+              rel="noreferrer"
+              className={`block text-xs underline ${textMuted}`}
+            >
+              {t.privacyPolicyLink}
+            </a>
+            <button
+              type="button"
+              onClick={handleLocationInfoContinue}
+              style={{ backgroundColor: neon }}
+              className="w-full h-11 rounded-xl text-white font-bold text-xs active:scale-95"
+            >
+              {t.continueBtn}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* ALT NAVİGASYON (iPhone Alt Çubuk Korumalı) */}
       <nav
