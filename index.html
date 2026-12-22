@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0b0d12">
   <link rel="icon" href="img/simge.png">
   <link rel="apple-touch-icon" href="img/simge.png">
-  <link rel="stylesheet" href="style.css?v=1cfb780a">
+  <link rel="stylesheet" href="style.css?v=7011d168">
 </head>
 <body>
   <div class="wrap">
@@ -75,28 +75,34 @@
 
     <section class="shots">
       <h2 data-lang="tr">Uygulamadan <b>görüntüler</b></h2><h2 data-lang="en">Inside <b>the app</b></h2>
+      <div class="carousel">
+        <button type="button" class="nav prev" data-step="-1" aria-label="Önceki / Previous">‹</button>
       <div class="gallery" tabindex="0" role="region" aria-label="Uygulama görüntüleri / App screenshots">
       <figure>
         <figcaption data-lang="tr">Ek mesaini <b>tek dokunuşla</b> başlat</figcaption><figcaption data-lang="en">Start overtime <b>with one tap</b></figcaption>
-        <div class="phone" data-lang="tr"><img src="img/mesai-tr.webp" width="780" height="1600" loading="lazy" alt="MESA: Ana sayfa"></div><div class="phone" data-lang="en"><img src="img/mesai-en.webp" width="780" height="1600" loading="lazy" alt="MESA: Home screen"></div>
+        <button type="button" class="phone" data-lang="tr"><img src="img/mesai-tr.webp" width="780" height="1600" loading="lazy" alt="MESA: Ana sayfa"></button><button type="button" class="phone" data-lang="en"><img src="img/mesai-en.webp" width="780" height="1600" loading="lazy" alt="MESA: Home screen"></button>
       </figure>
       <figure>
         <figcaption data-lang="tr">Mesaini <b>hızlıca</b> kaydet</figcaption><figcaption data-lang="en">Log your work <b>quickly</b></figcaption>
-        <div class="phone" data-lang="tr"><img src="img/kayit-tr.webp" width="780" height="1600" loading="lazy" alt="MESA: Mesai kaydı"></div><div class="phone" data-lang="en"><img src="img/kayit-en.webp" width="780" height="1600" loading="lazy" alt="MESA: Work log"></div>
+        <button type="button" class="phone" data-lang="tr"><img src="img/kayit-tr.webp" width="780" height="1600" loading="lazy" alt="MESA: Mesai kaydı"></button><button type="button" class="phone" data-lang="en"><img src="img/kayit-en.webp" width="780" height="1600" loading="lazy" alt="MESA: Work log"></button>
       </figure>
       <figure>
         <figcaption data-lang="tr">Sürüşlerini <b>kolayca</b> kaydet</figcaption><figcaption data-lang="en">Record drives <b>easily</b></figcaption>
-        <div class="phone" data-lang="tr"><img src="img/surusler-tr.webp" width="780" height="1600" loading="lazy" alt="MESA: Sürüşler"></div><div class="phone" data-lang="en"><img src="img/surusler-en.webp" width="780" height="1600" loading="lazy" alt="MESA: Drives"></div>
+        <button type="button" class="phone" data-lang="tr"><img src="img/surusler-tr.webp" width="780" height="1600" loading="lazy" alt="MESA: Sürüşler"></button><button type="button" class="phone" data-lang="en"><img src="img/surusler-en.webp" width="780" height="1600" loading="lazy" alt="MESA: Drives"></button>
       </figure>
       <figure>
         <figcaption data-lang="tr">Tüm kayıtların <b>elinin altında</b></figcaption><figcaption data-lang="en">All records <b>at hand</b></figcaption>
-        <div class="phone" data-lang="tr"><img src="img/gecmis-tr.webp" width="780" height="1600" loading="lazy" alt="MESA: Geçmiş kayıtlar"></div><div class="phone" data-lang="en"><img src="img/gecmis-en.webp" width="780" height="1600" loading="lazy" alt="MESA: Past records"></div>
+        <button type="button" class="phone" data-lang="tr"><img src="img/gecmis-tr.webp" width="780" height="1600" loading="lazy" alt="MESA: Geçmiş kayıtlar"></button><button type="button" class="phone" data-lang="en"><img src="img/gecmis-en.webp" width="780" height="1600" loading="lazy" alt="MESA: Past records"></button>
       </figure>
       <figure>
         <figcaption data-lang="tr">Tamamen <b>sana göre</b></figcaption><figcaption data-lang="en">Set up <b>your way</b></figcaption>
-        <div class="phone" data-lang="tr"><img src="img/ayarlar-tr.webp" width="780" height="1600" loading="lazy" alt="MESA: Ayarlar"></div><div class="phone" data-lang="en"><img src="img/ayarlar-en.webp" width="780" height="1600" loading="lazy" alt="MESA: Settings"></div>
+        <button type="button" class="phone" data-lang="tr"><img src="img/ayarlar-tr.webp" width="780" height="1600" loading="lazy" alt="MESA: Ayarlar"></button><button type="button" class="phone" data-lang="en"><img src="img/ayarlar-en.webp" width="780" height="1600" loading="lazy" alt="MESA: Settings"></button>
       </figure>
       </div>
+        <button type="button" class="nav next" data-step="1" aria-label="Sonraki / Next">›</button>
+      </div>
+      <div class="dots"></div>
+      <p class="hint"><span data-lang="tr">Büyütmek için görsele dokun</span><span data-lang="en">Tap an image to enlarge</span></p>
     </section>
 
     <section class="block" id="destek">
@@ -122,6 +128,15 @@
       </span>
     </div>
   </footer>
+  <dialog class="viewer" aria-label="Uygulama görüntüsü / App screenshot">
+    <button type="button" class="close" aria-label="Kapat / Close">×</button>
+    <button type="button" class="nav prev" data-step="-1" aria-label="Önceki / Previous">‹</button>
+    <img alt="">
+    <button type="button" class="nav next" data-step="1" aria-label="Sonraki / Next">›</button>
+    <p class="count" aria-live="polite"></p>
+  </dialog>
+
   <script src="lang.js"></script>
+  <script src="gallery.js?v=7011d168"></script>
 </body>
 </html>
