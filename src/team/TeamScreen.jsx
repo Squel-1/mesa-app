@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import * as api from './teamApi.js';
 import { summarize, buildTeamPdf, buildTeamCsv, fmtMinutes } from './teamReport.js';
+import { toLocalDateStr } from '../localDate.js';
 
 const DAY_NAMES = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
 
@@ -351,7 +352,7 @@ function MembersTab({ ui, card, ghostBtn, busy, run, team, members, reload, show
 function ReportTab({ ui, card, ghostBtn, busy, run, team, members, shareGeneratedFile }) {
   const { neon, textMuted, neonCardStyle, inputBaseClass, isDark } = ui;
   const company = team.membership.company;
-  const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
+  const [month, setMonth] = useState(toLocalDateStr().slice(0, 7));
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(null);

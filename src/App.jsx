@@ -24,6 +24,7 @@ import {
 } from './notifications.js';
 import { takeAutoOvertimeRecords } from './autoOvertime.js';
 import { takePendingAction } from './quickActions.js';
+import { toLocalDateStr } from './localDate.js';
 import { isCloudBackupSupported, cloudStatus, cloudSave, cloudLoad } from './cloudBackup.js';
 import { updateWidget, syncLiveActivity, liveActivityStatus } from './widgetBridge.js';
 import TeamScreen from './team/TeamScreen.jsx';
@@ -2045,7 +2046,7 @@ export default function App() {
     const initialDate =
       isShiftActive && savedShift.date
         ? savedShift.date
-        : new Date().toISOString().split('T')[0];
+        : toLocalDateStr();
 
     return {
       date: initialDate,
@@ -2064,11 +2065,11 @@ export default function App() {
   // Araç & Log & Ayarlar Filtre ve Açılır Bölümleri
   const [vehiclesSectionOpen, setVehiclesSectionOpen] = useState(false);
   const [driversSectionOpen, setDriversSectionOpen] = useState(false);
-  const [vehicleDateFilter, setVehicleDateFilter] = useState(new Date().toISOString().split('T')[0]);
+  const [vehicleDateFilter, setVehicleDateFilter] = useState(toLocalDateStr());
   const [showAllVehicleDates, setShowAllVehicleDates] = useState(false);
   const [vehicleFilterName, setVehicleFilterName] = useState('ALL');
   const [vehicleFilterOpen, setVehicleFilterOpen] = useState(false);
-  const [logDateFilter, setLogDateFilter] = useState(new Date().toISOString().split('T')[0]);
+  const [logDateFilter, setLogDateFilter] = useState(toLocalDateStr());
   const [showAllLogs, setShowAllLogs] = useState(true);
   const [newVehicleInput, setNewVehicleInput] = useState('');
   const [newCoDriverInput, setNewCoDriverInput] = useState('');
@@ -2078,7 +2079,7 @@ export default function App() {
   const [backupSectionOpen, setBackupSectionOpen] = useState(false);
   const [pendingBackupData, setPendingBackupData] = useState(null);
   const [clearSectionOpen, setClearSectionOpen] = useState(false);
-  const [reportMonth, setReportMonth] = useState(new Date().toISOString().slice(0, 7));
+  const [reportMonth, setReportMonth] = useState(toLocalDateStr().slice(0, 7));
   const [reportAllTime, setReportAllTime] = useState(false);
   const [clearSelection, setClearSelection] = useState({
     workLogs: false,
@@ -2684,7 +2685,7 @@ export default function App() {
 
     const newDriveRecord = {
       id: Date.now(),
-      date: new Date().toISOString().split('T')[0],
+      date: toLocalDateStr(),
       vehicle: driveSession.vehicle || settings.vehicles[0] || t.notSpecified,
       startTime: driveSession.initialStartTime,
       endTime: timeNow,
@@ -3019,7 +3020,7 @@ export default function App() {
     };
 
     const jsonContent = JSON.stringify(payload, null, 2);
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = toLocalDateStr();
     const fileName = `mesa-backup-${todayStr}.json`;
 
     if (Capacitor.isNativePlatform()) {
@@ -3272,7 +3273,7 @@ export default function App() {
     const fromMs = typeof startMs === 'number' && startMs < nowMs ? startMs : nowMs;
     const fromDate = new Date(fromMs);
     const timeNow = `${String(fromDate.getHours()).padStart(2, '0')}:${String(fromDate.getMinutes()).padStart(2, '0')}`;
-    const todayStr = fromDate.toISOString().split('T')[0];
+    const todayStr = toLocalDateStr(fromDate);
 
     setConfirmCancelWork(false);
     setActiveWorkShift({
@@ -3411,7 +3412,7 @@ export default function App() {
   };
 
   // --- ÖZET VERİLERİ ---
-  const currentMonthKey = new Date().toISOString().slice(0, 7);
+  const currentMonthKey = toLocalDateStr().slice(0, 7);
   const totalOvertimeMonth = workLogs
     .filter((item) => item.date.startsWith(currentMonthKey))
     .reduce((acc, item) => acc + item.overtimeMinutes, 0);
@@ -3752,7 +3753,7 @@ export default function App() {
   const weekStartKey = (() => {
     const d = new Date();
     d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-    return d.toISOString().split('T')[0];
+    return toLocalDateStr(d);
   })();
   const totalOvertimeWeek = workLogs
     .filter((item) => item.date >= weekStartKey)
