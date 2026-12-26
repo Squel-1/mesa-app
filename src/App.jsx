@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Home, Briefcase, Car, ClipboardList, Settings, Play, Square,
   MapPin, Navigation, Users, User, Eye, EyeOff,
@@ -50,6 +50,8 @@ const LANGUAGES = [
 
 const TRANSLATIONS = {
   tr: {
+    toastSaveFinishedFirst: "Önce biten mesaiyi kaydet ya da sıfırla.",
+    toastFileFailed: "Dosya hazırlanamadı, tekrar dene.",
     smartOtTitle: "Akıllı Ek Mesai",
     smartOtDesc: "Kayıtlı iş yerindeyken normal çıkış saatin geçerse ya da normal saatler dışında (veya pazar) iş yerine gelirsen MESA ek mesaiyi sorar ya da otomatik kaydeder.",
     smartOtToggle: "Akıllı ek mesaiyi aç",
@@ -257,7 +259,6 @@ const TRANSLATIONS = {
     modalTotalDistance: 'Toplam Mesafe:',
     distanceUnavailable: 'Hesaplanamadı',
     editKmPlaceholder: 'Örn: 123',
-    toastKmUpdated: 'Mesafe (KM) güncellendi!',
     modalRoute: 'Güzergah:',
     modalLegsTitle: 'Sürüş & Şoför Detayları:',
     languageSectionTitle: 'Uygulama Dili',
@@ -334,6 +335,8 @@ const TRANSLATIONS = {
     csvTotal: 'TOPLAM'
   },
   en: {
+    toastSaveFinishedFirst: "Save or reset the finished shift first.",
+    toastFileFailed: "Could not create the file, try again.",
     smartOtTitle: "Smart Overtime",
     smartOtDesc: "If you're still at a saved work site after your normal end time, or arrive outside normal hours (or on Sunday), MESA asks about overtime or records it automatically.",
     smartOtToggle: "Turn on smart overtime",
@@ -541,7 +544,6 @@ const TRANSLATIONS = {
     modalTotalDistance: 'Total Distance:',
     distanceUnavailable: 'Unavailable',
     editKmPlaceholder: 'e.g. 123',
-    toastKmUpdated: 'Distance (KM) updated!',
     modalRoute: 'Route:',
     modalLegsTitle: 'Drive & Driver Breakdown:',
     languageSectionTitle: 'App Language',
@@ -618,6 +620,8 @@ const TRANSLATIONS = {
     csvTotal: 'TOTAL'
   },
   de: {
+    toastSaveFinishedFirst: "Beendete Schicht zuerst speichern oder zurücksetzen.",
+    toastFileFailed: "Datei nicht erstellt, bitte erneut versuchen.",
     smartOtTitle: "Intelligente Überstunden",
     smartOtDesc: "Bist du nach Feierabend noch an einem gespeicherten Arbeitsort oder kommst außerhalb der Arbeitszeit (oder sonntags) an, fragt MESA nach Überstunden oder erfasst sie automatisch.",
     smartOtToggle: "Intelligente Überstunden aktivieren",
@@ -825,7 +829,6 @@ const TRANSLATIONS = {
     modalTotalDistance: 'Gesamtstrecke:',
     distanceUnavailable: 'Nicht verfügbar',
     editKmPlaceholder: 'z.B. 123',
-    toastKmUpdated: 'Strecke (KM) aktualisiert!',
     modalRoute: 'Route:',
     modalLegsTitle: 'Fahrt- & Fahrerabschnitte:',
     languageSectionTitle: 'App-Sprache',
@@ -902,6 +905,8 @@ const TRANSLATIONS = {
     csvTotal: 'GESAMT'
   },
   fr: {
+    toastSaveFinishedFirst: "Enregistrez ou réinitialisez d’abord le service terminé.",
+    toastFileFailed: "Fichier non créé, réessayez.",
     smartOtTitle: "Heures sup intelligentes",
     smartOtDesc: "Si vous êtes encore sur un lieu de travail enregistré après l'heure de fin, ou arrivez hors des heures normales (ou le dimanche), MESA propose des heures sup ou les enregistre automatiquement.",
     smartOtToggle: "Activer les heures sup intelligentes",
@@ -1109,7 +1114,6 @@ const TRANSLATIONS = {
     modalTotalDistance: 'Distance Totale :',
     distanceUnavailable: 'Non disponible',
     editKmPlaceholder: 'ex. 123',
-    toastKmUpdated: 'Distance (KM) mise à jour !',
     modalRoute: 'Itinéraire :',
     modalLegsTitle: 'Détails par conducteur :',
     languageSectionTitle: 'Langue de l’application',
@@ -1186,6 +1190,8 @@ const TRANSLATIONS = {
     csvTotal: 'TOTAL'
   },
   es: {
+    toastSaveFinishedFirst: "Primero guarda o restablece el turno terminado.",
+    toastFileFailed: "No se pudo crear el archivo, inténtalo de nuevo.",
     smartOtTitle: "Horas extra inteligentes",
     smartOtDesc: "Si sigues en un lugar de trabajo guardado después de tu hora de salida, o llegas fuera del horario normal (o en domingo), MESA pregunta por horas extra o las registra automáticamente.",
     smartOtToggle: "Activar horas extra inteligentes",
@@ -1393,7 +1399,6 @@ const TRANSLATIONS = {
     modalTotalDistance: 'Distancia Total:',
     distanceUnavailable: 'No disponible',
     editKmPlaceholder: 'ej. 123',
-    toastKmUpdated: '¡Distancia (KM) actualizada!',
     modalRoute: 'Ruta:',
     modalLegsTitle: 'Desglose por conductor:',
     languageSectionTitle: 'Idioma de la aplicación',
@@ -1470,6 +1475,8 @@ const TRANSLATIONS = {
     csvTotal: 'TOTAL'
   },
   ru: {
+    toastSaveFinishedFirst: "Сначала сохраните или сбросьте смену.",
+    toastFileFailed: "Не удалось создать файл, повторите.",
     smartOtTitle: "Умные сверхурочные",
     smartOtDesc: "Если после конца рабочего дня вы ещё на сохранённом рабочем месте или пришли вне обычных часов (или в воскресенье), MESA спросит о сверхурочных или запишет их автоматически.",
     smartOtToggle: "Включить умные сверхурочные",
@@ -1677,7 +1684,6 @@ const TRANSLATIONS = {
     modalTotalDistance: 'Общее расстояние:',
     distanceUnavailable: 'Не определено',
     editKmPlaceholder: 'напр. 123',
-    toastKmUpdated: 'Расстояние (КМ) обновлено!',
     modalRoute: 'Маршрут:',
     modalLegsTitle: 'Участки и водители:',
     languageSectionTitle: 'Язык приложения',
@@ -1837,12 +1843,12 @@ const DEFAULT_ACTIVE_WORK = {
 
 // Çalışma günleri, 2. çalışma saati ve sürüş saati düzenleme metinleri
 const EXTRA_T = {
-  tr: { workDaysLabel: 'Çalıştığım Günler', workDaysHint: 'Seçmediğin günlerde yapılan çalışmanın tamamı ek mesai sayılır.', dayNames: ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'], shift2Toggle: '2. çalışma saati ekle (vardiya)', shift1Name: '1. Çalışma Saati', shift2Name: '2. Çalışma Saati', shiftPickLabel: 'Hangi çalışma saatindesin?', editTimesBtn: 'Saati Düzenle', toastTimesUpdated: 'Sürüş saatleri güncellendi', toastDriveTooShort: 'Sürüş çok kısa olduğu için kaydedilmedi' },
-  en: { workDaysLabel: 'My Working Days', workDaysHint: 'All work on unselected days counts as overtime.', dayNames: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], shift2Toggle: 'Add 2nd working hours (shift)', shift1Name: '1st Working Hours', shift2Name: '2nd Working Hours', shiftPickLabel: 'Which working hours are you on?', editTimesBtn: 'Edit Times', toastTimesUpdated: 'Drive times updated', toastDriveTooShort: 'Drive was too short and was not saved' },
-  de: { workDaysLabel: 'Meine Arbeitstage', workDaysHint: 'Arbeit an nicht gewählten Tagen zählt komplett als Überstunden.', dayNames: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], shift2Toggle: '2. Arbeitszeit hinzufügen (Schicht)', shift1Name: '1. Arbeitszeit', shift2Name: '2. Arbeitszeit', shiftPickLabel: 'Welche Arbeitszeit hast du?', editTimesBtn: 'Zeiten bearbeiten', toastTimesUpdated: 'Fahrtzeiten aktualisiert', toastDriveTooShort: 'Fahrt war zu kurz und wurde nicht gespeichert' },
-  fr: { workDaysLabel: 'Mes jours travaillés', workDaysHint: 'Tout travail les jours non sélectionnés compte en heures sup.', dayNames: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'], shift2Toggle: 'Ajouter un 2e horaire (équipe)', shift1Name: '1er horaire', shift2Name: '2e horaire', shiftPickLabel: 'Quel horaire faites-vous ?', editTimesBtn: 'Modifier les heures', toastTimesUpdated: 'Heures du trajet mises à jour', toastDriveTooShort: 'Trajet trop court, non enregistré' },
-  es: { workDaysLabel: 'Mis días laborables', workDaysHint: 'Todo el trabajo en días no seleccionados cuenta como horas extra.', dayNames: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], shift2Toggle: 'Añadir 2º horario (turno)', shift1Name: '1er horario', shift2Name: '2º horario', shiftPickLabel: '¿En qué horario estás?', editTimesBtn: 'Editar horas', toastTimesUpdated: 'Horas del viaje actualizadas', toastDriveTooShort: 'El viaje fue demasiado corto y no se guardó' },
-  ru: { workDaysLabel: 'Мои рабочие дни', workDaysHint: 'Работа в невыбранные дни полностью считается сверхурочной.', dayNames: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'], shift2Toggle: 'Добавить 2-й график (смена)', shift1Name: '1-й график', shift2Name: '2-й график', shiftPickLabel: 'Какой у вас график?', editTimesBtn: 'Изменить время', toastTimesUpdated: 'Время поездки обновлено', toastDriveTooShort: 'Поездка слишком короткая и не сохранена' }
+  tr: { workDaysLabel: 'Çalıştığım Günler', workDaysHint: 'Seçmediğin günlerde yapılan çalışmanın tamamı ek mesai sayılır.', dayNames: ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'], shift2Toggle: '2. çalışma saati ekle (vardiya)', shift1Name: '1. Çalışma Saati', shift2Name: '2. Çalışma Saati', editTimesBtn: 'Saati Düzenle', toastTimesUpdated: 'Sürüş saatleri güncellendi', toastDriveTooShort: 'Sürüş çok kısa olduğu için kaydedilmedi' },
+  en: { workDaysLabel: 'My Working Days', workDaysHint: 'All work on unselected days counts as overtime.', dayNames: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], shift2Toggle: 'Add 2nd working hours (shift)', shift1Name: '1st Working Hours', shift2Name: '2nd Working Hours', editTimesBtn: 'Edit Times', toastTimesUpdated: 'Drive times updated', toastDriveTooShort: 'Drive was too short and was not saved' },
+  de: { workDaysLabel: 'Meine Arbeitstage', workDaysHint: 'Arbeit an nicht gewählten Tagen zählt komplett als Überstunden.', dayNames: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], shift2Toggle: '2. Arbeitszeit hinzufügen (Schicht)', shift1Name: '1. Arbeitszeit', shift2Name: '2. Arbeitszeit', editTimesBtn: 'Zeiten bearbeiten', toastTimesUpdated: 'Fahrtzeiten aktualisiert', toastDriveTooShort: 'Fahrt war zu kurz und wurde nicht gespeichert' },
+  fr: { workDaysLabel: 'Mes jours travaillés', workDaysHint: 'Tout travail les jours non sélectionnés compte en heures sup.', dayNames: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'], shift2Toggle: 'Ajouter un 2e horaire (équipe)', shift1Name: '1er horaire', shift2Name: '2e horaire', editTimesBtn: 'Modifier les heures', toastTimesUpdated: 'Heures du trajet mises à jour', toastDriveTooShort: 'Trajet trop court, non enregistré' },
+  es: { workDaysLabel: 'Mis días laborables', workDaysHint: 'Todo el trabajo en días no seleccionados cuenta como horas extra.', dayNames: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], shift2Toggle: 'Añadir 2º horario (turno)', shift1Name: '1er horario', shift2Name: '2º horario', editTimesBtn: 'Editar horas', toastTimesUpdated: 'Horas del viaje actualizadas', toastDriveTooShort: 'El viaje fue demasiado corto y no se guardó' },
+  ru: { workDaysLabel: 'Мои рабочие дни', workDaysHint: 'Работа в невыбранные дни полностью считается сверхурочной.', dayNames: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'], shift2Toggle: 'Добавить 2-й график (смена)', shift1Name: '1-й график', shift2Name: '2-й график', editTimesBtn: 'Изменить время', toastTimesUpdated: 'Время поездки обновлено', toastDriveTooShort: 'Поездка слишком короткая и не сохранена' }
 };
 
 // Çalışılan günler (0 = pazar ... 6 = cumartesi). Seçilmeyen günlerdeki çalışmanın tamamı ek mesaidir.
@@ -2028,7 +2034,6 @@ export default function App() {
   const [locationEditInput, setLocationEditInput] = useState('');
   const [detailModal, setDetailModal] = useState(null);
   const [editingKmMode, setEditingKmMode] = useState(false);
-  const [kmEditInput, setKmEditInput] = useState('');
   const [timeEdit, setTimeEdit] = useState({ start: '', end: '' });
   const [languageModalOpen, setLanguageModalOpen] = useState(false);
 
@@ -2047,7 +2052,6 @@ export default function App() {
       site: '',
       startTime: isShiftActive ? savedShift.startTime : savedSettings.normalStart,
       endTime: isShiftActive ? (savedShift.endTime || '') : savedSettings.normalEnd,
-      isFullOvertime: isOffDayFor(initialDate, savedSettings.workDays),
       vehicle: savedSettings.vehicles[0] || '',
       note: '',
       attachDrive1: false,
@@ -2083,9 +2087,11 @@ export default function App() {
   });
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
 
+  const toastTimerRef = useRef(null);
   const showToast = useCallback((msg) => {
+    clearTimeout(toastTimerRef.current);
     setToast(msg);
-    setTimeout(() => setToast(''), 2800);
+    toastTimerRef.current = setTimeout(() => setToast(''), 2800);
   }, []);
 
   // State değişikliklerini anında telefon hafızasına yaz
@@ -2298,7 +2304,9 @@ export default function App() {
     const overlapRange = (a1, a2, b1, b2) =>
       Math.max(0, Math.min(a2, b2) - Math.max(a1, b1));
 
+    // Gece vardiyasında gece yarısından sonra başlayan kayıt, önceki günün vardiyasına denk gelir
     const normalOverlap =
+      overlapRange(wStart, wEnd, nStart - 1440, nEnd - 1440) +
       overlapRange(wStart, wEnd, nStart, nEnd) +
       overlapRange(wStart, wEnd, nStart + 1440, nEnd + 1440);
 
@@ -2708,7 +2716,6 @@ export default function App() {
     setConfirmCancelDrive(false);
     setEditingLocationField(null);
     setEditingKmMode(false);
-    setKmEditInput('');
     if (tooShort) {
       showToast(t.toastDriveTooShort);
       return;
@@ -2756,37 +2763,6 @@ export default function App() {
     showToast(t.toastTimesUpdated);
   };
 
-  const handleSaveManualKm = (e) => {
-    if (e) e.preventDefault();
-    if (!detailModal || detailModal.type !== 'drive') return;
-    const normalized = Number(String(kmEditInput).replace(',', '.'));
-    if (Number.isNaN(normalized) || normalized < 0) return;
-
-    const finalKm = normalized >= 10 ? Math.round(normalized) : Math.round(normalized * 10) / 10;
-    const targetId = detailModal.data.id;
-
-    setDriveLogs((prev) =>
-      prev.map((d) => (d.id === targetId ? { ...d, distanceKm: finalKm } : d))
-    );
-    setWorkLogs((prev) =>
-      prev.map((w) =>
-        Array.isArray(w.attachedDrives)
-          ? {
-              ...w,
-              attachedDrives: w.attachedDrives.map((ad) =>
-                ad.id === targetId ? { ...ad, distanceKm: finalKm } : ad
-              )
-            }
-          : w
-      )
-    );
-    setDetailModal((prev) =>
-      prev ? { ...prev, data: { ...prev.data, distanceKm: finalKm } } : null
-    );
-    setEditingKmMode(false);
-    showToast(t.toastKmUpdated);
-  };
-
   const handleDeleteDriveLog = (id, e) => {
     if (e) e.stopPropagation();
     setDriveLogs((prev) => prev.filter((item) => item.id !== id));
@@ -2829,8 +2805,8 @@ export default function App() {
   // --- RAPOR OLUŞTURMA ---
   const getFilteredWorkReport = () => {
     return reportAllTime
-      ? visibleWorkLogs
-      : visibleWorkLogs.filter((w) => w.date.startsWith(reportMonth));
+      ? workLogs
+      : workLogs.filter((w) => w.date.startsWith(reportMonth));
   };
 
   const handleShareWhatsApp = async () => {
@@ -2938,6 +2914,7 @@ export default function App() {
       const msg = String(err?.message || '').toLowerCase();
       if (!(err?.name === 'AbortError' || msg.includes('cancel') || msg.includes('dismiss'))) {
         console.error(err);
+        showToast(t.toastFileFailed);
       }
     } finally {
       setPdfBusy(false);
@@ -2994,9 +2971,10 @@ export default function App() {
         return;
       } catch (err) {
         const msg = String(err?.message || '').toLowerCase();
-        if (msg.includes('cancel') || msg.includes('dismiss')) {
-          return;
+        if (!msg.includes('cancel') && !msg.includes('dismiss')) {
+          showToast(t.toastFileFailed);
         }
+        return;
       }
     }
 
@@ -3063,9 +3041,10 @@ export default function App() {
         return;
       } catch (err) {
         const msg = String(err?.message || '').toLowerCase();
-        if (msg.includes('cancel') || msg.includes('dismiss')) {
-          return;
+        if (!msg.includes('cancel') && !msg.includes('dismiss')) {
+          showToast(t.toastFileFailed);
         }
+        return;
       }
     }
 
@@ -3130,10 +3109,6 @@ export default function App() {
     });
     return true;
   };
-
-  // Geçmiş sınırsız (tüm kayıtlar görünür)
-  const visibleWorkLogs = workLogs;
-  const visibleDriveLogs = driveLogs;
 
   // --- iCLOUD YEDEKLEME ---
   const [cloudInfo, setCloudInfo] = useState({ available: false, savedAt: null, checked: false });
@@ -3264,6 +3239,7 @@ export default function App() {
     if (clearSelection.customSettings) {
       updateSettings({ ...DEFAULT_SETTINGS });
       setDriveSession((prev) => ({ ...prev, vehicle: '' }));
+      setWorkForm((prev) => ({ ...prev, vehicle: '' }));
       setVehicleFilterName('ALL');
     }
 
@@ -3286,6 +3262,12 @@ export default function App() {
   );
 
   const handleStartWorkShift = (startMs) => {
+    // Biten ama kaydedilmeyen mesainin üzerine yazma
+    if (activeWorkShift.status === 'finished') {
+      setActiveTab('work');
+      showToast(t.toastSaveFinishedFirst);
+      return;
+    }
     const nowMs = Date.now();
     const fromMs = typeof startMs === 'number' && startMs < nowMs ? startMs : nowMs;
     const fromDate = new Date(fromMs);
@@ -3304,7 +3286,6 @@ export default function App() {
     setWorkForm((prev) => ({
       ...prev,
       date: todayStr,
-      isFullOvertime: isOffDay(todayStr),
       startTime: timeNow,
       endTime: ''
     }));
@@ -3410,7 +3391,6 @@ export default function App() {
     setWorkForm((prev) => ({
       ...prev,
       site: '',
-      isFullOvertime: isOffDay(prev.date),
       startTime: activeHours.start,
       endTime: activeHours.end,
       note: '',
@@ -3669,6 +3649,15 @@ export default function App() {
     if (locationManagedReminder && overtimeCheckRef.current) overtimeCheckRef.current();
   }, [locationManagedReminder]);
 
+  // Bildirime dokununca güncel çıkış saatiyle sorulsun diye ref üzerinden çağrılır
+  const reminderTapRef = useRef(null);
+  useEffect(() => {
+    reminderTapRef.current = () => {
+      setActiveTab('home');
+      setOvertimePrompt({ site: '', since: normalEndTodayMs(), afterEnd: true });
+    };
+  });
+
   useEffect(() => {
     const run = () => {
       if (document.visibilityState === 'visible' && overtimeCheckRef.current) overtimeCheckRef.current();
@@ -3676,10 +3665,7 @@ export default function App() {
     run();
     document.addEventListener('visibilitychange', run);
     // Konumsuz hatırlatma bildirimine dokununca
-    const removeTap = onReminderTapped(() => {
-      setActiveTab('home');
-      setOvertimePrompt({ site: '', since: normalEndTodayMs(), afterEnd: true });
-    });
+    const removeTap = onReminderTapped(() => reminderTapRef.current());
     return () => {
       document.removeEventListener('visibilitychange', run);
       removeTap();
@@ -3743,7 +3729,7 @@ export default function App() {
     markPromptHandledToday();
     if (activeWorkShift.status === 'working') return;
     handleStartWorkShift(fromSince && since ? since : undefined);
-    if (site) setWorkForm((prev) => ({ ...prev, site }));
+    if (site && activeWorkShift.status === 'idle') setWorkForm((prev) => ({ ...prev, site }));
   };
 
   const handleOvertimePromptDismiss = () => {
@@ -3900,7 +3886,7 @@ export default function App() {
 
   const isPointAUnresolved = isUnresolvedLocation(driveSession.initialPointA);
 
-  const filteredVehicleDriveLogs = visibleDriveLogs.filter((d) => {
+  const filteredVehicleDriveLogs = driveLogs.filter((d) => {
     const matchesDate = showAllVehicleDates || d.date === vehicleDateFilter;
     const matchesVehicle =
       settings.vehicles.length <= 1 ||
@@ -5029,8 +5015,7 @@ export default function App() {
                     const nextDate = e.target.value;
                     setWorkForm({
                       ...workForm,
-                      date: nextDate,
-                      isFullOvertime: isOffDay(nextDate)
+                      date: nextDate
                     });
                   }}
                   className={inputBaseClass}
@@ -5484,6 +5469,9 @@ export default function App() {
                               if (driveSession.vehicle === v) {
                                 setDriveSession({ ...driveSession, vehicle: remaining[0] || '' });
                               }
+                              if (workForm.vehicle === v) {
+                                setWorkForm({ ...workForm, vehicle: remaining[0] || '' });
+                              }
                             }}
                             className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-rose-500 shrink-0"
                           >
@@ -5828,7 +5816,7 @@ export default function App() {
             </div>
 
             <div className="space-y-2.5">
-              {visibleWorkLogs
+              {workLogs
                 .filter((w) => showAllLogs || w.date === logDateFilter)
                 .map((w) => (
                   <div
@@ -5895,7 +5883,7 @@ export default function App() {
                   </div>
                 ))}
 
-              {visibleWorkLogs.filter((w) => showAllLogs || w.date === logDateFilter).length === 0 && (
+              {workLogs.filter((w) => showAllLogs || w.date === logDateFilter).length === 0 && (
                 <p className={`text-center text-xs py-10 ${textMuted}`}>
                   {t.noLogsOnDate}
                 </p>

@@ -52,7 +52,6 @@ export async function buildWorkReportPdf({
 
   const accent = hexToRgb(accentHex);
   const pageW = doc.internal.pageSize.getWidth();
-  const pageH = doc.internal.pageSize.getHeight();
   const margin = 14;
 
   // Başlık
