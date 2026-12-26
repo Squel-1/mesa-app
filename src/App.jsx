@@ -2050,12 +2050,22 @@ export default function App() {
 
   const resolveCoordsToCityDistrict = async (lat, lon) => {
     const langCode = settings.language || 'tr';
+    // Servis yanıt vermezse sürüş düğmeleri kilitli kalmasın diye süre sınırı var
+    const fetchWithTimeout = async (url) => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4000);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        return res.ok ? await res.json() : null;
+      } finally {
+        clearTimeout(timer);
+      }
+    };
     try {
-      const res = await fetch(
+      const data = await fetchWithTimeout(
         `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=${langCode}`
       );
-      if (res.ok) {
-        const data = await res.json();
+      if (data) {
         const formatted = formatCityDistrict(
           data.principalSubdivision,
           data.locality || data.city
@@ -2067,11 +2077,10 @@ export default function App() {
     }
 
     try {
-      const res = await fetch(
+      const data = await fetchWithTimeout(
         `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&accept-language=${langCode}`
       );
-      if (res.ok) {
-        const data = await res.json();
+      if (data) {
         const addr = data?.address || {};
         const formatted = formatCityDistrict(
           addr.province || addr.city || addr.state,
@@ -3221,7 +3230,7 @@ export default function App() {
             top: 'calc(env(safe-area-inset-top) + 10px)',
             borderColor: `${neon}66`
           }}
-          className={`fixed left-1/2 -translate-x-1/2 z-50 backdrop-blur-md text-xs font-semibold px-4 py-2.5 rounded-full border shadow-lg flex items-center gap-2 whitespace-nowrap ${
+          className={`fixed left-1/2 -translate-x-1/2 z-50 backdrop-blur-md text-xs font-semibold px-4 py-2.5 rounded-full border shadow-lg flex items-center gap-2 w-max max-w-[calc(100vw-24px)] ${
             isDark ? 'bg-[#131722]/95 text-slate-100' : 'bg-white/95 text-slate-900'
           }`}
         >
@@ -4327,7 +4336,6 @@ export default function App() {
                 <label className={`block text-[11px] font-semibold ${textMuted} mb-1`}>{t.siteNameLabel}</label>
                 <input
                   type="text"
-                  required
                   placeholder={t.sitePlaceholder}
                   value={workForm.site}
                   onChange={(e) => setWorkForm({ ...workForm, site: e.target.value })}
@@ -4720,6 +4728,10 @@ export default function App() {
                       placeholder={t.vehiclePlaceholder}
                       value={newVehicleInput}
                       onChange={(e) => setNewVehicleInput(e.target.value)}
+                      enterKeyHint="done"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') e.currentTarget.nextElementSibling?.click();
+                      }}
                       className={`flex-1 min-w-0 h-11 rounded-xl px-3.5 text-xs font-semibold border focus:outline-none ${bgInput}`}
                     />
                     <button
@@ -4814,6 +4826,10 @@ export default function App() {
                       placeholder={t.driverPlaceholder}
                       value={newCoDriverInput}
                       onChange={(e) => setNewCoDriverInput(e.target.value)}
+                      enterKeyHint="done"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') e.currentTarget.nextElementSibling?.click();
+                      }}
                       className={`flex-1 min-w-0 h-11 rounded-xl px-3.5 text-xs font-semibold border focus:outline-none ${bgInput}`}
                     />
                     <button
